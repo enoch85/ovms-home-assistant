@@ -377,6 +377,20 @@ class OVMSSensor(SensorEntity, RestoreEntity):
         ]
         return any(pattern in self._topic.lower() for pattern in tire_patterns)
 
+    def tire_sensors(self, payload: Any) -> List["TireSensor"]:
+        """Return one sensor per tire for a TPMS pressure or temperature vector.
+
+        Only these have a device class whose unit Home Assistant converts; the
+        other tire metrics stay attributes of the vector sensor.
+        """
+        if not self._is_tire_sensor() or self._attr_device_class not in (
+            SensorDeviceClass.PRESSURE,
+            SensorDeviceClass.TEMPERATURE,
+        ):
+            return []
+        count = min(len(str(payload).split(",")), len(TIRE_POSITIONS))
+        return [TireSensor(self, index, payload) for index in range(count)]
+
     def __init__(
         self,
         unique_id: str,
@@ -951,3 +965,48 @@ class OVMSSensor(SensorEntity, RestoreEntity):
                     "parent_entity": self.entity_id,
                 },
             )
+
+
+class TireSensor(SensorEntity):
+    """One tire of a TPMS vector metric (v.t.pressure, v.t.temp).
+
+    Home Assistant converts the unit of a state, never of an attribute, so the
+    per-tire attributes of the vector sensor can only be shown in kPa and °C.
+    Follows the vector's topic itself, so it keeps working when the vector
+    sensor is disabled.
+    """
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, vector: OVMSSensor, index: int, payload: Any) -> None:
+        """Initialize the sensor for tire ``index`` of ``vector``."""
+        position, code = TIRE_POSITIONS[index]
+        self._index = index
+        self._signal = f"{SIGNAL_UPDATE_ENTITY}_{vector.unique_id}"
+        self._attr_unique_id = f"{vector.unique_id}_{code.lower()}"
+        self._attr_name = f"{vector.name} {position.replace('_', ' ').title()}"
+        self._attr_device_info = vector.device_info
+        self._attr_device_class = vector.device_class
+        self._attr_native_unit_of_measurement = vector.native_unit_of_measurement
+        self._set_value(payload)
+
+    def _set_value(self, payload: Any) -> None:
+        """Take this tire's value from the comma-separated vector."""
+        try:
+            self._attr_native_value = float(str(payload).split(",")[self._index])
+        except (IndexError, ValueError):
+            self._attr_native_value = None
+
+    async def async_added_to_hass(self) -> None:
+        """Follow the updates of the vector's topic."""
+
+        @callback
+        def update_state(payload: Any) -> None:
+            self._set_value(payload)
+            self.async_write_ha_state()
+
+        self.async_on_remove(
+            async_dispatcher_connect(self.hass, self._signal, update_state)
+        )
