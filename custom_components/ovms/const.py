@@ -237,6 +237,7 @@ VEHICLE_TOPIC_PREFIXES = {
     "xmg": "MG ZS-EV",
     "xnl": "Nissan Leaf",
     "xrt": "Renault Twizy",
+    "xiq": "Ioniq 5 / EV6",
 }
 
 # Maximum stale entities shown in the diagnostic sensor attributes.
@@ -484,6 +485,7 @@ CATEGORY_SMART_ED = "smart_ed"
 CATEGORY_MG_ZS_EV = "mg_zs_ev"
 CATEGORY_NISSAN_LEAF = "nissan_leaf"
 CATEGORY_RENAULT_TWIZY = "renault_twizy"
+CATEGORY_HYUNDAI_IONIQ5 = "hyundai_ioniq5"
 
 # Base dispatcher signals.
 # Multi-entry flows derive config-entry-scoped names from these helpers so
