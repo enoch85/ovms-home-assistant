@@ -294,6 +294,7 @@ After setup, entities will be created for your vehicle metrics. These include:
 - **Battery**: State of charge, range, power, voltage, etc.
 - **Climate**: Temperature readings from various vehicle sensors
 - **Location**: GPS position of the vehicle
+- **Tires**: Pressure and temperature, one sensor per tire in the unit you choose
 - **Status**: Connection state, operational parameters
 - **Vehicle-specific**: Other metrics specific to your vehicle model
 

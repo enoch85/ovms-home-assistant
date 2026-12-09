@@ -69,11 +69,12 @@ async def async_setup_entry(
             return
 
         try:
+            payload = data.get("payload", "")
             sensor = OVMSSensor(
                 data.get("unique_id", ""),
                 data.get("name", "unknown"),
                 data.get("topic", ""),
-                data.get("payload", ""),
+                payload,
                 data.get("device_info", {}),
                 data.get("attributes", {}),
                 data.get("friendly_name"),
@@ -81,7 +82,7 @@ async def async_setup_entry(
                 entry.entry_id,
             )
 
-            async_add_entities([sensor])
+            async_add_entities([sensor, *sensor.tire_sensors(payload)])
         except Exception as ex:
             _LOGGER.error("Error creating sensor: %s", ex)
 
