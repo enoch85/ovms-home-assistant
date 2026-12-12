@@ -48,6 +48,7 @@ from .vehicles import (
     MG_ZS_EV_METRICS,
     NISSAN_LEAF_METRICS,
     RENAULT_TWIZY_METRICS,
+    HYUNDAI_IONIQ5_METRICS,
 )
 
 # Import patterns and utils
@@ -103,6 +104,7 @@ METRIC_DEFINITIONS = {
     **MG_ZS_EV_METRICS,
     **NISSAN_LEAF_METRICS,
     **RENAULT_TWIZY_METRICS,
+    **HYUNDAI_IONIQ5_METRICS,
 }
 
 # Group metrics by categories

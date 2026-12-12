@@ -237,6 +237,7 @@ VEHICLE_TOPIC_PREFIXES = {
     "xmg": "MG ZS-EV",
     "xnl": "Nissan Leaf",
     "xrt": "Renault Twizy",
+    "xiq": "Ioniq 5 / EV6",
 }
 
 # Maximum stale entities shown in the diagnostic sensor attributes.
