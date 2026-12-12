@@ -272,6 +272,7 @@ def determine_category_from_topic(topic_parts):
         CATEGORY_MG_ZS_EV,
         CATEGORY_NISSAN_LEAF,
         CATEGORY_RENAULT_TWIZY,
+        CATEGORY_HYUNDAI_IONIQ5,
     )
 
     # Import PREFIX_CATEGORIES from current module (still defined here)
@@ -292,6 +293,8 @@ def determine_category_from_topic(topic_parts):
         return CATEGORY_NISSAN_LEAF
     if "xrt" in topic_parts:
         return CATEGORY_RENAULT_TWIZY
+    if "xiq" in topic_parts:
+        return CATEGORY_HYUNDAI_IONIQ5
 
     # Special handling for precise categorization (backup to PREFIX_CATEGORIES)
     full_path = ".".join(topic_parts)
@@ -374,6 +377,7 @@ def determine_category_from_topic(topic_parts):
             CATEGORY_MG_ZS_EV,
             CATEGORY_NISSAN_LEAF,
             CATEGORY_RENAULT_TWIZY,
+            CATEGORY_HYUNDAI_IONIQ5,
         ]:
             return part_lower
 

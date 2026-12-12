@@ -48,6 +48,7 @@ from .vehicles import (
     MG_ZS_EV_METRICS,
     NISSAN_LEAF_METRICS,
     RENAULT_TWIZY_METRICS,
+    HYUNDAI_IONIQ5_METRICS,
 )
 
 # Import patterns and utils
@@ -80,6 +81,7 @@ from ..const import (
     CATEGORY_MG_ZS_EV,
     CATEGORY_NISSAN_LEAF,
     CATEGORY_RENAULT_TWIZY,
+    CATEGORY_HYUNDAI_IONIQ5,
 )
 
 # Combine all metrics into the master dictionary
@@ -103,6 +105,7 @@ METRIC_DEFINITIONS = {
     **MG_ZS_EV_METRICS,
     **NISSAN_LEAF_METRICS,
     **RENAULT_TWIZY_METRICS,
+    **HYUNDAI_IONIQ5_METRICS,
 }
 
 # Group metrics by categories
@@ -186,6 +189,11 @@ METRIC_CATEGORIES = {
         for k, v in METRIC_DEFINITIONS.items()
         if v.get("category") == CATEGORY_RENAULT_TWIZY
     ],
+    CATEGORY_HYUNDAI_IONIQ5: [
+        k
+        for k, v in METRIC_DEFINITIONS.items()
+        if v.get("category") == CATEGORY_HYUNDAI_IONIQ5
+    ],
 }
 
 # Binary metrics that should be boolean - includes only actual binary metrics
@@ -206,6 +214,12 @@ BINARY_METRICS = [
         BinarySensorDeviceClass.UPDATE,
     ]
     or k.endswith((".on", ".charging", ".alarm", ".alert", ".locked", ".hvac"))
+    or k
+    in (
+        "xiq.e.preheating",
+        "xiq.e.heated.steering",
+        "xiq.e.rear.defogger",
+    )
 ]
 
 # Prefix patterns to detect entity categories
@@ -316,4 +330,11 @@ PREFIX_CATEGORIES = {
     "xrt.p": CATEGORY_RENAULT_TWIZY,
     "xrt.s": CATEGORY_RENAULT_TWIZY,
     "xrt.v": CATEGORY_RENAULT_TWIZY,
+    "xiq.b": CATEGORY_HYUNDAI_IONIQ5,
+    "xiq.c": CATEGORY_HYUNDAI_IONIQ5,
+    "xiq.e": CATEGORY_HYUNDAI_IONIQ5,
+    "xiq.ldc": CATEGORY_HYUNDAI_IONIQ5,
+    "xiq.m": CATEGORY_HYUNDAI_IONIQ5,
+    "xiq.obc": CATEGORY_HYUNDAI_IONIQ5,
+    "xiq.v": CATEGORY_HYUNDAI_IONIQ5,
 }

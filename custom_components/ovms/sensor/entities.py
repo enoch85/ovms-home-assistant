@@ -489,7 +489,7 @@ class OVMSSensor(SensorEntity, RestoreEntity):
             )
             or self._attr_extra_state_attributes.get("has_cell_data", False)
             or self._is_tire_sensor()  # All tire metrics have multiple values
-        )
+        ) and not self._topic.lower().endswith((".no", ".det.min", ".det.max"))
 
         # Determine stat type based on topic content
         self._stat_type = "cell"  # Default fallback
@@ -884,6 +884,14 @@ class OVMSSensor(SensorEntity, RestoreEntity):
                     # Use numeric naming for other sensors
                     self._attr_extra_state_attributes[f"{self._stat_type}_{i+1}"] = val
 
+            # Tire vectors represent four separate measurements. Create their
+            # entities after the first payload and update them on later ones.
+            if self._is_tire_sensor():
+                if not self._cell_sensors_created:
+                    self._create_cell_sensors(values)
+                else:
+                    self._update_cell_sensor_values(values)
+
             # Update cell sensors if created
             if (
                 hasattr(self, "_cell_sensors_created")
@@ -947,7 +955,7 @@ class OVMSSensor(SensorEntity, RestoreEntity):
                 "device_class": self._attr_device_class,
                 "unit_of_measurement": self._attr_native_unit_of_measurement,
             },
-            CREATE_INDIVIDUAL_CELL_SENSORS,
+            self._is_tire_sensor() or CREATE_INDIVIDUAL_CELL_SENSORS,
         )
 
         # Store cell sensor IDs

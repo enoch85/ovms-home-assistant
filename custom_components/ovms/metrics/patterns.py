@@ -237,6 +237,11 @@ TOPIC_PATTERNS = {
         "icon": "mdi:car-electric",
         "category": "renault_twizy",
     },
+    "xiq": {
+        "name": "Hyundai Ioniq 5",
+        "icon": "mdi:car-electric",
+        "category": "hyundai_ioniq5",
+    },
     # Custom patterns
     "egpio_input": {
         "name": "GPIO Input Ports",
