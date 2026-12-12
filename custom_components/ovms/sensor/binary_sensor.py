@@ -24,7 +24,6 @@ from ..entity_state import (
     BINARY_SENSOR_TRUE_STATES,
     parse_boolean_state,
 )
-from ..const import truncate_state_value
 
 from ..metrics import (
     METRIC_DEFINITIONS,
@@ -178,17 +177,6 @@ class OVMSBinarySensor(BinarySensorEntity, RestoreEntity):
             def update_state(payload: str) -> None:
                 """Update the sensor state."""
                 try:
-                    # Truncate over-long string payloads before parsing.
-                    # truncate_state_value enforces MAX_STATE_LENGTH internally,
-                    # so no separate length check / hardcoded limit is needed.
-                    if isinstance(payload, str):
-                        truncated_payload = truncate_state_value(payload)
-                        payload = (
-                            truncated_payload
-                            if truncated_payload is not None
-                            else payload
-                        )
-
                     self._attr_is_on = self._parse_state(payload)
 
                     self.async_write_ha_state()

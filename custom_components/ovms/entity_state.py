@@ -29,9 +29,6 @@ SWITCH_FALSE_STATES = BOOLEAN_FALSE_STATES | frozenset(("disabled", "inactive"))
 def normalize_state_value(value: object) -> object:
     """Normalize a payload value for boolean parsing."""
     if isinstance(value, str):
-        truncated_value = truncate_state_value(value)
-        value = truncated_value if truncated_value is not None else value
-
         try:
             data = json.loads(value)
         except (TypeError, ValueError, json.JSONDecodeError):
@@ -88,17 +85,20 @@ def parse_boolean_state(value: object, states: StatePair, flip: bool = False) ->
     elif isinstance(normalized_value, (int, float)):
         result = normalized_value > 0
     elif isinstance(normalized_value, str):
-        truncated_value = truncate_state_value(normalized_value)
-        state = truncated_value if truncated_value is not None else normalized_value
-        state_lower = state.lower()
+        state_lower = normalized_value.lower()
 
         if state_lower in true_states:
             result = True
         elif state_lower in false_states:
             result = False
         else:
+            # A vector metric such as v.t.alert, one alert level per tire
+            # (OvmsMetricVector::AsString "0,0,0,1"), is on when any element
+            # is. It is read whole: a per-cell alert vector is longer than
+            # MAX_STATE_LENGTH, and only on/off is ever stored.
             try:
-                result = float(state) > 0
+                values = [float(element) for element in normalized_value.split(",")]
+                result = any(value > 0 for value in values)
             except (TypeError, ValueError):
                 result = False
     else:
