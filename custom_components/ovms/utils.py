@@ -8,7 +8,8 @@ from typing import Any, Dict, Mapping, Optional
 import paho.mqtt.client as mqtt
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.storage import Store
 
 from .const import (
@@ -215,6 +216,23 @@ def get_metric_units_store(hass: HomeAssistant, config_entry_id: str) -> Store:
         METRIC_UNITS_STORAGE_VERSION,
         METRIC_UNITS_STORAGE_KEY.format(entry_id=config_entry_id),
     )
+
+
+@callback
+def async_remove_replaced_entity(
+    hass: HomeAssistant, domain: str, unique_id: str
+) -> None:
+    """Remove the entity a topic had in ``domain`` before it changed platform.
+
+    A topic's sensor and binary sensor share one unique ID. A topic that moved
+    from one to the other (a new metric definition, say) left its old entity
+    behind: unavailable for good, and counted as missing at every start, which
+    sent the startup metric refresh each time.
+    """
+    registry = er.async_get(hass)
+    if entity_id := registry.async_get_entity_id(domain, DOMAIN, unique_id):
+        _LOGGER.info("Removing %s: its topic is now on another platform", entity_id)
+        registry.async_remove(entity_id)
 
 
 def get_ovms_device_info(

@@ -10,7 +10,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.device_registry import DeviceInfo
-from homeassistant.const import EntityCategory
+from homeassistant.const import EntityCategory, Platform
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 
@@ -33,6 +33,7 @@ from ..metrics import (
     get_metric_by_path,
     get_metric_by_pattern,
 )
+from ..utils import async_remove_replaced_entity
 
 _LOGGER = logging.getLogger(LOGGER_NAME)
 
@@ -90,6 +91,7 @@ async def async_setup_entry(
                 data.get("friendly_name"),
             )
 
+            async_remove_replaced_entity(hass, Platform.SENSOR, sensor.unique_id)
             async_add_entities([sensor])
         except Exception as ex:
             _LOGGER.exception("Error adding binary sensor: %s", ex)
