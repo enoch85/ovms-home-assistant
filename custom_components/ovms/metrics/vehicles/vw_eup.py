@@ -16,7 +16,6 @@ from homeassistant.const import (
     UnitOfPower,
     UnitOfTemperature,  # noqa: F401
     UnitOfTime,
-    UnitOfPressure,
     EntityCategory,
 )
 
@@ -468,20 +467,20 @@ VW_EUP_METRICS = {
         "category": "vw_eup",
         "entity_category": EntityCategory.DIAGNOSTIC,
     },
+    # The e-Up measures no tire pressure: its brake unit reports two indicators
+    # per tire, 0-255, and the firmware's tire health is the lower one / 2.55.
     "xvu.v.t.diff": {
-        "name": "VW eUP! Tire Pressure Difference",
-        "description": "Difference in tire pressure values",
+        "name": "VW eUP! Tire Diffusion Indicator",
+        "description": "Pressure diffusion indicator per tire, 0-255 (255 is healthy)",
         "icon": "mdi:car-tire-alert",
         "state_class": SensorStateClass.MEASUREMENT,
-        "unit": UnitOfPressure.KPA,
         "category": "vw_eup",
     },
     "xvu.v.t.emgcy": {
-        "name": "VW eUP! Tire Emergency Values",
-        "description": "Emergency tire pressure values",
+        "name": "VW eUP! Tire Emergency Indicator",
+        "description": "Tire emergency indicator per tire, 0-255 (255 is healthy)",
         "icon": "mdi:car-tire-alert",
         "state_class": SensorStateClass.MEASUREMENT,
-        "unit": UnitOfPressure.KPA,
         "category": "vw_eup",
     },
     # SOH Module History Metrics (comma-separated values for 14 modules)

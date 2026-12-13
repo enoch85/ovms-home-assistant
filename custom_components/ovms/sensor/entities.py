@@ -261,12 +261,12 @@ class OVMSSensor(SensorEntity, RestoreEntity):
 
         if self._is_tire_sensor():
             # For tire sensors, determine the metric type
-            if (
-                "pressure" in self._topic.lower()
-                or "emgcy" in self._topic.lower()
-                or "diff" in self._topic.lower()
-            ):
+            if "pressure" in self._topic.lower():
                 self._stat_type = "pressure"
+            elif "emgcy" in self._topic.lower():
+                self._stat_type = "emergency"
+            elif "diff" in self._topic.lower():
+                self._stat_type = "diffusion"
             elif "temp" in self._topic.lower():
                 self._stat_type = "temp"
             elif "health" in self._topic.lower():
@@ -515,6 +515,9 @@ class OVMSSensor(SensorEntity, RestoreEntity):
                     old_key != "cell_values" or self._stat_type != "cell"
                 ):
                     del self._attr_extra_state_attributes[old_key]
+            # The e-Up's indicators were pressures up to v1.12
+            if self._stat_type in ("emergency", "diffusion"):
+                self._attr_extra_state_attributes.pop("pressure_values", None)
 
             # Calculate statistics
             self._attr_extra_state_attributes["median"] = calculate_median(values)
@@ -539,6 +542,8 @@ class OVMSSensor(SensorEntity, RestoreEntity):
                         "temp_",
                         "value_",
                         "pressure_",
+                        "emergency_",
+                        "diffusion_",
                         "health_",
                         "alert_",
                         "tire_",
