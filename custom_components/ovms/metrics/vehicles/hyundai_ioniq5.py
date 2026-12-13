@@ -132,7 +132,6 @@ HYUNDAI_IONIQ5_METRICS = {
     "xiq.b.bms.soc": {
         "name": "Ioniq 5 / EV6 BMS State of Charge",
         "description": "Battery state of charge reported by the BMS",
-        "icon": "mdi:battery",
         "device_class": SensorDeviceClass.BATTERY,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
@@ -141,7 +140,6 @@ HYUNDAI_IONIQ5_METRICS = {
     "xiq.b.aux.soc": {
         "name": "Ioniq 5 / EV6 Auxiliary Battery State of Charge",
         "description": "Auxiliary battery state of charge",
-        "icon": "mdi:battery",
         "device_class": SensorDeviceClass.BATTERY,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,

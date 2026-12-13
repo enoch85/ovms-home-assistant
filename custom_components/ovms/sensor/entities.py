@@ -42,10 +42,15 @@ _LOGGER = logging.getLogger(LOGGER_NAME)
 # Attributes that must come from the metric definition on every start rather
 # than from storage. "original_*" carry the device class a formatted sensor is
 # parsed with, so a stale one keeps a sensor parsing as the type it had before
-# an upgrade; the rest are either entity metadata or formatting leftovers.
+# an upgrade; battery_level follows the device class (a sensor that is no
+# longer a battery must lose it); the rest are entity metadata (a stored icon
+# would hide the one Home Assistant derives from the state) or formatting
+# leftovers.
 NON_RESTORABLE_ATTRIBUTES = frozenset(
     (
+        "battery_level",
         "device_class",
+        "icon",
         "state_class",
         "unit_of_measurement",
         "unit",

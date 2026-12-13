@@ -160,7 +160,6 @@ POWER_METRICS = {
         "name": "Generator SOC Limit",
         "description": "Minimum SOC limit for generator mode",
         "icon": "mdi:battery",
-        "device_class": SensorDeviceClass.BATTERY,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
         "category": "power",
