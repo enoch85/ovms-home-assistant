@@ -4,6 +4,7 @@ import logging
 from typing import Any, Dict
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import (
     async_dispatcher_connect,
@@ -11,6 +12,7 @@ from homeassistant.helpers.dispatcher import (
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from ..const import LOGGER_NAME, get_add_entities_signal
+from ..utils import async_remove_replaced_entity
 from .entities import OVMSSensor, CellVoltageSensor
 
 _LOGGER = logging.getLogger(LOGGER_NAME)
@@ -82,6 +84,7 @@ async def async_setup_entry(
                 entry.entry_id,
             )
 
+            async_remove_replaced_entity(hass, Platform.BINARY_SENSOR, sensor.unique_id)
             async_add_entities([sensor, *sensor.tire_sensors(payload)])
         except Exception as ex:
             _LOGGER.error("Error creating sensor: %s", ex)
