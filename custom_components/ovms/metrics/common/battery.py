@@ -270,7 +270,6 @@ BATTERY_METRICS = {
     "v.b.p.level.avg": {
         "name": "Cell Level Average",
         "description": "Cell level - pack average",
-        "icon": "mdi:battery",
         "device_class": SensorDeviceClass.BATTERY,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
@@ -279,7 +278,6 @@ BATTERY_METRICS = {
     "v.b.p.level.max": {
         "name": "Cell Level Maximum",
         "description": "Cell level - strongest cell in pack",
-        "icon": "mdi:battery",
         "device_class": SensorDeviceClass.BATTERY,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
@@ -288,7 +286,6 @@ BATTERY_METRICS = {
     "v.b.p.level.min": {
         "name": "Cell Level Minimum",
         "description": "Cell level - weakest cell in pack",
-        "icon": "mdi:battery",
         "device_class": SensorDeviceClass.BATTERY,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
@@ -455,7 +452,6 @@ BATTERY_METRICS = {
     "v.b.soc": {
         "name": "Battery Level",
         "description": "State of charge",
-        "icon": "mdi:battery",
         "device_class": SensorDeviceClass.BATTERY,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
@@ -465,7 +461,6 @@ BATTERY_METRICS = {
         "name": "Battery Health",
         "description": "State of health",
         "icon": "mdi:battery-heart",
-        "device_class": SensorDeviceClass.BATTERY,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
         "category": "battery",

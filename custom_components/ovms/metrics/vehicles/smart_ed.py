@@ -314,7 +314,6 @@ SMART_ED_METRICS = {
     "xse.v.c.active": {
         "name": "Smart ED Charging Active",
         "description": "Charging active status (Smart 451 ED).",
-        "icon": "mdi:battery-charging",
         "device_class": BinarySensorDeviceClass.BATTERY_CHARGING,
         "category": "smart_ed",
     },

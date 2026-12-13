@@ -26,7 +26,6 @@ from homeassistant.const import (
 TOPIC_PATTERNS = {
     "soc": {
         "name": "Battery State of Charge",
-        "icon": "mdi:battery",
         "device_class": SensorDeviceClass.BATTERY,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
@@ -154,7 +153,6 @@ TOPIC_PATTERNS = {
     },
     "charging": {
         "name": "Charging",
-        "icon": "mdi:battery-charging",
         "device_class": BinarySensorDeviceClass.BATTERY_CHARGING,
         "category": "charging",
     },

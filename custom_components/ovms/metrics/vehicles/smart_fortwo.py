@@ -260,7 +260,6 @@ SMART_FORTWO_METRICS = {
             "percent. The state is the real SOC; the displayed SOC is what "
             "the instrument cluster shows."
         ),
-        "icon": "mdi:battery",
         "device_class": SensorDeviceClass.BATTERY,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
@@ -272,7 +271,6 @@ SMART_FORTWO_METRICS = {
         "name": "Smart ForTwo Battery SOH",
         "description": "HV battery state of health as reported by the BMS",
         "icon": "mdi:battery-heart",
-        "device_class": SensorDeviceClass.BATTERY,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
         "category": "smart_fortwo",

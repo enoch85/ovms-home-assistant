@@ -270,7 +270,6 @@ MG_ZS_EV_METRICS = {
     "xmg.v.soc.raw": {
         "name": "MG ZS-EV Raw SOC",
         "description": "Raw state of charge percentage",
-        "icon": "mdi:battery",
         "device_class": SensorDeviceClass.BATTERY,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,

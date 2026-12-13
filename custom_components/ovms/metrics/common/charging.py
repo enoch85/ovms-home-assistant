@@ -24,7 +24,6 @@ CHARGING_METRICS = {
     "v.c.charging": {
         "name": "Charging Status",
         "description": "yes = currently charging",
-        "icon": "mdi:battery-charging",
         "device_class": BinarySensorDeviceClass.BATTERY_CHARGING,
         "category": "charging",
     },
@@ -122,7 +121,6 @@ CHARGING_METRICS = {
         "name": "Charge SOC Limit",
         "description": "Sufficient SOC limit for current charge",
         "icon": "mdi:battery",
-        "device_class": SensorDeviceClass.BATTERY,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
         "category": "charging",
@@ -220,7 +218,6 @@ CHARGING_METRICS = {
     "v.e.charging12v": {
         "name": "12V Battery Charging",
         "description": "12V battery charging state",
-        "icon": "mdi:battery-charging",
         "device_class": BinarySensorDeviceClass.BATTERY_CHARGING,
         "category": "charging",
     },

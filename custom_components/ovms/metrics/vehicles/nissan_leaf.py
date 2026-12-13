@@ -137,7 +137,6 @@ NISSAN_LEAF_METRICS = {
         "name": "Nissan Leaf Battery Hx",
         "description": "Battery conductance relative to new",
         "icon": "mdi:resistor",
-        "device_class": SensorDeviceClass.BATTERY,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
         "category": "nissan_leaf",
@@ -179,7 +178,6 @@ NISSAN_LEAF_METRICS = {
     "xnl.v.b.soc.instrument": {
         "name": "Nissan Leaf Instrument SOC",
         "description": "State of charge shown on dashboard",
-        "icon": "mdi:battery",
         "device_class": SensorDeviceClass.BATTERY,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
@@ -188,7 +186,6 @@ NISSAN_LEAF_METRICS = {
     "xnl.v.b.soc.newcar": {
         "name": "Nissan Leaf New Car SOC",
         "description": "State of charge relative to new car capacity",
-        "icon": "mdi:battery",
         "device_class": SensorDeviceClass.BATTERY,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
@@ -197,7 +194,6 @@ NISSAN_LEAF_METRICS = {
     "xnl.v.b.soc.nominal": {
         "name": "Nissan Leaf Nominal SOC",
         "description": "Nominal state of charge",
-        "icon": "mdi:battery",
         "device_class": SensorDeviceClass.BATTERY,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
@@ -207,7 +203,6 @@ NISSAN_LEAF_METRICS = {
         "name": "Nissan Leaf Instrument SOH",
         "description": "State of health shown on dashboard",
         "icon": "mdi:battery-heart",
-        "device_class": SensorDeviceClass.BATTERY,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
         "category": "nissan_leaf",
@@ -216,7 +211,6 @@ NISSAN_LEAF_METRICS = {
         "name": "Nissan Leaf New Car SOH",
         "description": "State of health compared to new car",
         "icon": "mdi:battery-heart",
-        "device_class": SensorDeviceClass.BATTERY,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
         "category": "nissan_leaf",
