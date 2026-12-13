@@ -115,6 +115,25 @@ def main():
             results,
         )
 
+    # Alert vectors hold one level per tire or cell (0 normal, 1 warning,
+    # 2 alert), published as "0,0,0,1": they read on when any element is set,
+    # also past MAX_STATE_LENGTH (192 cells on an Ioniq 5).
+    for metric_path, payload, is_on in (
+        ("v.t.alert", "0,0,0,0", False),
+        ("v.t.alert", "0,0,0,1", True),
+        ("v.t.alert", "2,0,0,0", True),
+        ("v.b.c.voltage.alert", ",".join(["0"] * 191 + ["2"]), True),
+    ):
+        parsed = tp.parse_topic(_topic(metric_path), payload)
+        sensor = OVMSBinarySensor(
+            "uid", parsed["name"], _topic(metric_path), payload, {}, {}
+        )
+        _check(
+            f"{metric_path} {payload[-7:]!r} is a binary sensor reading {is_on}",
+            parsed["entity_type"] == "binary_sensor" and sensor.is_on is is_on,
+            results,
+        )
+
     # The integration's own status topic reads on while it is connected.
     for payload, is_on in (
         (STATUS_ONLINE_PAYLOAD, True),
