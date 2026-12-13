@@ -2,6 +2,6 @@
 # Runtime requirements live in custom_components/ovms/manifest.json.
 # homeassistant brings voluptuous at the exact version it supports.
 homeassistant==2026.12.1
-black==26.10.1
+black==26.12.0
 paho-mqtt==2.2.0
-pylint==4.1.5
+pylint==4.2.0
