@@ -323,11 +323,7 @@ class OVMSSensor(SensorEntity, RestoreEntity):
             self._handle_cell_values(initial_state)
         elif not handled_numeric_vector:
             updated_attrs = process_json_payload(
-                initial_state,
-                self._attr_extra_state_attributes,
-                self._internal_name,
-                self._is_cell_sensor,
-                self._stat_type,
+                initial_state, self._attr_extra_state_attributes
             )
             self._attr_extra_state_attributes.update(updated_attrs)
 
@@ -411,11 +407,7 @@ class OVMSSensor(SensorEntity, RestoreEntity):
                 self._handle_cell_values(payload)
             elif not handled_numeric_vector:
                 updated_attrs = process_json_payload(
-                    payload,
-                    self._attr_extra_state_attributes,
-                    self._internal_name,
-                    self._is_cell_sensor,
-                    self._stat_type,
+                    payload, self._attr_extra_state_attributes
                 )
                 self._attr_extra_state_attributes.update(updated_attrs)
 

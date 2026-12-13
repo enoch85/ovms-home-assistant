@@ -4,8 +4,6 @@ import json
 import logging
 from typing import Dict, Any, Optional, List
 
-from homeassistant.const import EntityCategory
-
 from .const import (
     LOGGER_NAME,
     GPS_ACCURACY_MIN_METERS,
@@ -80,12 +78,6 @@ class AttributeManager:
             pass
 
         return attributes
-
-    def determine_entity_category(self, category: str) -> Optional[EntityCategory]:
-        """Determine EntityCategory from attribute category."""
-        if category in ["diagnostic", "network", "system"]:
-            return EntityCategory.DIAGNOSTIC
-        return None
 
     def get_gps_attributes(self, topic: str, payload: Any) -> Dict[str, Any]:
         """Extract and prepare GPS-related attributes.

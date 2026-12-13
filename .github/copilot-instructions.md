@@ -151,7 +151,7 @@ Example metric definition:
 Use `EntityCategory` from `homeassistant.const`:
 - `EntityCategory.DIAGNOSTIC` for system/debug metrics (network, logs)
 - `None` (no category) for primary vehicle data
-- Category is auto-determined in `AttributeManager.determine_entity_category()`
+- Without an `entity_category` in the metric definition, sensors and binary sensors whose `category` is diagnostic, network or system get `EntityCategory.DIAGNOSTIC` (`sensor/factory.py`, `sensor/binary_sensor.py`)
 
 ### State Value Handling
 
