@@ -43,6 +43,7 @@ MOTOR_METRICS = {
         "name": "Motor RPM",
         "description": "Motor speed (RPM)",
         "icon": "mdi:rotate-right",
+        "state_class": SensorStateClass.MEASUREMENT,
         "category": "motor",
     },
     "v.m.temp": {

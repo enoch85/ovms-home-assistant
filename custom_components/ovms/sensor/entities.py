@@ -576,87 +576,24 @@ class OVMSSensor(SensorEntity, RestoreEntity):
         """Subscribe to updates."""
         await super().async_added_to_hass()
 
-        # Restore previous state if available
+        # The sensor keeps the value of the live MQTT payload it was created
+        # from; the stored state is never adopted, a duration's or timestamp's
+        # text included. It is the DISPLAYED state (°F or mi for a native °C or
+        # km, which Home Assistant would then convert a second time), it may be
+        # text from before the metric became numeric (Home Assistant then
+        # rejects the entity), and it is older than what the module just sent.
+        # When the module sent no value the state is unknown until it does -
+        # retained topics and the startup metric refresh see to that. Storing
+        # the native value instead (RestoreSensor) is no way out: Home Assistant
+        # keeps the restore data of ALL entities in one file, and a value it
+        # cannot store - a SIM's 20 digit ICCID parsed as an integer - fails that
+        # whole file. Stored attributes only fill gaps: those the live payload
+        # produced (a duration's text forms, a vector's statistics) are newer.
         if (state := await self.async_get_last_state()) is not None:
-            if state.state not in ["unavailable", "unknown", None]:
-                device_class_for_restoring = (
-                    self._attr_extra_state_attributes.get("original_device_class")
-                    or self._attr_device_class
-                )
-
-                if device_class_for_restoring == SensorDeviceClass.TIMESTAMP:
-                    if state.attributes and "timestamp_object" in state.attributes:
-                        self._parsed_value = state.attributes["timestamp_object"]
-                    else:
-                        # Try to parse the state if it's a timestamp string
-                        self._parsed_value = parse_value(
-                            state.state,
-                            device_class_for_restoring,
-                            self._attr_state_class,
-                            self._is_cell_sensor,
-                        )
-                    # Just use the formatted state directly
-                    self._attr_native_value = state.state
-                elif device_class_for_restoring == SensorDeviceClass.DURATION:
-                    # For duration, try to extract raw value from attributes first
-                    if state.attributes and "raw_value" in state.attributes:
-                        self._parsed_value = state.attributes["raw_value"]
-                        # Use the formatted string as the main value
-                        device_class_for_formatting = (
-                            self._attr_extra_state_attributes.get(
-                                "original_device_class"
-                            )
-                            or self._attr_device_class
-                        )
-                        self._attr_native_value = format_sensor_value(
-                            self._parsed_value,
-                            device_class_for_formatting,
-                            self._attr_extra_state_attributes,
-                        )
-                    else:
-                        # Try to parse the state if it looks like a formatted duration
-                        raw_value = parse_duration(state.state)
-                        if raw_value is not None:
-                            self._parsed_value = raw_value
-                            self._attr_extra_state_attributes["raw_value"] = raw_value
-                            self._attr_native_value = (
-                                state.state
-                            )  # Keep the formatted string
-                            self._attr_extra_state_attributes["formatted_short"] = (
-                                state.state
-                            )
-
-                            # Remove any debug or legacy attributes
-                            for field in [
-                                "formatted_duration",
-                                "determined_unit",
-                                "unit_uncertain",
-                                "unit_defaulted",
-                                "debug_unit_used",
-                            ]:
-                                if field in self._attr_extra_state_attributes:
-                                    del self._attr_extra_state_attributes[field]
-                        else:
-                            # Just use the state value directly
-                            self._attr_native_value = state.state
-                # Any other sensor keeps the value of the live MQTT payload it
-                # was created from; the stored state is never adopted. It is the
-                # DISPLAYED state (°F or mi for a native °C or km, which Home
-                # Assistant would then convert a second time), it may be text
-                # from before the metric became numeric (Home Assistant then
-                # rejects the entity), and it is older than what the module just
-                # sent. When the module sent no value the state is unknown until
-                # it does - retained topics and the startup metric refresh see
-                # to that. Storing the native value instead (RestoreSensor) is no
-                # way out: Home Assistant keeps the restore data of ALL entities
-                # in one file, and a value it cannot store - a SIM's 20 digit
-                # ICCID parsed as an integer - fails that whole file.
-
-            # Restore attributes if available, but clean up inconsistent ones
-            if state.attributes:
-                self._attr_extra_state_attributes.update(
-                    restorable_attributes(state.attributes)
-                )
+            self._attr_extra_state_attributes = {
+                **restorable_attributes(state.attributes),
+                **self._attr_extra_state_attributes,
+            }
 
         @callback
         def update_state(payload: str) -> None:

@@ -8,6 +8,7 @@ from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
 )
 from homeassistant.const import (
+    EntityCategory,
     PERCENTAGE,
     UnitOfLength,
     UnitOfSpeed,
@@ -73,6 +74,7 @@ LOCATION_METRICS = {
         "description": "Time of GPS coordinates",
         "icon": "mdi:clock",
         "device_class": SensorDeviceClass.TIMESTAMP,
+        "entity_category": EntityCategory.DIAGNOSTIC,
         "category": "location",
     },
     "v.p.latitude": {

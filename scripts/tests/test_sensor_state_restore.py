@@ -22,8 +22,8 @@ payload into a Python int - so one such sensor made the whole
 
 The value needs no storage at all: OVMS publishes retained, and the startup
 metric refresh asks for what is missing. So the stored state is never adopted
-and no value is handed to Home Assistant for storing. Attributes are still
-restored, as before.
+and no value is handed to Home Assistant for storing. Stored attributes only
+fill in what the live payload did not produce.
 
 This drives the REAL ``OVMSSensor.async_added_to_hass`` with a stubbed last
 state, and Home Assistant's own JSON encoder.
@@ -119,6 +119,30 @@ async def main():
     )
     mode = await _added(_sensor("v.c.mode", "range"), _Stored("standard"))
     _check("a text sensor keeps its live text", mode.native_value, "range", results)
+    duration = await _added(
+        _sensor("v.c.duration.full", "95"),
+        _Stored("2h 0m", {"raw_value": 120, "formatted_short": "2h 0m"}),
+    )
+    _check(
+        "a duration keeps its live text, and the attributes behind it",
+        (
+            duration.native_value,
+            duration.extra_state_attributes["raw_value"],
+            duration.extra_state_attributes["formatted_short"],
+        ),
+        ("1h 35m", 95, "1h 35m"),
+        results,
+    )
+    timestamp = await _added(
+        _sensor("v.c.timestamp", "2026-12-13 10:00:00 UTC"),
+        _Stored("2026-12-12 at 09:00:00"),
+    )
+    _check(
+        "a timestamp keeps its live text",
+        timestamp.native_value,
+        "2026-12-13 at 10:00:00",
+        results,
+    )
 
     # ---- attributes are still restored, as before --------------------------
     kept = await _added(
