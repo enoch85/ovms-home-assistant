@@ -1,7 +1,10 @@
-# OVMS Home Assistant
-![logo](/assets/logo.png)
+# <img src="assets/logo.png" alt="OVMS logo" height="40" align="top"> OVMS Home Assistant
 
 The [Open Vehicle Monitoring System (OVMS)](https://www.openvehicles.com/) integration for Home Assistant. Connect your electric vehicle with Home Assistant via MQTT, automatically creating sensors for all vehicle metrics.
+
+![Dashboard](/custom-cards/dashboard/dashboard.jpg)
+
+*A dashboard for this integration: [its cards and their YAML](/custom-cards/dashboard.md)*
 
 ## Table of Contents
 
@@ -112,13 +115,13 @@ The integration provides comprehensive analysis of cell-level battery data:
 - **Cell Deviation Tracking**: The integration tracks and displays voltage and temperature deviations between cells, helping to identify potential battery pack issues
 - **Historical Tracking**: Maximum deviation values are tracked over time to help identify battery degradation patterns
 
-![3](/assets/screenshot-overview3.png)
+<img src="assets/screenshot-overview3.png" width="400" alt="3">
 
 *Example of cell statistics in entity attributes - these values are automatically calculated*
 
-![TPMS](/assets/screenshot-tire-pressure.png)
+<img src="custom-cards/dashboard/tires.png" width="448" alt="TPMS">
 
-*Example of how the TPMS values are displayed*
+*Tire pressures over a week, from the [dashboard examples](/custom-cards/dashboard.md)*
 
 ## Data usage
 
