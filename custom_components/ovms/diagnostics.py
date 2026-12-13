@@ -77,12 +77,17 @@ async def async_get_config_entry_diagnostics(
     for topic in sample_topics[:3]:  # Take first 3 for parsing examples
         parsed_data = mqtt_client.topic_parser.parse_topic(topic, "")
         if parsed_data:
+            # The entity's category: its definition's, else the topic's
+            attributes = mqtt_client.attribute_manager.prepare_attributes(
+                topic,
+                parsed_data.get("attributes", {}).get("category", "unknown"),
+                parsed_data.get("parts", []),
+                parsed_data.get("metric_info"),
+            )
             topic_parsing_examples[topic] = {
                 "entity_type": parsed_data.get("entity_type", "unknown"),
                 "name": parsed_data.get("name", "unknown"),
-                "category": parsed_data.get("attributes", {}).get(
-                    "category", "unknown"
-                ),
+                "category": attributes.get("category", "unknown"),
             }
 
     diagnostics_data["topic_parsing_examples"] = topic_parsing_examples
