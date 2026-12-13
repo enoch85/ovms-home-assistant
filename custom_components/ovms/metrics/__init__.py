@@ -57,7 +57,6 @@ from .utils import (
     get_metric_by_path,
     get_metric_by_pattern,
     determine_category_from_topic,
-    create_friendly_name,
 )
 
 # Import category constants from const.py to maintain single source of truth
@@ -228,7 +227,6 @@ PREFIX_CATEGORIES = {
     "xnl.v.c": CATEGORY_NISSAN_LEAF,
     "xnl.v.e": CATEGORY_NISSAN_LEAF,
     "xrt.b": CATEGORY_RENAULT_TWIZY,
-    "xrt.bms": CATEGORY_RENAULT_TWIZY,
     "xrt.cfg": CATEGORY_RENAULT_TWIZY,
     "xrt.i": CATEGORY_RENAULT_TWIZY,
     "xrt.m": CATEGORY_RENAULT_TWIZY,

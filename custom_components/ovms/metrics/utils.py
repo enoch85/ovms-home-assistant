@@ -381,52 +381,6 @@ def determine_category_from_topic(topic_parts):
     return CATEGORY_SYSTEM
 
 
-def create_friendly_name(topic_parts, metric_info=None):
-    """Create a friendly name from topic parts using metric definitions when available."""
-    if not topic_parts:
-        return "Unknown"
-
-    # If we have metric info, use its name
-    if metric_info and "name" in metric_info:
-        return metric_info["name"]
-
-    # Check for vehicle-specific metrics
-    if "xvu" in topic_parts:
-        # Format as "VW eUP! Sensor Name"
-        last_part = topic_parts[-1].replace("_", " ").title()
-        return f"VW eUP! {last_part}"
-
-    # Check for MG ZS-EV metrics
-    if "xmg" in topic_parts:
-        # Format as "MG ZS-EV Sensor Name"
-        last_part = topic_parts[-1].replace("_", " ").title()
-        return f"MG ZS-EV {last_part}"
-
-    # Check for Smart ForTwo metrics
-    if "xsq" in topic_parts:
-        # Format as "Smart ForTwo Sensor Name"
-        last_part = topic_parts[-1].replace("_", " ").title()
-        return f"Smart ForTwo {last_part}"
-
-    # Check for Nissan Leaf metrics
-    if "xnl" in topic_parts:
-        # Format as "Nissan Leaf Sensor Name"
-        last_part = topic_parts[-1].replace("_", " ").title()
-        return f"Nissan Leaf {last_part}"
-
-    # Check for Renault Twizy metrics
-    if "xrt" in topic_parts:
-        # Format as "Renault Twizy Sensor Name"
-        last_part = topic_parts[-1].replace("_", " ").title()
-        return f"Renault Twizy {last_part}"
-
-    # Otherwise, build a name from the last part of the topic
-    last_part = topic_parts[-1].replace("_", " ").title()
-
-    # Return just the last part without category
-    return last_part
-
-
 def get_cell_data_patterns():
     """Get list of metric patterns that have cell data (comma-separated values)."""
     from . import METRIC_DEFINITIONS

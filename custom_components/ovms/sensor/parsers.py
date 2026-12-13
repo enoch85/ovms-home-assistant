@@ -40,19 +40,6 @@ NUMERIC_DEVICE_CLASSES = [
 SPECIAL_STATE_VALUES = ["unavailable", "unknown", "none", "", "null", "nan"]
 
 
-def is_tire_sensor(device_class: Any = None, category: Optional[str] = None) -> bool:
-    """Check if this is a tire sensor based on device class and category."""
-    # Check if device class indicates tire data (pressure or temperature)
-    if device_class in [SensorDeviceClass.PRESSURE, SensorDeviceClass.TEMPERATURE]:
-        # For pressure sensors, assume tire if device class is pressure
-        if device_class == SensorDeviceClass.PRESSURE:
-            return True
-        # For temperature sensors, check if category indicates tire
-        if device_class == SensorDeviceClass.TEMPERATURE and category == "tire":
-            return True
-    return False
-
-
 def requires_numeric_value(device_class: Any, state_class: Any) -> bool:
     """Check if this sensor requires a numeric value based on its device class."""
     return device_class in NUMERIC_DEVICE_CLASSES or state_class in [
@@ -255,7 +242,7 @@ def parse_value(
             # For cell sensors, the StateParser should have already detected this as cell data
             # and returned the raw comma-separated string. Now we process it to get median/attributes.
             # This should ideally be harmonized with StateParser to avoid any duplication.
-            stat_type = "tire" if is_tire_sensor(device_class) else "cell"
+            stat_type = "tire" if device_class == SensorDeviceClass.PRESSURE else "cell"
             parsed_data = parse_comma_separated_values(
                 value, "", is_cell_sensor, stat_type
             )
@@ -360,94 +347,64 @@ def parse_value(
             return value
 
 
-def process_json_payload(
-    payload: str,
-    attributes: Dict[str, Any],
-    entity_name: str = "",
-    is_cell_sensor: bool = False,
-    stat_type: str = "cell",
-) -> Dict[str, Any]:
+def process_json_payload(payload: str, attributes: Dict[str, Any]) -> Dict[str, Any]:
     """Process JSON payload to extract additional attributes."""
     updated_attributes = attributes.copy()
 
     try:
         updated_attributes.pop("full_topic", None)
 
-        # If it's a cell sensor and the payload is a comma-separated string,
-        # parse it for individual values and statistics to add as attributes.
-        if is_cell_sensor and isinstance(payload, str) and "," in payload:
-            # The payload string should be pre-cleaned by StateParser by this point
-            stat_type = (
-                "tire"
-                if is_tire_sensor(
-                    attributes.get("device_class"), attributes.get("category")
-                )
-                else "cell"
-            )
-            parsed_cells = parse_comma_separated_values(
-                payload, entity_name, is_cell_sensor, stat_type
-            )
-            if parsed_cells:
-                for key, val in parsed_cells.items():
+        try:
+            json_data = json.loads(payload) if isinstance(payload, str) else payload
+            if isinstance(json_data, dict):
+                # Add all fields as attributes
+                for key, value in json_data.items():
                     if (
-                        key != "value"
-                    ):  # 'value' is the main state, others are attributes
-                        updated_attributes[key] = val
-
-        # If not a cell sensor or payload is not a comma-separated string, try JSON parsing for attributes.
-        # This 'else' ensures we don't try to JSON parse the comma-separated string itself if it was handled above.
-        else:
-            try:
-                json_data = json.loads(payload) if isinstance(payload, str) else payload
-                if isinstance(json_data, dict):
-                    # Add all fields as attributes
-                    for key, value in json_data.items():
-                        if (
-                            key not in ["value", "state", "data"]
-                            and key not in updated_attributes
-                        ):
-                            updated_attributes[key] = value
-
-                    # If there's a timestamp in the JSON, use it
-                    if "timestamp" in json_data:
-                        updated_attributes["device_timestamp"] = json_data["timestamp"]
-
-                    # If there's a unit in the JSON, use it for native unit
-                    if (
-                        "unit" in json_data
-                        and "unit_of_measurement" not in updated_attributes
+                        key not in ["value", "state", "data"]
+                        and key not in updated_attributes
                     ):
-                        updated_attributes["unit"] = json_data["unit"]
+                        updated_attributes[key] = value
 
-                    # Extract and add any nested attributes
-                    for key, value in json_data.items():
-                        if isinstance(value, dict):
-                            for subkey, subvalue in value.items():
-                                attr_key = f"{key}_{subkey}"
-                                if attr_key not in updated_attributes:
-                                    updated_attributes[attr_key] = subvalue
+                # If there's a timestamp in the JSON, use it
+                if "timestamp" in json_data:
+                    updated_attributes["device_timestamp"] = json_data["timestamp"]
 
-                # If JSON is an array, add array attributes
-                elif isinstance(json_data, list):
-                    updated_attributes["list_values"] = json_data
-                    updated_attributes["list_length"] = len(json_data)
+                # If there's a unit in the JSON, use it for native unit
+                if (
+                    "unit" in json_data
+                    and "unit_of_measurement" not in updated_attributes
+                ):
+                    updated_attributes["unit"] = json_data["unit"]
 
-                    # Try to convert to numbers and add statistics
-                    try:
-                        numeric_values = [float(val) for val in json_data]
-                        updated_attributes["min"] = min(numeric_values)
-                        updated_attributes["max"] = max(numeric_values)
-                        updated_attributes["mean"] = sum(numeric_values) / len(
-                            numeric_values
-                        )
-                        updated_attributes["median"] = calculate_median(numeric_values)
-                    except (ValueError, TypeError):
-                        # Not all elements are numeric
-                        pass
+                # Extract and add any nested attributes
+                for key, value in json_data.items():
+                    if isinstance(value, dict):
+                        for subkey, subvalue in value.items():
+                            attr_key = f"{key}_{subkey}"
+                            if attr_key not in updated_attributes:
+                                updated_attributes[attr_key] = subvalue
 
-            except (ValueError, json.JSONDecodeError):
-                # Not JSON, that's fine
-                pass
+            # If JSON is an array, add array attributes
+            elif isinstance(json_data, list):
+                updated_attributes["list_values"] = json_data
+                updated_attributes["list_length"] = len(json_data)
+
+                # Try to convert to numbers and add statistics
+                try:
+                    numeric_values = [float(val) for val in json_data]
+                    updated_attributes["min"] = min(numeric_values)
+                    updated_attributes["max"] = max(numeric_values)
+                    updated_attributes["mean"] = sum(numeric_values) / len(
+                        numeric_values
+                    )
+                    updated_attributes["median"] = calculate_median(numeric_values)
+                except (ValueError, TypeError):
+                    # Not all elements are numeric
+                    pass
+
+        except (ValueError, json.JSONDecodeError):
+            # Not JSON, that's fine
+            pass
 
     except Exception as ex:
         _LOGGER.exception("Error processing attributes: %s", ex)
