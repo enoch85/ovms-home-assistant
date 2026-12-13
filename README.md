@@ -1,6 +1,16 @@
 # <img src="assets/logo.png" alt="OVMS logo" height="40" align="top"> OVMS Home Assistant
 
-The [Open Vehicle Monitoring System (OVMS)](https://www.openvehicles.com/) integration for Home Assistant. Connect your electric vehicle with Home Assistant via MQTT, automatically creating sensors for all vehicle metrics.
+[![ovms-home-assistant_downloads](https://img.shields.io/github/downloads/enoch85/ovms-home-assistant/total)](https://github.com/enoch85/ovms-home-assistant)
+[![ovms-home-assistant_downloads](https://img.shields.io/github/downloads/enoch85/ovms-home-assistant/latest/total)](https://github.com/enoch85/ovms-home-assistant)
+[![Sponsor on GitHub](https://img.shields.io/badge/sponsor-GitHub%20Sponsors-1f425f?logo=github&style=for-the-badge)](https://github.com/sponsors/enoch85)
+
+The [Open Vehicle Monitoring System (OVMS)](https://www.openvehicles.com/) integration for Home Assistant. Connect your electric vehicle with Home Assistant via MQTT, automatically creating sensors for all vehicle metrics.  The integration automatically:
+
+- Identifies vehicle data and creates appropriate entity types (sensors, binary sensors, device trackers, switches)
+- Categorizes entities by data type (battery, climate, location, etc.)
+- Maintains entity state based on real-time MQTT updates
+- Processes data for comprehensive metrics including statistics
+- Provides services to send commands to your vehicle
 
 ![Dashboard](/custom-cards/dashboard/dashboard.jpg)
 
@@ -27,20 +37,6 @@ The [Open Vehicle Monitoring System (OVMS)](https://www.openvehicles.com/) integ
 | [FAQ](#faq) | Frequently asked questions |
 
 ---
-
-## Overview
-
-[![ovms-home-assistant_downloads](https://img.shields.io/github/downloads/enoch85/ovms-home-assistant/total)](https://github.com/enoch85/ovms-home-assistant)
-[![ovms-home-assistant_downloads](https://img.shields.io/github/downloads/enoch85/ovms-home-assistant/latest/total)](https://github.com/enoch85/ovms-home-assistant)
-[![Sponsor on GitHub](https://img.shields.io/badge/sponsor-GitHub%20Sponsors-1f425f?logo=github&style=for-the-badge)](https://github.com/sponsors/enoch85)
-
-The [OVMS integration](https://docs.openvehicles.com/en/latest/userguide/homeassistant.html) discovers and creates Home Assistant entities from MQTT topics published by your OVMS module. The integration automatically:
-
-- Identifies vehicle data and creates appropriate entity types (sensors, binary sensors, device trackers, switches)
-- Categorizes entities by data type (battery, climate, location, etc.)
-- Maintains entity state based on real-time MQTT updates
-- Processes data for comprehensive metrics including statistics
-- Provides services to send commands to your vehicle
 
 ## Features
 
