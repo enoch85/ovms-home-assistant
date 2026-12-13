@@ -1,8 +1,7 @@
 """OVMS sensor factory functions."""
 
 import logging
-import hashlib
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, Union
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import (
@@ -19,10 +18,8 @@ from homeassistant.const import EntityCategory
 
 from ..const import DISTANCE_DISPLAY_PRECISION, LOGGER_NAME
 from ..metrics import get_metric_by_path, get_metric_by_pattern
-from ..metrics.common.tire import TIRE_POSITIONS
 from ..metrics.patterns import TOPIC_PATTERNS
 from ..metrics.units import ATTR_REPORTED_UNIT, describe_reported_unit
-from ..utils import get_namespaced_ovms_unique_id
 
 _LOGGER = logging.getLogger(LOGGER_NAME)
 
@@ -224,116 +221,3 @@ def add_device_specific_attributes(
                     pass
 
     return updated_attrs
-
-
-def create_cell_sensors(
-    topic: str,
-    cell_values: List[float],
-    vehicle_id: str,
-    parent_unique_id: str,
-    config_entry_id: Optional[str],
-    device_info: Dict[str, Any],
-    attributes: Dict[str, Any],
-    create_individual_sensors: bool = False,
-) -> List[Dict[str, Any]]:
-    """Create configuration for individual cell sensors.
-
-    Args:
-        create_individual_sensors: If True, create individual sensors for cells.
-                                 If False, only add as attributes (original behavior).
-    """
-    # NEVER create individual cell sensors by default
-    # This maintains the original behavior where cell values are only attributes
-    # Must be explicitly enabled via configuration
-    if not create_individual_sensors:
-        return []
-
-    # Add topic hash to make unique IDs truly unique
-    topic_hash = hashlib.md5(topic.encode()).hexdigest()[:6]
-    category = attributes.get("category", "battery")
-
-    # Parse topic to extract just the metric path
-    topic_suffix = topic
-    if topic.count("/") >= 3:
-        parts = topic.split("/")
-        for i, part in enumerate(parts):
-            if part in ["metric", "status", "notify", "command", "m", "v", "s", "t"]:
-                topic_suffix = "/".join(parts[i:])
-                break
-
-    # Convert to metric path
-    topic_parts = topic_suffix.split("/")
-    metric_path = "_".join(topic_parts)
-
-    # Determine the appropriate attribute name type based on sensor context
-    stat_type = "cell"  # Default fallback
-    sensor_name = attributes.get("name", "").lower()
-    category = attributes.get("category", "battery")
-    device_class = attributes.get("device_class")
-
-    # Check if this is a tire sensor
-    is_tire = device_class == SensorDeviceClass.PRESSURE or (
-        device_class == SensorDeviceClass.TEMPERATURE and category == "tire"
-    )
-
-    if is_tire:
-        stat_type = "tire"
-    elif "temp" in sensor_name:
-        stat_type = "temp"
-    elif "voltage" in sensor_name:
-        stat_type = "voltage"
-
-    sensor_configs = []
-
-    # Create sensors
-    for i, value in enumerate(cell_values):
-        if is_tire and i < 4:
-            # Use tire position names for tire sensors
-            position_name, position_code = TIRE_POSITIONS[i]
-            entity_name = f"ovms_{vehicle_id}_{category}_{metric_path}_{position_code.lower()}".lower()
-            cell_unique_id = get_namespaced_ovms_unique_id(
-                f"{vehicle_id}_{category}_{topic_hash}_{position_code.lower()}",
-                config_entry_id,
-            )
-            friendly_name = f"{attributes.get('name', 'Tire')} {position_name}"
-            topic_suffix = f"{position_code.lower()}"
-        else:
-            # Use generic naming for other sensors or additional values beyond 4 tires
-            entity_name = (
-                f"ovms_{vehicle_id}_{category}_{metric_path}_{stat_type}_{i+1}".lower()
-            )
-            cell_unique_id = get_namespaced_ovms_unique_id(
-                f"{vehicle_id}_{category}_{topic_hash}_{stat_type}_{i+1}",
-                config_entry_id,
-            )
-            friendly_name = f"{attributes.get('name', stat_type.capitalize())} {stat_type.capitalize()} {i+1}"
-            topic_suffix = f"{stat_type}/{i+1}"
-
-        # Create sensor config
-        sensor_config = {
-            "unique_id": cell_unique_id,
-            "name": entity_name,
-            "friendly_name": friendly_name,
-            "state": value,
-            "device_info": device_info,
-            "topic": f"{topic}/{topic_suffix}",
-            "attributes": {
-                "cell_index": i,
-                "parent_unique_id": parent_unique_id,
-                "parent_topic": topic,
-                "category": category,
-                "device_class": attributes.get("device_class"),
-                "state_class": SensorStateClass.MEASUREMENT,
-                "unit_of_measurement": attributes.get("unit_of_measurement"),
-            },
-        }
-
-        # Add tire-specific attributes
-        if is_tire and i < 4:
-            position_name, position_code = TIRE_POSITIONS[i]
-            sensor_config["attributes"]["tire_position"] = position_name
-            sensor_config["attributes"]["tire_position_code"] = position_code
-
-        sensor_configs.append(sensor_config)
-
-    return sensor_configs

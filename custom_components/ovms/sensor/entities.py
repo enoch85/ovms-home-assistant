@@ -10,10 +10,7 @@ from homeassistant.components.sensor import (
     SensorDeviceClass,
 )
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.dispatcher import (
-    async_dispatcher_connect,
-    async_dispatcher_send,
-)
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.util import dt as dt_util
@@ -23,7 +20,6 @@ from ..const import (
     SIGNAL_UPDATE_ENTITY,
     VECTOR_MIN_VALUES,
     VECTOR_MIN_VALUES_NUMERIC,
-    get_add_entities_signal,
     truncate_state_value,
 )
 from .parsers import (
@@ -31,22 +27,17 @@ from .parsers import (
     parse_labeled_vector,
     process_json_payload,
     requires_numeric_value,
-    is_special_state_value,
     calculate_median,
 )
 from .factory import (
     determine_sensor_type,
     add_device_specific_attributes,
-    create_cell_sensors,
 )
-from .duration_formatter import format_duration, parse_duration
+from .duration_formatter import format_duration
 from ..metrics.common.tire import TIRE_POSITIONS
 from ..metrics.units import ATTR_REPORTED_UNIT
 
 _LOGGER = logging.getLogger(LOGGER_NAME)
-
-# Default setting for creating individual cell sensors
-CREATE_INDIVIDUAL_CELL_SENSORS = False
 
 # Attributes that must come from the metric definition on every start rather
 # than from storage. "original_*" carry the device class a formatted sensor is
@@ -130,230 +121,6 @@ def format_sensor_value(value, device_class, attributes):
     return truncate_state_value(value)
 
 
-class CellVoltageSensor(SensorEntity, RestoreEntity):
-    """Representation of a cell voltage sensor."""
-
-    _attr_has_entity_name = True
-
-    def __init__(
-        self,
-        unique_id: str,
-        name: str,
-        topic: str,
-        initial_state: Any,
-        device_info: DeviceInfo,
-        attributes: Dict[str, Any],
-        friendly_name: Optional[str] = None,
-        hass: Optional[HomeAssistant] = None,
-    ):
-        """Initialize the sensor."""
-        self._attr_unique_id = unique_id
-        self._internal_name = name
-        self._attr_name = friendly_name or name.replace("_", " ").title()
-        self._topic = topic
-        self._attr_device_info = device_info or {}
-        self._attr_extra_state_attributes = {
-            **attributes,
-            "topic": topic,
-        }
-        self.hass: Optional[HomeAssistant] = hass
-
-        # Initialize device class and other attributes
-        self._attr_device_class = attributes.get("device_class")
-        self._attr_state_class = SensorStateClass.MEASUREMENT
-        self._attr_native_unit_of_measurement = (
-            attributes.get("native_unit_of_measurement")
-            or attributes.get("unit_of_measurement")
-            or attributes.get("unit")
-        )
-        self._attr_suggested_unit_of_measurement = attributes.get(
-            "suggested_unit_of_measurement"
-        )
-        self._attr_icon = attributes.get("icon")
-        self._attr_suggested_display_precision = attributes.get(
-            "suggested_display_precision"
-        )
-
-        # For timestamp sensors, set explicit metadata values
-        if self._attr_device_class == SensorDeviceClass.TIMESTAMP:
-            self._attr_state_class = None
-            self._attr_native_unit_of_measurement = None
-
-        # For certain sensors, we need special handling to display formatted values
-        if self._attr_device_class in (
-            SensorDeviceClass.DURATION,
-            SensorDeviceClass.TIMESTAMP,
-        ):
-            # Store metadata in attributes but clear from entity properties
-            self._attr_extra_state_attributes["original_device_class"] = (
-                self._attr_device_class
-            )
-
-            if self._attr_device_class == SensorDeviceClass.TIMESTAMP:
-                self._attr_extra_state_attributes["original_state_class"] = "timestamp"
-                self._attr_extra_state_attributes["original_unit"] = "timestamp"
-            else:
-                self._attr_extra_state_attributes["original_state_class"] = (
-                    self._attr_state_class
-                )
-                self._attr_extra_state_attributes["original_unit"] = (
-                    self._attr_native_unit_of_measurement
-                )
-
-            # Clear properties so HA doesn't enforce type validation
-            self._attr_device_class = None
-            self._attr_state_class = None
-            self._attr_native_unit_of_measurement = None
-
-        # Parse the value
-        if requires_numeric_value(
-            self._attr_device_class, self._attr_state_class
-        ) and is_special_state_value(initial_state):
-            self._parsed_value = None
-        else:
-            try:
-                if isinstance(initial_state, (int, float)) or (
-                    isinstance(initial_state, str)
-                    and initial_state.replace(".", "", 1).isdigit()
-                ):
-                    self._parsed_value = float(initial_state)
-                else:
-                    self._parsed_value = initial_state
-            except (ValueError, TypeError):
-                self._parsed_value = initial_state
-
-        # Format the value based on original device class for formatted types
-        device_class_for_formatting = (
-            self._attr_extra_state_attributes.get("original_device_class")
-            or self._attr_device_class
-        )
-        self._attr_native_value = format_sensor_value(
-            self._parsed_value,
-            device_class_for_formatting,
-            self._attr_extra_state_attributes,
-        )
-
-    async def async_added_to_hass(self) -> None:
-        """Subscribe to updates."""
-        await super().async_added_to_hass()
-
-        # Restore previous state if available
-        if (state := await self.async_get_last_state()) is not None:
-            if state.state not in ["unavailable", "unknown", None]:
-                device_class_for_restoring = (
-                    self._attr_extra_state_attributes.get("original_device_class")
-                    or self._attr_device_class
-                )
-
-                if device_class_for_restoring == SensorDeviceClass.TIMESTAMP:
-                    if state.attributes and "timestamp_object" in state.attributes:
-                        self._parsed_value = state.attributes["timestamp_object"]
-                    else:
-                        # Try to parse the state if it's a timestamp string
-                        self._parsed_value = parse_value(
-                            state.state,
-                            device_class_for_restoring,
-                            SensorStateClass.MEASUREMENT,
-                            False,
-                        )
-                    # Just use the formatted state directly
-                    self._attr_native_value = state.state
-                elif device_class_for_restoring == SensorDeviceClass.DURATION:
-                    # For duration, try to extract raw value from attributes first
-                    if state.attributes and "raw_value" in state.attributes:
-                        self._parsed_value = state.attributes["raw_value"]
-                        # Use the formatted string as the main value
-                        device_class_for_formatting = (
-                            self._attr_extra_state_attributes.get(
-                                "original_device_class"
-                            )
-                            or self._attr_device_class
-                        )
-                        self._attr_native_value = format_sensor_value(
-                            self._parsed_value,
-                            device_class_for_formatting,
-                            self._attr_extra_state_attributes,
-                        )
-                    else:
-                        # Try to parse the state if it looks like a formatted duration
-                        raw_value = parse_duration(state.state)
-                        if raw_value is not None:
-                            self._parsed_value = raw_value
-                            self._attr_native_value = (
-                                state.state
-                            )  # Keep the formatted string
-                            self._attr_extra_state_attributes["raw_value"] = raw_value
-                            self._attr_extra_state_attributes["formatted_short"] = (
-                                state.state
-                            )
-
-                            # Remove any debug or legacy attributes
-                            for field in [
-                                "formatted_duration",
-                                "determined_unit",
-                                "unit_uncertain",
-                                "unit_defaulted",
-                                "debug_unit_used",
-                            ]:
-                                if field in self._attr_extra_state_attributes:
-                                    del self._attr_extra_state_attributes[field]
-                        else:
-                            # Just use the state value directly
-                            self._attr_native_value = state.state
-                else:
-                    # For other sensors, use the state directly
-                    self._attr_native_value = state.state
-
-            # Restore attributes if available, but clean up inconsistent ones
-            if state.attributes:
-                self._attr_extra_state_attributes.update(
-                    restorable_attributes(state.attributes)
-                )
-
-        @callback
-        def update_state(payload: Any) -> None:
-            """Update the sensor state."""
-            # Parse the value
-            if requires_numeric_value(
-                self._attr_device_class, self._attr_state_class
-            ) and is_special_state_value(payload):
-                self._parsed_value = None
-            else:
-                try:
-                    if isinstance(payload, (int, float)) or (
-                        isinstance(payload, str)
-                        and payload.replace(".", "", 1).isdigit()
-                    ):
-                        self._parsed_value = float(payload)
-                    else:
-                        self._parsed_value = payload
-                except (ValueError, TypeError):
-                    self._parsed_value = payload
-
-            # Format the value using original device class for formatted types
-            device_class_for_formatting = (
-                self._attr_extra_state_attributes.get("original_device_class")
-                or self._attr_device_class
-            )
-            self._attr_native_value = format_sensor_value(
-                self._parsed_value,
-                device_class_for_formatting,
-                self._attr_extra_state_attributes,
-            )
-
-            self.async_write_ha_state()
-
-        # Subscribe to updates
-        if self.hass:
-            self.async_on_remove(
-                async_dispatcher_connect(
-                    self.hass,
-                    f"{SIGNAL_UPDATE_ENTITY}_{self.unique_id}",
-                    update_state,
-                )
-            )
-
-
 class OVMSSensor(SensorEntity, RestoreEntity):
     """Representation of an OVMS sensor."""
 
@@ -401,14 +168,12 @@ class OVMSSensor(SensorEntity, RestoreEntity):
         attributes: Dict[str, Any],
         friendly_name: Optional[str] = None,
         hass: Optional[HomeAssistant] = None,
-        config_entry_id: Optional[str] = None,
     ) -> None:
         """Initialize the sensor."""
         self._attr_unique_id = unique_id
         self._internal_name = name
         self._attr_name = friendly_name or name.replace("_", " ").title()
         self._topic = topic
-        self._config_entry_id = config_entry_id
         self._attr_device_info = device_info or {}
         self._attr_extra_state_attributes = {
             **attributes,
@@ -514,10 +279,6 @@ class OVMSSensor(SensorEntity, RestoreEntity):
             self._stat_type = "temp"
         elif "voltage" in self._internal_name.lower():
             self._stat_type = "voltage"
-
-        # Initialize cell sensors tracking
-        self._cell_sensors_created = False
-        self._cell_sensors = []
 
         # Parse the value using original device class for formatted types
         device_class_for_parsing = (
@@ -820,88 +581,8 @@ class OVMSSensor(SensorEntity, RestoreEntity):
                 else:
                     # Use numeric naming for other sensors
                     self._attr_extra_state_attributes[f"{self._stat_type}_{i+1}"] = val
-
-            # Update cell sensors if created
-            if (
-                hasattr(self, "_cell_sensors_created")
-                and self._cell_sensors_created
-                and CREATE_INDIVIDUAL_CELL_SENSORS
-            ):
-                self._update_cell_sensor_values(values)
         except Exception as ex:
             _LOGGER.exception("Error handling cell values: %s", ex)
-
-    def _update_cell_sensor_values(self, cell_values: List[float]) -> None:
-        """Update existing cell sensors."""
-        if not self.hass or not hasattr(self, "_cell_sensors"):
-            return
-
-        for i, value in enumerate(cell_values):
-            if i < len(self._cell_sensors):
-                cell_id = self._cell_sensors[i]
-                async_dispatcher_send(
-                    self.hass,
-                    f"{SIGNAL_UPDATE_ENTITY}_{cell_id}",
-                    value,
-                )
-
-    def _create_cell_sensors(self, cell_values: List[float]) -> None:
-        """Create individual sensors for each cell value."""
-        if self._cell_sensors_created or not self.hass:
-            return
-
-        # Extract vehicle_id
-        vehicle_id = (self.unique_id or "unknown").split("_")[0]
-
-        # Create sensor configs
-        device_info_dict: Dict[str, Any] = {}
-        if self.device_info:
-            if isinstance(self.device_info, dict):
-                device_info_dict = self.device_info  # type: ignore
-            else:
-                # Extract relevant fields from DeviceInfo
-                try:
-                    device_info_dict = {
-                        "identifiers": getattr(self.device_info, "identifiers", set()),
-                        "name": getattr(self.device_info, "name", ""),
-                        "manufacturer": getattr(self.device_info, "manufacturer", ""),
-                        "model": getattr(self.device_info, "model", ""),
-                    }
-                except Exception:
-                    device_info_dict = {}
-        sensor_configs = create_cell_sensors(
-            self._topic,
-            cell_values,
-            vehicle_id,
-            self.unique_id or "unknown",
-            self._config_entry_id,
-            device_info_dict,
-            {
-                "name": self.name,
-                "category": self._attr_extra_state_attributes.get(
-                    "category", "battery"
-                ),
-                "device_class": self._attr_device_class,
-                "unit_of_measurement": self._attr_native_unit_of_measurement,
-            },
-            CREATE_INDIVIDUAL_CELL_SENSORS,
-        )
-
-        # Store cell sensor IDs
-        self._cell_sensors = [config["unique_id"] for config in sensor_configs]
-        self._cell_sensors_created = True
-
-        # Add entities
-        if sensor_configs:
-            async_dispatcher_send(
-                self.hass,
-                get_add_entities_signal(self._config_entry_id),
-                {
-                    "entity_type": "sensor",
-                    "cell_sensors": sensor_configs,
-                    "parent_entity": self.entity_id,
-                },
-            )
 
 
 class TireSensor(SensorEntity):
