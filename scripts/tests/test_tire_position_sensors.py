@@ -2,7 +2,8 @@
 """One sensor per tire for TPMS pressure and temperature.
 
 Home Assistant converts the unit of a state, never of an attribute, so the
-per-tire attributes of ``v.t.pressure`` (pressure_FL ...) stay in kPa. Drives
+per-tire attributes of ``v.t.pressure`` (pressure_FL ...) stay in kPa. The
+e-Up has no tire pressure at all, only two 0-255 indicators per tire. Drives
 the real OVMSSensor built from a parsed topic and the TireSensors it returns.
 """
 
@@ -35,7 +36,7 @@ def check(name, got, want):
     print(f"  {'PASS' if got == want else 'FAIL'}  {name}: {got!r}")
 
 
-def tire_sensors(metric, payload=PAYLOAD):
+def vector_sensor(metric, payload=PAYLOAD):
     topic = "ovms/u/car/metric/" + metric.replace(".", "/")
     parsed = TopicParser(CONFIG, EntityRegistry()).parse_topic(topic, payload)
     attributes = AttributeManager(CONFIG).prepare_attributes(
@@ -50,7 +51,11 @@ def tire_sensors(metric, payload=PAYLOAD):
         attributes,
         parsed["metric_info"]["name"],
     )
-    return vector.tire_sensors(payload)
+    return vector
+
+
+def tire_sensors(metric, payload=PAYLOAD):
+    return vector_sensor(metric, payload).tire_sensors(payload)
 
 
 async def main():
@@ -93,6 +98,29 @@ async def main():
     await front_left.async_added_to_hass()
     signals[f"{SIGNAL_UPDATE_ENTITY}_uid"]("250,256.5,233.25,243")
     check("updated from the vector topic", front_left.native_value, 250.0)
+
+    # The e-Up measures no pressure: its brake unit reports 0-255 indicators
+    for metric, prefix in (
+        ("xvu.v.t.emgcy", "emergency"),
+        ("xvu.v.t.diff", "diffusion"),
+    ):
+        indicator = vector_sensor(metric, "254,254,255,255")
+        attributes = indicator.extra_state_attributes
+        check(
+            f"{metric} unit, front left, pressure attributes",
+            (
+                indicator.native_unit_of_measurement,
+                attributes.get(f"{prefix}_FL"),
+                [key for key in attributes if "pressure" in key],
+            ),
+            (None, 254.0, []),
+        )
+        indicator._handle_cell_values("254,255,255")
+        check(
+            f"{metric} after a shorter vector",
+            sorted(k for k in indicator.extra_state_attributes if k.startswith(prefix)),
+            sorted(f"{prefix}_{code}" for code in ("values", "FL", "FR", "RL")),
+        )
 
     print(f"{RESULTS.count(True)}/{len(RESULTS)} checks passed")
     return 0 if all(RESULTS) else 1

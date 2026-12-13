@@ -162,6 +162,48 @@ async def main():
         results,
     )
 
+    # The e-Up's indicators had pressure_* attributes until v1.12: storage
+    # brings them back, and the next vector removes them, the list included,
+    # whether the first payload is a vector or one tire's "0"
+    for first in ("254,255,255,255", "0"):
+        tire = await _added(
+            _sensor("xvu.v.t.emgcy", first),
+            _Stored("254.5", {"pressure_values": [254.0, 255.0], "pressure_FL": 254}),
+        )
+        tire._handle_cell_values("240,241,242,243")
+        _check(
+            f"first payload {first!r}: no pressure_* after the next vector",
+            sorted(k for k in tire.extra_state_attributes if k.startswith("pressure_")),
+            [],
+            results,
+        )
+    # ... while a vector on another sensor keeps a list from JSON context
+    volt = await _added(_sensor("xzz.voltage", '{"temp_values": [20]}'), None)
+    volt._handle_cell_values("3.7,3.8")
+    _check(
+        "xzz.voltage: a vector keeps temp_values from JSON",
+        volt.extra_state_attributes.get("temp_values"),
+        [20],
+        results,
+    )
+
+    # Stored JSON attributes fill gaps, also on a sensor taken for a cell sensor
+    for metric in ("xzz.telemetry", "xzz.voltage", "v.b.temp"):
+        custom = await _added(
+            _sensor(metric, '{"value": 3.8}'),
+            _Stored("3.8", {"cell_1": 3.75, "pack_1": 3.75, "list_values": [1, 2]}),
+        )
+        _check(
+            f"{metric}: stored JSON attributes are restored",
+            sorted(
+                k
+                for k in ("cell_1", "pack_1", "list_values")
+                if k in custom.extra_state_attributes
+            ),
+            ["cell_1", "list_values", "pack_1"],
+            results,
+        )
+
     # ---- nothing unstorable is handed to Home Assistant --------------------
     _check(
         "OVMSSensor does not store its native value (no RestoreSensor)",

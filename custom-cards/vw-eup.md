@@ -4,7 +4,7 @@ This is what I used myself (@enoch85). I'm sure it works for other cars as well,
 
 ![image](https://github.com/user-attachments/assets/4aa80aa1-aad9-4f6b-a569-5d336b915324)
 
-Replace `[car_name]` with your vehicle ID (e.g. `mycar123`).
+Replace `[car_name]` with your vehicle ID (e.g. `mycar123`). The e-Up measures no tire pressure, so the corners show each tire's health.
 
 ```yaml
 type: vertical-stack
@@ -46,9 +46,9 @@ cards:
           font-size: 18px
           color: black
       - type: state-label
-        entity: sensor.ovms_[car_name]_tire_emergency_values_vw_eup
-        attribute: pressure_FR
-        suffix: " kPa"
+        entity: sensor.ovms_[car_name]_tire_health
+        attribute: health_FR
+        suffix: " %"
         style:
           top: 5%
           left: 20%
@@ -56,9 +56,9 @@ cards:
           font-size: 16px
           color: black
       - type: state-label
-        entity: sensor.ovms_[car_name]_tire_emergency_values_vw_eup
-        attribute: pressure_RR
-        suffix: " kPa"
+        entity: sensor.ovms_[car_name]_tire_health
+        attribute: health_RR
+        suffix: " %"
         style:
           top: 5%
           left: 80%
@@ -66,9 +66,9 @@ cards:
           font-size: 16px
           color: black
       - type: state-label
-        entity: sensor.ovms_[car_name]_tire_emergency_values_vw_eup
-        attribute: pressure_FL
-        suffix: " kPa"
+        entity: sensor.ovms_[car_name]_tire_health
+        attribute: health_FL
+        suffix: " %"
         style:
           top: 96%
           left: 20%
@@ -76,9 +76,9 @@ cards:
           font-size: 16px
           color: black
       - type: state-label
-        entity: sensor.ovms_[car_name]_tire_emergency_values_vw_eup
-        attribute: pressure_RL
-        suffix: " kPa"
+        entity: sensor.ovms_[car_name]_tire_health
+        attribute: health_RL
+        suffix: " %"
         style:
           top: 97%
           left: 80%
