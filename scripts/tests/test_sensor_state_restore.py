@@ -36,6 +36,7 @@ import asyncio
 import logging
 import os
 import sys
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 logging.disable(logging.CRITICAL)
@@ -83,6 +84,24 @@ async def _added(sensor, stored):
     sensor.async_get_last_state = _last_state
     await sensor.async_added_to_hass()
     return sensor
+
+
+async def _readded(sensor, payload):
+    """Add the sensor, send it ``payload``, then add it again as a rename does."""
+    updates = []
+
+    def _connect(_hass, _signal, target):
+        updates.append(target)
+        return lambda: None
+
+    sensor.hass = object()  # so that it subscribes
+    sensor.async_write_ha_state = lambda: None
+    with patch(
+        "custom_components.ovms.sensor.entities.async_dispatcher_connect", _connect
+    ):
+        await _added(sensor, None)
+        updates[0](payload)
+        return await _added(sensor, _Stored("x", dict(sensor.extra_state_attributes)))
 
 
 def _check(name, got, want, results):
@@ -141,6 +160,35 @@ async def main():
         "a timestamp keeps its live text",
         timestamp.native_value,
         "2026-12-13 at 10:00:00",
+        results,
+    )
+    # A vector that got shorter across the restart: the stored per-value keys
+    # past its end go, other stored attributes stay
+    for metric, longer, shorter, gone in (
+        ("v.b.c.voltage", "3.70,3.80,3.90", "3.71,3.81", "voltage_3"),
+        ("v.b.c.temp", "20,21,22,23", "20,21", "temp_4"),
+    ):
+        old = _sensor(metric, longer)
+        short = await _added(
+            _sensor(metric, shorter),
+            _Stored("x", {**old.extra_state_attributes, "max_seen": 4.2}),
+        )
+        _check(
+            f"{metric}: no stored {gone} after a shorter vector",
+            [
+                gone in short.extra_state_attributes,
+                short.extra_state_attributes.get("max_seen"),
+            ],
+            [False, 4.2],
+            results,
+        )
+    # An update that is no CSV vector: re-adding the entity (a renamed entity
+    # ID) must not apply the earlier vector again
+    sensor = await _readded(_sensor("v.b.c.voltage", "3.70,3.80,3.90"), "[3.75]")
+    _check(
+        "a re-add after a JSON update keeps that update's statistics",
+        [sensor.extra_state_attributes.get(k) for k in ("median", "min", "max")],
+        [3.75, 3.75, 3.75],
         results,
     )
 

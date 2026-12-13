@@ -130,6 +130,7 @@ class OVMSSensor(SensorEntity, RestoreEntity):
     """Representation of an OVMS sensor."""
 
     _attr_has_entity_name = True
+    _vector_payload: Optional[str] = None  # the last vector, applied again on restore
 
     def _is_tire_sensor(self) -> bool:
         """Check if this sensor is a tire-related sensor by topic pattern."""
@@ -360,10 +361,15 @@ class OVMSSensor(SensorEntity, RestoreEntity):
                 **restorable_attributes(state.attributes),
                 **self._attr_extra_state_attributes,
             }
+            # A vector's per-value keys are its own: applying it again drops
+            # stored ones past its end (voltage_3 of a longer vector)
+            if self._vector_payload:
+                self._handle_cell_values(self._vector_payload)
 
         @callback
         def update_state(payload: str) -> None:
             """Update the sensor state."""
+            self._vector_payload = None  # set again if this payload is a vector
             # Parse the value using original values
             device_class_for_parsing = (
                 self._attr_extra_state_attributes.get("original_device_class")
@@ -509,6 +515,7 @@ class OVMSSensor(SensorEntity, RestoreEntity):
             ]
             if not values:
                 return
+            self._vector_payload = payload
 
             # Store values with consistent naming
             self._attr_extra_state_attributes[f"{self._stat_type}_values"] = values
