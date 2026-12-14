@@ -17,6 +17,7 @@ from homeassistant.const import (
     CONF_USERNAME,
 )
 from homeassistant.core import callback
+from homeassistant.helpers.selector import SelectSelector, SelectSelectorConfig
 
 from ..const import (
     DOMAIN,
@@ -409,16 +410,19 @@ class OVMSConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Configure vehicle settings."""
         errors = {}
 
-        # Suggest vehicle IDs from discovery if available
-        suggested_vehicle_ids = extract_vehicle_ids(
-            self.discovered_topics, self.mqtt_config
-        )
-        default_vehicle_id = next(iter(suggested_vehicle_ids), "")
-        _LOGGER.debug(
-            "Suggested vehicle IDs: %s, default: %s",
-            suggested_vehicle_ids,
-            default_vehicle_id,
-        )
+        # Each vehicle is its own entry. Offer the discovered vehicles that are
+        # not set up yet, so the next "Add entry" offers the next vehicle.
+        vehicle_ids = [
+            vehicle_id
+            for vehicle_id in sorted(
+                extract_vehicle_ids(self.discovered_topics, self.mqtt_config)
+            )
+            if self._find_existing_entry_by_identity(
+                {**self.mqtt_config, CONF_VEHICLE_ID: vehicle_id}
+            )
+            is None
+        ]
+        _LOGGER.debug("Vehicle IDs not set up yet: %s", vehicle_ids)
 
         if user_input is not None:
             self.mqtt_config.update(user_input)
@@ -511,7 +515,11 @@ class OVMSConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         # Build the schema
         data_schema = vol.Schema(
             {
-                vol.Required(CONF_VEHICLE_ID, default=default_vehicle_id): str,
+                vol.Required(
+                    CONF_VEHICLE_ID, default=next(iter(vehicle_ids), vol.UNDEFINED)
+                ): SelectSelector(
+                    SelectSelectorConfig(options=vehicle_ids, custom_value=True)
+                ),
             }
         )
 
@@ -520,11 +528,6 @@ class OVMSConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             data_schema=data_schema,
             errors=errors,
             description_placeholders={
-                "suggested_ids": (
-                    ", ".join(suggested_vehicle_ids)
-                    if suggested_vehicle_ids
-                    else "None detected"
-                ),
                 "debug_info": str(self.debug_info) if self.debug_info else "",
             },
         )

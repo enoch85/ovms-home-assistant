@@ -35,14 +35,14 @@
       },
       "topic_discovery": {
         "title": "Topic Discovery",
-        "description": "{quality_indicator} Detected: **{vehicle_name}**\n\nDiscovered {metric_count} of {expected_count} expected metrics ({discovery_percentage}%)\n\nSample topics:\n• {sample_topic1}\n• {sample_topic2}\n• {sample_topic3}\n• {sample_topic4}\n• {sample_topic5}\n\nPotential vehicle IDs:\n• {potential_vehicle_ids}\n\nNote: Your MQTT broker may retain topics from previous configurations. The system automatically selects the most likely vehicle ID based on topic structure - please verify that the suggestion(s) are correct.\n\nTo reset potential vehicle IDs, clear unused topics from your MQTT broker.",
+        "description": "{quality_indicator} Detected: **{vehicle_name}**\n\nDiscovered {metric_count} of {expected_count} expected metrics ({discovery_percentage}%)\n\nSample topics:\n• {sample_topic1}\n• {sample_topic2}\n• {sample_topic3}\n• {sample_topic4}\n• {sample_topic5}\n\nPotential vehicle IDs:\n• {potential_vehicle_ids}\n\nNote: Your MQTT broker may retain topics from previous configurations. You choose the vehicle to add in the next step.\n\nTo reset potential vehicle IDs, clear unused topics from your MQTT broker.",
         "data": {
           "retry_discovery": "Retry discovery"
         }
       },
       "vehicle": {
         "title": "Vehicle Configuration",
-        "description": "Configure your OVMS vehicle",
+        "description": "Choose the vehicle to add, or enter its ID. Each vehicle is its own entry: add the next one with **Add entry** on the integration's page. Vehicles that are already set up are not listed.",
         "data": {
           "vehicle_id": "Vehicle ID"
         }

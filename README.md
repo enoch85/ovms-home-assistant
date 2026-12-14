@@ -220,7 +220,7 @@ Configure your OVMS module to publish data to your MQTT broker:
    - Topic Prefix: Should match your OVMS setting (default: `ovms`)
    - MQTT Username: Username that OVMS uses in its topics
 5. The integration will scan for available OVMS vehicles
-6. Select your vehicle ID when prompted
+6. Choose the vehicle to add. Each further vehicle is a new entry: Settings → Devices & Services → OVMS → Add entry
 
 ![Setup Flow](/assets/setup-flow.svg)
 
@@ -979,7 +979,7 @@ logger:
 ## FAQ
 
 **Q: Can I use multiple vehicles with this integration?**  
-A: Yes, you can set up multiple instances of the integration, one for each vehicle.
+A: Yes. Each vehicle is its own entry: Settings → Devices & Services → OVMS → Add entry, then choose the next vehicle. The vehicles that are already set up are not offered.
 
 **Q: Does this work with all OVMS-supported vehicles?**  
 A: Yes, the integration is vehicle-agnostic and works with any vehicle supported by OVMS. Vehicle-specific enhancements are provided for some models like VW e-UP!, Smart ForTwo (453/EQ), Smart ED (451), Nissan Leaf, Renault Twizy, MG ZS-EV and Hyundai Ioniq 5 / Kia EV6.

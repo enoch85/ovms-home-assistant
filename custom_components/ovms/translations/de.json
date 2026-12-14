@@ -35,14 +35,14 @@
       },
       "topic_discovery": {
         "title": "Themenerkennung",
-        "description": "{quality_indicator} Erkannt: **{vehicle_name}**\n\n{metric_count} von {expected_count} erwarteten Metriken gefunden ({discovery_percentage}%)\n\nBeispiel-Themen:\n• {sample_topic1}\n• {sample_topic2}\n• {sample_topic3}\n• {sample_topic4}\n• {sample_topic5}\n\nMögliche Fahrzeug-IDs:\n• {potential_vehicle_ids}\n\nHinweis: Ihr MQTT-Broker kann Themen aus früheren Konfigurationen beibehalten. Das System wählt automatisch die wahrscheinlichste Fahrzeug-ID basierend auf der Themenstruktur - bitte überprüfen Sie, ob die Vorschläge korrekt sind.\n\nUm potenzielle Fahrzeug-IDs zurückzusetzen, löschen Sie unbenutzte Themen von Ihrem MQTT-Broker.",
+        "description": "{quality_indicator} Erkannt: **{vehicle_name}**\n\n{metric_count} von {expected_count} erwarteten Metriken gefunden ({discovery_percentage}%)\n\nBeispiel-Themen:\n• {sample_topic1}\n• {sample_topic2}\n• {sample_topic3}\n• {sample_topic4}\n• {sample_topic5}\n\nMögliche Fahrzeug-IDs:\n• {potential_vehicle_ids}\n\nHinweis: Ihr MQTT-Broker kann Themen aus früheren Konfigurationen beibehalten. Im nächsten Schritt wählen Sie das Fahrzeug, das hinzugefügt werden soll.\n\nUm potenzielle Fahrzeug-IDs zurückzusetzen, löschen Sie unbenutzte Themen von Ihrem MQTT-Broker.",
         "data": {
           "retry_discovery": "Erkennung wiederholen"
         }
       },
       "vehicle": {
         "title": "Fahrzeugkonfiguration",
-        "description": "Konfigurieren Sie Ihr OVMS-Fahrzeug",
+        "description": "Wählen Sie das Fahrzeug, das hinzugefügt werden soll, oder geben Sie seine ID ein. Jedes Fahrzeug ist ein eigener Eintrag: Fügen Sie das nächste mit **Eintrag hinzufügen** auf der Seite der Integration hinzu. Bereits eingerichtete Fahrzeuge werden nicht aufgeführt.",
         "data": {
           "vehicle_id": "Fahrzeug-ID"
         }
