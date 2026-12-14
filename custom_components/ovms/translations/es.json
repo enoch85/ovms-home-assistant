@@ -35,14 +35,14 @@
       },
       "topic_discovery": {
         "title": "Descubrimiento de temas",
-        "description": "{quality_indicator} Detectado: **{vehicle_name}**\n\nDescubiertas {metric_count} de {expected_count} métricas esperadas ({discovery_percentage}%)\n\nTemas de ejemplo:\n• {sample_topic1}\n• {sample_topic2}\n• {sample_topic3}\n• {sample_topic4}\n• {sample_topic5}\n\nIDs de vehículos potenciales:\n• {potential_vehicle_ids}\n\nNota: Su broker MQTT puede retener temas de configuraciones anteriores. El sistema selecciona automáticamente el ID de vehículo más probable basado en la estructura de temas - por favor verifique que las sugerencias sean correctas.\n\nPara restablecer los IDs de vehículos potenciales, elimine los temas no utilizados de su broker MQTT.",
+        "description": "{quality_indicator} Detectado: **{vehicle_name}**\n\nDescubiertas {metric_count} de {expected_count} métricas esperadas ({discovery_percentage}%)\n\nTemas de ejemplo:\n• {sample_topic1}\n• {sample_topic2}\n• {sample_topic3}\n• {sample_topic4}\n• {sample_topic5}\n\nIDs de vehículos potenciales:\n• {potential_vehicle_ids}\n\nNota: Su broker MQTT puede retener temas de configuraciones anteriores. En el siguiente paso, elija el vehículo que desea añadir.\n\nPara restablecer los IDs de vehículos potenciales, elimine los temas no utilizados de su broker MQTT.",
         "data": {
           "retry_discovery": "Reintentar descubrimiento"
         }
       },
       "vehicle": {
         "title": "Configuración del vehículo",
-        "description": "Configure su vehículo OVMS",
+        "description": "Elija el vehículo que desea añadir o introduzca su ID. Cada vehículo es una entrada propia: añada el siguiente con **Añadir entrada** en la página de la integración. Los vehículos ya configurados no aparecen en la lista.",
         "data": {
           "vehicle_id": "ID del vehículo"
         }
