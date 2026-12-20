@@ -240,6 +240,11 @@ TOPIC_PATTERNS = {
         "icon": "mdi:car-electric",
         "category": "hyundai_ioniq5",
     },
+    "xi3": {
+        "name": "BMW i3",
+        "icon": "mdi:car-electric",
+        "category": "bmw_i3",
+    },
     # Custom patterns
     "egpio_input": {
         "name": "GPIO Input Ports",

@@ -49,6 +49,7 @@ from .vehicles import (
     NISSAN_LEAF_METRICS,
     RENAULT_TWIZY_METRICS,
     HYUNDAI_IONIQ5_METRICS,
+    BMW_I3_METRICS,
 )
 
 # Import patterns and utils
@@ -104,6 +105,7 @@ METRIC_DEFINITIONS = {
     **NISSAN_LEAF_METRICS,
     **RENAULT_TWIZY_METRICS,
     **HYUNDAI_IONIQ5_METRICS,
+    **BMW_I3_METRICS,
 }
 
 # Binary metrics that should be boolean - includes only actual binary metrics

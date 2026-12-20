@@ -982,7 +982,7 @@ logger:
 A: Yes. Each vehicle is its own entry: Settings → Devices & Services → OVMS → Add entry, then choose the next vehicle. The vehicles that are already set up are not offered.
 
 **Q: Does this work with all OVMS-supported vehicles?**  
-A: Yes, the integration is vehicle-agnostic and works with any vehicle supported by OVMS. Vehicle-specific enhancements are provided for some models like VW e-UP!, Smart ForTwo (453/EQ), Smart ED (451), Nissan Leaf, Renault Twizy, MG ZS-EV and Hyundai Ioniq 5 / Kia EV6.
+A: Yes, the integration is vehicle-agnostic and works with any vehicle supported by OVMS. Vehicle-specific enhancements are provided for some models like VW e-UP!, Smart ForTwo (453/EQ), Smart ED (451), Nissan Leaf, Renault Twizy, MG ZS-EV, Hyundai Ioniq 5 / Kia EV6 and BMW i3.
 
 **Q: Can I use this without internet access?**  
 A: Yes, as long as your OVMS module, MQTT broker, and Home Assistant can communicate on the same network.
