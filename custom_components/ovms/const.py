@@ -35,15 +35,12 @@ ISSUE_TRACKER_URL = "https://github.com/enoch85/ovms-home-assistant/issues"
 
 # Custom measurement units without a Home Assistant constant.
 UNIT_AMPERE_HOUR = "Ah"
+
 # Metric definition key that pins the entity platform ("sensor" or
 # "binary_sensor") where neither the device class nor the topic name tells
 # (TopicParser._should_be_binary_sensor). Wiring only, never an attribute.
 METRIC_ENTITY_TYPE_KEY = "entity_type"
 
-# OVMS has no resistance unit: the VW e-Golf module publishes its insulation
-# resistances as plain numbers in kOhm (vehicle_vwegolf docs, "Insulation and
-# Current Limits"), so the module never reports a unit that could disagree.
-UNIT_KILO_OHM = "kΩ"
 
 # Configuration
 CONF_VEHICLE_ID = "vehicle_id"

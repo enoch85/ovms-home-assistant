@@ -10,7 +10,11 @@ Drives the real topic parser, naming service, attribute manager and entities:
 - the definitions count for this vehicle only, and xvg topics identify it;
 - every unit is the firmware's native unit (vehicle_vwegolf*.cpp), lifetime
   counters are numeric TOTALs, not durations;
-- the per-module capacity history (.01 to .27) resolves to one definition.
+- nothing that has long-term statistics on main loses them on upgrade: the
+  windows keep MEASUREMENT, the unitless insulation values gain no unit, the
+  charge countdown stays a DURATION like v.c.duration.*;
+- the per-module capacity history (.01 to .27) resolves to one definition
+  and is a diagnostic entity.
 
 Run standalone:  python3 scripts/tests/test_vw_egolf.py
 Exits non-zero on failure.
@@ -24,6 +28,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import (
+    EntityCategory,
     PERCENTAGE,
     UnitOfElectricCurrent,
     UnitOfElectricPotential,
@@ -254,6 +259,34 @@ def main():
             results,
         )
 
+    for side in ("fl", "fr", "rl", "rr"):
+        definition = METRIC_DEFINITIONS[f"xvg.v.d.window.{side}"]
+        _check(
+            f"window {side} keeps the MEASUREMENT state class",
+            definition.get("state_class") == SensorStateClass.MEASUREMENT,
+            results,
+        )
+    for part in ("sys.pos", "sys.neg", "bat.pos", "bat.neg", "min"):
+        definition = METRIC_DEFINITIONS[f"xvg.b.insulation.{part}"]
+        _check(
+            f"insulation {part} stays unitless (the firmware publishes none)",
+            "unit" not in definition
+            and definition.get("state_class") == SensorStateClass.MEASUREMENT,
+            results,
+        )
+    # Same typing and display as the other countdowns (v.c.duration.*).
+    _, _, remaining = _entity(parser, naming, "xvg.v.c.bcu.remaining", "125")
+    _, _, duration_full = _entity(parser, naming, "v.c.duration.full", "125")
+    _check(
+        "charge time remaining is a DURATION like v.c.duration.full",
+        METRIC_DEFINITIONS["xvg.v.c.bcu.remaining"].get("device_class")
+        == SensorDeviceClass.DURATION
+        and remaining.native_value == duration_full.native_value
+        and remaining.native_unit_of_measurement
+        == duration_full.native_unit_of_measurement,
+        results,
+    )
+
     _check(
         "module history .27 resolves to the module history definition",
         get_metric_by_path("xvg.b.hist.soh.mod.27")
@@ -265,6 +298,11 @@ def main():
         "module history keeps every quarter as attributes",
         history.extra_state_attributes.get("count") == 3
         and history.native_unit_of_measurement == UNIT_AMPERE_HOUR,
+        results,
+    )
+    _check(
+        "module history is a diagnostic entity",
+        history.entity_category == EntityCategory.DIAGNOSTIC,
         results,
     )
 

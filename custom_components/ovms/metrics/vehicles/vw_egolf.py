@@ -24,7 +24,7 @@ from homeassistant.const import (
     EntityCategory,
 )
 
-from ...const import UNIT_AMPERE_HOUR, UNIT_KILO_OHM
+from ...const import UNIT_AMPERE_HOUR
 
 # Vehicle metadata
 VEHICLE_TYPE = "vw_egolf"
@@ -105,6 +105,7 @@ VW_EGOLF_METRICS = {
         "name": "VW e-Golf Front Left Window",
         "description": "Front left window position (0 = closed, -1 = not seen yet)",
         "icon": "mdi:car-door",
+        "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
         "category": "vw_egolf",
     },
@@ -112,6 +113,7 @@ VW_EGOLF_METRICS = {
         "name": "VW e-Golf Front Right Window",
         "description": "Front right window position (0 = closed, -1 = not seen yet)",
         "icon": "mdi:car-door",
+        "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
         "category": "vw_egolf",
     },
@@ -119,6 +121,7 @@ VW_EGOLF_METRICS = {
         "name": "VW e-Golf Rear Left Window",
         "description": "Rear left window position (0 = closed, -1 = not seen yet)",
         "icon": "mdi:car-door",
+        "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
         "category": "vw_egolf",
     },
@@ -126,6 +129,7 @@ VW_EGOLF_METRICS = {
         "name": "VW e-Golf Rear Right Window",
         "description": "Rear right window position (0 = closed, -1 = not seen yet)",
         "icon": "mdi:car-door",
+        "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
         "category": "vw_egolf",
     },
@@ -201,6 +205,8 @@ VW_EGOLF_METRICS = {
         "name": "VW e-Golf Charge Time Remaining",
         "description": "Remaining charge time, in 5-minute steps (-1 = none)",
         "icon": "mdi:timer-sand",
+        "device_class": SensorDeviceClass.DURATION,
+        "state_class": SensorStateClass.MEASUREMENT,
         "unit": UnitOfTime.MINUTES,
         "category": "vw_egolf",
     },
@@ -500,6 +506,7 @@ VW_EGOLF_METRICS = {
         "description": "Number of times the main contactors switched",
         "icon": "mdi:electric-switch",
         "state_class": SensorStateClass.TOTAL,
+        "entity_category": EntityCategory.DIAGNOSTIC,
         "category": "vw_egolf",
     },
     "xvg.b.contactor.ccs": {
@@ -507,6 +514,7 @@ VW_EGOLF_METRICS = {
         "description": "Number of times the DC charging contactors switched",
         "icon": "mdi:electric-switch",
         "state_class": SensorStateClass.TOTAL,
+        "entity_category": EntityCategory.DIAGNOSTIC,
         "category": "vw_egolf",
     },
     # Parked time (OBD, read with the battery health)
@@ -585,6 +593,7 @@ VW_EGOLF_METRICS = {
         "icon": "mdi:chart-timeline-variant",
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": UNIT_AMPERE_HOUR,
+        "entity_category": EntityCategory.DIAGNOSTIC,
         "category": "vw_egolf",
         "has_cell_data": True,
     },
@@ -594,6 +603,7 @@ VW_EGOLF_METRICS = {
         "icon": "mdi:chart-timeline-variant",
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
+        "entity_category": EntityCategory.DIAGNOSTIC,
         "category": "vw_egolf",
         "has_cell_data": True,
     },
@@ -603,6 +613,7 @@ VW_EGOLF_METRICS = {
         "icon": "mdi:chart-line-variant",
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": UNIT_AMPERE_HOUR,
+        "entity_category": EntityCategory.DIAGNOSTIC,
         "category": "vw_egolf",
         "has_cell_data": True,
     },
@@ -612,6 +623,7 @@ VW_EGOLF_METRICS = {
         "icon": "mdi:chart-line-variant",
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": UNIT_AMPERE_HOUR,
+        "entity_category": EntityCategory.DIAGNOSTIC,
         "category": "vw_egolf",
         "has_cell_data": True,
     },
@@ -629,49 +641,47 @@ VW_EGOLF_METRICS = {
         "entity_category": EntityCategory.DIAGNOSTIC,
         "category": "vw_egolf",
     },
-    # Insulation resistance and current limits (OBD, read with the battery)
+    # Insulation resistance and current limits (OBD, read with the battery). The
+    # firmware publishes the resistances as plain numbers (OVMS has no
+    # resistance unit), so they carry no unit here either: adding one would
+    # break their long-term statistics for existing installs.
     "xvg.b.insulation.sys.pos": {
         "name": "VW e-Golf Insulation System Positive",
-        "description": "Insulation resistance of the HV system, positive side",
+        "description": "Insulation resistance of the HV system, positive side, in kΩ",
         "icon": "mdi:shield-check-outline",
         "state_class": SensorStateClass.MEASUREMENT,
-        "unit": UNIT_KILO_OHM,
         "suggested_display_precision": 0,
         "category": "vw_egolf",
     },
     "xvg.b.insulation.sys.neg": {
         "name": "VW e-Golf Insulation System Negative",
-        "description": "Insulation resistance of the HV system, negative side",
+        "description": "Insulation resistance of the HV system, negative side, in kΩ",
         "icon": "mdi:shield-check-outline",
         "state_class": SensorStateClass.MEASUREMENT,
-        "unit": UNIT_KILO_OHM,
         "suggested_display_precision": 0,
         "category": "vw_egolf",
     },
     "xvg.b.insulation.bat.pos": {
         "name": "VW e-Golf Insulation Battery Positive",
-        "description": "Insulation resistance of the battery, positive side",
+        "description": "Insulation resistance of the battery, positive side, in kΩ",
         "icon": "mdi:shield-check-outline",
         "state_class": SensorStateClass.MEASUREMENT,
-        "unit": UNIT_KILO_OHM,
         "suggested_display_precision": 0,
         "category": "vw_egolf",
     },
     "xvg.b.insulation.bat.neg": {
         "name": "VW e-Golf Insulation Battery Negative",
-        "description": "Insulation resistance of the battery, negative side",
+        "description": "Insulation resistance of the battery, negative side, in kΩ",
         "icon": "mdi:shield-check-outline",
         "state_class": SensorStateClass.MEASUREMENT,
-        "unit": UNIT_KILO_OHM,
         "suggested_display_precision": 0,
         "category": "vw_egolf",
     },
     "xvg.b.insulation.min": {
         "name": "VW e-Golf Insulation Lowest",
-        "description": "The lowest of the four insulation resistances",
+        "description": "The lowest of the four insulation resistances, in kΩ",
         "icon": "mdi:shield-check-outline",
         "state_class": SensorStateClass.MEASUREMENT,
-        "unit": UNIT_KILO_OHM,
         "suggested_display_precision": 0,
         "category": "vw_egolf",
     },
