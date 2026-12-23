@@ -684,11 +684,14 @@ data:
 ```json
 {
   "success": true,
-  "method": "on-demand",
+  "method": "server-command",
   "pattern": "v.b.*",
-  "message": "Requested metrics with pattern 'v.b.*' (edge firmware)"
+  "message": "Requested all metrics via 'server v3 update all'",
+  "response": "Server V3 data update for all metrics has been scheduled"
 }
 ```
+
+If the module does not answer, `success` is `false` and `error` says why.
 
 ## Communication Flow
 

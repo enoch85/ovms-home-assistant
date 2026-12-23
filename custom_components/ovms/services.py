@@ -540,31 +540,27 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         # Always use METRIC_REFRESH_COMMAND as primary method - works universally
         # The on-demand metric request only works with edge firmware and we can't
         # reliably detect firmware version from MQTT publish success alone
-        try:
-            result = await mqtt_client.async_send_command(
-                command=METRIC_REFRESH_COMMAND,
-                timeout=DEFAULT_COMMAND_TIMEOUT,
-            )
+        result = await mqtt_client.async_send_command(
+            command=METRIC_REFRESH_COMMAND,
+            timeout=DEFAULT_COMMAND_TIMEOUT,
+        )
 
-            # Also send on-demand request for edge firmware (non-blocking bonus)
-            # This provides pattern filtering for edge firmware users
-            if pattern != "*":
-                # Only send on-demand if user specified a pattern
-                await mqtt_client.async_request_metrics(pattern)
+        # Also send on-demand request for edge firmware (non-blocking bonus)
+        # This provides pattern filtering for edge firmware users
+        if pattern != "*":
+            # Only send on-demand if user specified a pattern
+            await mqtt_client.async_request_metrics(pattern)
 
-            return {
-                "success": True,
-                "method": "server-command",
-                "pattern": pattern,
-                "message": f"Requested all metrics via '{METRIC_REFRESH_COMMAND}'",
-                "response": result.get("response", ""),
-            }
-        except (OSError, TimeoutError, ValueError) as ex:
-            _LOGGER.warning("Metric refresh via server command failed: %s", ex)
-            raise HomeAssistantError(
-                f"Failed to refresh metrics: {ex}. "
-                "Ensure your OVMS module is online and connected."
-            ) from ex
+        if not result["success"]:
+            return result
+
+        return {
+            "success": True,
+            "method": "server-command",
+            "pattern": pattern,
+            "message": f"Requested all metrics via '{METRIC_REFRESH_COMMAND}'",
+            "response": result.get("response", ""),
+        }
 
     # Register the services with response support for data-returning services
     hass.services.async_register(
