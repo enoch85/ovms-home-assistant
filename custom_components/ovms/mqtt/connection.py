@@ -24,6 +24,7 @@ from ..const import (
     STATUS_OFFLINE_PAYLOAD,
     STATUS_ONLINE_PAYLOAD,
     TOPIC_TEMPLATE,
+    UNLOAD_TIMEOUT,
 )
 from ..utils import (
     async_set_login_and_tls,
@@ -391,8 +392,13 @@ class MQTTConnectionManager:
                         True,  # Retain
                     )
 
-                # Stop the loop and disconnect
+                # The loop stops when the broker has acknowledged every message,
+                # or, if it has stalled, when the connection is closed
+                limit = self.hass.loop.call_later(
+                    UNLOAD_TIMEOUT, self.client.disconnect
+                )
                 await self.hass.async_add_executor_job(self.client.loop_stop)
+                limit.cancel()
                 await self.hass.async_add_executor_job(self.client.disconnect)
                 _LOGGER.debug("MQTT client disconnected")
             except Exception as ex:

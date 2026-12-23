@@ -542,6 +542,7 @@ DEFAULT_COMMAND_TIMEOUT = 10  # seconds to wait for command response
 # The error CommandHandler reports when no response arrived within the timeout.
 COMMAND_TIMEOUT_ERROR = "Timeout waiting for response"
 PORT_PROBE_TIMEOUT = 2  # seconds for the config-flow TCP port reachability probe
+UNLOAD_TIMEOUT = 5  # seconds for the broker to acknowledge the last messages
 COMMAND_CLEANUP_INTERVAL = 60  # seconds between pending-command sweeps
 COMMAND_PENDING_EXPIRY = 300  # seconds before a pending command is expired
 COMMAND_CLEANUP_RETRY_DELAY = 5  # seconds to wait after a cleanup-loop error
