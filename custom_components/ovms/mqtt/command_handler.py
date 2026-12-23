@@ -12,6 +12,7 @@ from homeassistant.core import HomeAssistant
 from ..const import (
     DOMAIN,
     LOGGER_NAME,
+    CONF_CONFIG_ENTRY_ID,
     CONF_QOS,
     CONF_VEHICLE_ID,
     DEFAULT_COMMAND_RATE_LIMIT,
@@ -147,12 +148,13 @@ class CommandHandler:
         Each config entry owns one OVMSMQTTClient, stored in hass.data keyed by
         entry_id. Match the entry whose vehicle_id equals the requested one
         (defaulting to this handler's own vehicle) so a command publishes over
-        the correct broker connection. The previous logic compared the handler's
-        own config against itself, so in a multi-vehicle setup it returned the
-        first connected client's connection manager regardless of vehicle.
+        the correct broker connection. This handler's own entry comes first:
+        another one may hold the same vehicle ID on another broker.
         """
         target_vehicle_id = vehicle_id or self.config.get(CONF_VEHICLE_ID)
-        for data in self.hass.data.get(DOMAIN, {}).values():
+        entries = self.hass.data.get(DOMAIN, {})
+        own = entries.get(self.config.get(CONF_CONFIG_ENTRY_ID))
+        for data in (own, *entries.values()):
             if not isinstance(data, dict):
                 continue
             client = data.get("mqtt_client")
