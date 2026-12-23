@@ -8,6 +8,9 @@ on:
       - 'custom_components/**'
       - '.github/workflows/**'
 
+permissions:
+  contents: read
+
 jobs:
   validate_hacs:
     runs-on: ubuntu-latest
@@ -81,6 +84,8 @@ jobs:
     runs-on: ubuntu-latest
     name: Add Release Label
     if: startsWith(github.head_ref, 'release/v')
+    permissions:
+      pull-requests: write
     steps:
       - name: Add release label
         uses: actions/github-script@v9
