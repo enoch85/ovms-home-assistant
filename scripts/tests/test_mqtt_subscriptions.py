@@ -36,6 +36,7 @@ import sys
 import threading
 import time
 from types import SimpleNamespace
+from unittest import mock
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 
@@ -56,6 +57,8 @@ from custom_components.ovms.const import (
     DEFAULT_TOPIC_STRUCTURE,
     LOGGER_NAME,
     MQTT_SUBACK_FAILURE,
+    SETUP_CONNECT_TIMEOUT,
+    SETUP_POLL_INTERVAL,
     TOPIC_STRUCTURES,
 )
 from custom_components.ovms.mqtt.connection import MQTTConnectionManager
@@ -240,12 +243,40 @@ class _ProbeClient:
         self._deliver(topic.replace("/command/", "/response/"))
 
 
-async def _probe(config, allowed):
+class _SlowProbeClient(_ProbeClient):
+    """The same in a thread, as paho does, over a slow link that is lost once."""
+
+    lost_after_command = False  # else before the broker answers anything
+
+    def subscribe(self, topic, **kwargs):
+        """Take longer than the topic test waits between two looks."""
+        time.sleep(1.5 * SETUP_POLL_INTERVAL)
+        return super().subscribe(topic, **kwargs)
+
+    def loop_start(self):
+        """Go on while the topic test waits."""
+        threading.Thread(target=self._connect_again).start()
+
+    def _connect_again(self):
+        """Lose the first connection and answer on the next one."""
+        if self.lost_after_command:
+            super().loop_start()
+        self._unanswered.clear()
+        self.active.clear()
+        self.on_connect(self, None, {}, 0)
+        super().loop_start()
+
+    def publish(self, *args, **_kwargs):
+        """Answer later than the topic test's next look."""
+        threading.Timer(1.2 * SETUP_POLL_INTERVAL, super().publish, args).start()
+
+
+async def _probe(config, allowed, client=_ProbeClient):
     """Run the config flow's topic test against a broker that grants ``allowed``."""
     real_mqtt = topic_discovery.mqtt
     _ProbeClient.allowed = staticmethod(allowed)
     topic_discovery.mqtt = SimpleNamespace(
-        Client=_ProbeClient, MQTTv5=mqtt.MQTTv5, MQTTv311=mqtt.MQTTv311
+        Client=client, MQTTv5=mqtt.MQTTv5, MQTTv311=mqtt.MQTTv311
     )
     try:
         return await topic_discovery.test_topic_availability(_FakeHass(), config)
@@ -421,6 +452,38 @@ async def main():
             result["debug_info"].get("responses_received"),
         )
         == ([ANY_USERNAME, OWN_TOPICS], ANY_USERNAME, 2, 1),
+        results,
+    )
+    # Just enough for a response, if its time starts with the command
+    topic_discovery.SETUP_COMMAND_TIMEOUT = 2 * SETUP_POLL_INTERVAL
+    for name, structure, allowed, lost_after_command in (
+        ("filter refused", DEFAULT_TOPIC_STRUCTURE, _own_topics_only, False),
+        ("two filters", "{prefix}/{vehicle_id}", lambda _filter: True, True),
+    ):
+        _SlowProbeClient.lost_after_command = lost_after_command
+        with mock.patch.object(
+            _ProbeClient, "publish", autospec=True, side_effect=_ProbeClient.publish
+        ) as publish:
+            result = await _probe(
+                {**probe_config, CONF_TOPIC_STRUCTURE: structure},
+                allowed,
+                _SlowProbeClient,
+            )
+        _check(
+            f"topic test over a slow link, {name}: one command for each connection, "
+            "the last one answered",
+            (publish.call_count, result["debug_info"].get("responses_received"))
+            == (1 + lost_after_command, 1),
+            results,
+        )
+    with (
+        mock.patch.object(_ProbeClient, "loop_start"),
+        mock.patch("asyncio.sleep") as sleep,
+    ):
+        await _probe(probe_config, lambda _filter: True)
+    _check(
+        "topic test, subscriptions never answered: no wait for a response",
+        sleep.await_count == 1 + SETUP_CONNECT_TIMEOUT / SETUP_POLL_INTERVAL,
         results,
     )
 

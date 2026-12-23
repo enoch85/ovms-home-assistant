@@ -281,6 +281,9 @@ ALTERNATIVE_TOPIC_TEMPLATE = "{prefix}/+/{vehicle_id}/#"
 # MQTT 3.1.1 section 3.9.3 (return code 0x80 = Failure) and MQTT 5 section
 # 3.9.3 (0x80 and above), the same test as paho's ReasonCode.is_failure.
 MQTT_SUBACK_FAILURE = 0x80
+# The reason codes of a CONNACK (MQTT 5) that refuses the login: "Bad user name
+# or password" and "Not authorized".
+MQTT_LOGIN_REFUSED = (134, 135)
 # Discovery topic to find all OVMS topics
 DISCOVERY_TOPIC = "{prefix}/#"
 # Command topic template for request-response pattern
@@ -303,10 +306,11 @@ CONFIG_RESPONSE_TOPIC_TEMPLATE = (
 )
 
 # Discovery timing constants
-# Active discovery uses on-demand metric requests (OVMS edge firmware) for faster setup
-# Legacy discovery passively waits for OVMS to publish metrics (older firmware)
-ACTIVE_DISCOVERY_TIMEOUT = 10  # seconds to wait after requesting metrics
-LEGACY_DISCOVERY_TIMEOUT = 60  # fallback timeout for older firmware
+# ACTIVE_DISCOVERY_TIMEOUT: for the answer to a metric request (OVMS edge firmware),
+# and in the setup for more metrics, if the broker holds few
+# LEGACY_DISCOVERY_TIMEOUT: in the setup, if there is none of the configured account
+ACTIVE_DISCOVERY_TIMEOUT = 10  # seconds
+LEGACY_DISCOVERY_TIMEOUT = 60  # seconds
 # Delay before requesting metrics after reconnection to ensure subscriptions are established
 RECONNECT_METRIC_REQUEST_DELAY = ACTIVE_DISCOVERY_TIMEOUT / 2  # 5 seconds
 
@@ -457,8 +461,7 @@ MODULE_TIME_ZONE_SAMPLE_STEP_DAYS = 7
 # Discovery thresholds (percentage-based)
 # These are percentages of expected metrics for the detected vehicle type
 MINIMUM_DISCOVERY_PERCENT = 5  # Below this, show warning to user
-# Threshold for skipping active discovery when enough retained messages (msg.retain=True) exist
-GOOD_DISCOVERY_PERCENT = 25  # Skip active discovery if this percentage already found
+GOOD_DISCOVERY_PERCENT = 25  # From this on, the setup does not wait for more
 
 # Generic vehicle fallback (vehicle-specific values are in metrics/vehicles/)
 GENERIC_VEHICLE_TYPE = "generic"
@@ -531,9 +534,7 @@ ERROR_INVALID_AUTH = "invalid_auth"
 ERROR_TIMEOUT = "timeout"
 ERROR_INVALID_RESPONSE = "invalid_response"
 ERROR_NO_TOPICS = "no_topics"
-ERROR_TOPIC_ACCESS_DENIED = "topic_access_denied"
 ERROR_TLS_ERROR = "tls_error"
-ERROR_UNKNOWN = "unknown"
 
 # Command rate limiting
 DEFAULT_COMMAND_RATE_LIMIT = 5  # commands per minute
@@ -543,6 +544,10 @@ DEFAULT_COMMAND_TIMEOUT = 10  # seconds to wait for command response
 COMMAND_TIMEOUT_ERROR = "Timeout waiting for response"
 PORT_PROBE_TIMEOUT = 2  # seconds for the config-flow TCP port reachability probe
 UNLOAD_TIMEOUT = 5  # seconds for the broker to acknowledge the last messages
+# What the setup's checks wait for, in seconds, looking again after each interval
+SETUP_POLL_INTERVAL = 0.5
+SETUP_CONNECT_TIMEOUT = 5  # the broker's answers to the login and subscriptions
+SETUP_COMMAND_TIMEOUT = 5  # the module's answer to a command
 COMMAND_CLEANUP_INTERVAL = 60  # seconds between pending-command sweeps
 COMMAND_PENDING_EXPIRY = 300  # seconds before a pending command is expired
 COMMAND_CLEANUP_RETRY_DELAY = 5  # seconds to wait after a cleanup-loop error
