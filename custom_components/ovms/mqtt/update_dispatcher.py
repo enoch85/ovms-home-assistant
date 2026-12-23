@@ -4,6 +4,7 @@ import logging
 from typing import Any, Dict, Optional
 
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 
 from ..const import (
@@ -72,9 +73,9 @@ class UpdateDispatcher:
                 # Use first entity_id for location handling
                 self._handle_location_update(topic, entity_ids[0], payload)
 
-            if "version" in topic.lower() or "m.version" in topic.lower():
-                # Use first entity_id for version handling
-                self._handle_version_update(topic, entity_ids[0], payload)
+            # Not a vehicle module's own version, such as xiq.m.version
+            if topic.endswith("/metric/m/version"):
+                self._update_firmware_version(payload)
 
             if self._is_gps_quality_topic(topic):
                 self._handle_gps_quality_update(topic, payload)
@@ -236,93 +237,15 @@ class UpdateDispatcher:
             self._location_flush_handle.cancel()
             self._location_flush_handle = None
 
-    def _handle_version_update(self, topic: str, entity_id: str, payload: str) -> None:
-        """Handle updates to version topics with special priority."""
-        try:
-            # If this is a version topic, update the device info
-            is_version_topic = any(
-                ver_keyword in topic.lower() for ver_keyword in ["version", "m.version"]
-            )
-
-            # Only update device info for main module version (not vehicle-specific versions)
-            is_main_version = is_version_topic and not any(
-                vehicle_prefix in topic.lower()
-                for vehicle_prefix in [
-                    "xvu",
-                    "xmg",
-                    "xsq",
-                    "xnl",
-                ]  # Vehicle-specific prefixes
-            )
-
-            if is_version_topic:
-                _LOGGER.info("Detected firmware version update: %s", payload)
-
-                # Truncate very long version strings to avoid potential issues
-                if payload and len(payload) > 255:
-                    trimmed_payload = payload[:252] + "..."
-                    _LOGGER.warning(
-                        "Version string too long, truncating: %s -> %s",
-                        payload,
-                        trimmed_payload,
-                    )
-                    payload = trimmed_payload
-
-                # Only update the device firmware version if this is the main module version
-                if is_main_version:
-                    from homeassistant.helpers import device_registry as dr
-
-                    device_registry = dr.async_get(self.hass)
-                    config_entry_id = self._config.get(CONF_CONFIG_ENTRY_ID)
-
-                    # Look up this entry's device by its identifier
-                    device = device_registry.async_get_device_by_identifier(
-                        (DOMAIN, self._device_identifier), config_entry_id
-                    )
-
-                    if device is None:
-                        # Fallback: try legacy identifier (vehicle_id) for
-                        # setups that haven't restarted since migration.
-                        vehicle_id = self._config.get(CONF_VEHICLE_ID)
-                        if vehicle_id:
-                            device = device_registry.async_get_device_by_identifier(
-                                (DOMAIN, str(vehicle_id).lower()), config_entry_id
-                            )
-
-                    # Update device with version information
-                    if device:
-                        try:
-                            device_registry.async_update_device(
-                                device.id, sw_version=payload
-                            )
-                            _LOGGER.debug(
-                                "Updated device %s firmware version to %s",
-                                device.id,
-                                payload,
-                            )
-                        except Exception as ex:
-                            _LOGGER.error(
-                                "Failed to update device with version: %s", ex
-                            )
-                            try:
-                                device_registry.async_update_device(
-                                    device.id,
-                                    sw_version=payload[:100],
-                                )
-                            except Exception:
-                                _LOGGER.error(
-                                    "Failed to update device with shortened version too"
-                                )
-                    else:
-                        _LOGGER.debug(
-                            "No OVMS device found in registry to update version"
-                        )
-
-                # Note: Priority updates are per-entity now with (topic, entity_id) keys
-                # Version topics are already handled with priority in entity creation
-
-        except Exception as ex:
-            _LOGGER.exception("Error handling version update: %s", ex)
+    def _update_firmware_version(self, payload: str) -> None:
+        """Show the module's firmware version on the vehicle's device."""
+        device_registry = dr.async_get(self.hass)
+        device = device_registry.async_get_device_by_identifier(
+            (DOMAIN, self._device_identifier),
+            self._config.get(CONF_CONFIG_ENTRY_ID),
+        )
+        if device:
+            device_registry.async_update_device(device.id, sw_version=payload)
 
     def _handle_gps_quality_update(self, topic: str, payload: Any) -> None:
         """Handle updates to GPS quality topics and update device trackers."""
