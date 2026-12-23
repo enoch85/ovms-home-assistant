@@ -249,8 +249,9 @@ TOPIC_STRUCTURES = [
     "{prefix}/{mqtt_username}/{vehicle_id}",  # ovms/username/vehicleid
     "{prefix}/client/{vehicle_id}",  # Traditional structure
     "{prefix}/{vehicle_id}",  # Simple structure
-    "custom",  # Allow fully custom format
 ]
+# The choice in the setup to enter a structure of your own
+TOPIC_STRUCTURE_CUSTOM = "custom"
 
 # MQTT Topics
 TOPIC_WILDCARD = "#"
