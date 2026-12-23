@@ -187,7 +187,7 @@ When setting up your MQTT broker for OVMS:
 - **Use Strong Credentials**: Create a dedicated user for OVMS with a strong password
 - **Apply Minimal Permissions**: Follow the principle of least privilege with the ACL shown above
 - **Enable TLS/SSL**: Use port 8883 with TLS encryption for all connections
-- **Certificate Verification**: Enable certificate verification in production environments
+- **Certificate Verification**: Enable certificate verification in production environments. If the broker's certificate comes from your own CA, select that CA in Home Assistant's own MQTT integration (Other settings → Broker certificate validation: Custom); OVMS trusts it too
 - **Network Segregation**: If possible, keep your MQTT broker on a separate network segment
 
 The integration supports secure connections with TLS, proper certificate validation, and username/password authentication to ensure your vehicle data remains protected.
