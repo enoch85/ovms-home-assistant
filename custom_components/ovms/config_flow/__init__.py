@@ -36,6 +36,7 @@ from ..const import (
     CONF_ORIGINAL_VEHICLE_ID,
     CONF_CLIENT_ID,
     DEFAULT_VERIFY_SSL,
+    TOPIC_STRUCTURE_CUSTOM,
     TOPIC_STRUCTURES,
     LOGGER_NAME,
     VERIFY_SSL_FIELD,
@@ -214,7 +215,7 @@ class OVMSConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             self.debug_info["topic_structure"] = user_input[CONF_TOPIC_STRUCTURE]
 
             # If custom structure was selected, go to custom topic step
-            if user_input[CONF_TOPIC_STRUCTURE] == "custom":
+            if user_input[CONF_TOPIC_STRUCTURE] == TOPIC_STRUCTURE_CUSTOM:
                 _LOGGER.debug(
                     "Custom topic structure selected, moving to custom_topic step"
                 )
@@ -232,7 +233,7 @@ class OVMSConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required(CONF_TOPIC_PREFIX, default=DEFAULT_TOPIC_PREFIX): str,
                 vol.Required(
                     CONF_TOPIC_STRUCTURE, default=DEFAULT_TOPIC_STRUCTURE
-                ): vol.In(TOPIC_STRUCTURES),
+                ): vol.In([*TOPIC_STRUCTURES, TOPIC_STRUCTURE_CUSTOM]),
                 vol.Optional(
                     CONF_MQTT_USERNAME, default=self.mqtt_config.get(CONF_USERNAME, "")
                 ): str,

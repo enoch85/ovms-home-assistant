@@ -38,6 +38,7 @@ from ..const import (
     COMMAND_TOPIC_TEMPLATE as CONST_COMMAND_TOPIC_TEMPLATE,
     RESPONSE_TOPIC_TEMPLATE as CONST_RESPONSE_TOPIC_TEMPLATE,
     METRIC_REQUEST_TOPIC_TEMPLATE,
+    TOPIC_STRUCTURE_CUSTOM,
     ACTIVE_DISCOVERY_TIMEOUT,
     LEGACY_DISCOVERY_TIMEOUT,
     MINIMUM_DISCOVERY_PERCENT,
@@ -270,7 +271,7 @@ def extract_vehicle_ids(topics, config):
     mqtt_username = config.get(CONF_MQTT_USERNAME, "")
 
     # Phase 1: Try exact structure matching first
-    if structure != "custom":
+    if structure != TOPIC_STRUCTURE_CUSTOM:
         # Convert structure to regex pattern, keeping vehicle_id as a capture group
         # Replace {prefix} and {mqtt_username} with their actual values
         # Keep {vehicle_id} as a capture group

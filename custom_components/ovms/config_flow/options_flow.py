@@ -231,6 +231,12 @@ class OVMSOptionsFlow(OptionsFlow):
             vol.Required(VERIFY_SSL_FIELD, default=current_verify_ssl): bool,
         }
 
+        # The structure in use may be a custom one, entered in the setup
+        structure = entry_options.get(
+            CONF_TOPIC_STRUCTURE,
+            entry_data.get(CONF_TOPIC_STRUCTURE, DEFAULT_TOPIC_STRUCTURE),
+        )
+
         # Add remaining options
         options.update(
             {
@@ -244,13 +250,9 @@ class OVMSOptionsFlow(OptionsFlow):
                         entry_data.get(CONF_TOPIC_PREFIX, DEFAULT_TOPIC_PREFIX),
                     ),
                 ): str,
-                vol.Optional(
-                    CONF_TOPIC_STRUCTURE,
-                    default=entry_options.get(
-                        CONF_TOPIC_STRUCTURE,
-                        entry_data.get(CONF_TOPIC_STRUCTURE, DEFAULT_TOPIC_STRUCTURE),
-                    ),
-                ): vol.In(TOPIC_STRUCTURES),
+                vol.Optional(CONF_TOPIC_STRUCTURE, default=structure): vol.In(
+                    list(dict.fromkeys([*TOPIC_STRUCTURES, structure]))
+                ),
                 vol.Optional(
                     CONF_TOPIC_BLACKLIST,
                     default=self._get_clean_blacklist_display(
