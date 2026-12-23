@@ -110,14 +110,14 @@ class OVMSConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
             # The port, unless one was entered, and the protocol are found by
             # connecting.
-            user_input[CONF_VERIFY_SSL] = user_input.pop(
-                VERIFY_SSL_FIELD, DEFAULT_VERIFY_SSL
-            )
-            result = await async_detect_broker(self.hass, user_input)
+            config = dict(user_input)
+            config[CONF_VERIFY_SSL] = config.pop(VERIFY_SSL_FIELD, DEFAULT_VERIFY_SSL)
+            result = await async_detect_broker(self.hass, config)
             if result["success"]:
-                self.mqtt_config.update(user_input)
+                self.mqtt_config.update(config)
                 return await self.async_step_topics()
             errors["base"] = result["error_type"]
+            user_input[CONF_QOS] = str(user_input[CONF_QOS])
 
         data_schema = vol.Schema(
             {
@@ -131,7 +131,9 @@ class OVMSConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             }
         )
         return self.async_show_form(
-            step_id="user", data_schema=data_schema, errors=errors
+            step_id="user",
+            data_schema=self.add_suggested_values_to_schema(data_schema, user_input),
+            errors=errors,
         )
 
     async def async_step_topics(self, user_input=None):
@@ -213,7 +215,7 @@ class OVMSConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="custom_topic",
-            data_schema=data_schema,
+            data_schema=self.add_suggested_values_to_schema(data_schema, user_input),
             errors=errors,
             description_placeholders=placeholders,  # its texts name them
         )
@@ -388,7 +390,9 @@ class OVMSConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         )
 
         return self.async_show_form(
-            step_id="vehicle", data_schema=data_schema, errors=errors
+            step_id="vehicle",
+            data_schema=self.add_suggested_values_to_schema(data_schema, user_input),
+            errors=errors,
         )
 
     @staticmethod
