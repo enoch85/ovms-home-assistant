@@ -74,6 +74,7 @@ class OVMSConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self.mqtt_config = {}
         self.debug_info = {}
         self.discovered_topics = set()
+        self.discovery_failed = False
 
     def is_matching(self, _user_input):
         """Check if a host + vehicle_id combo is unique."""
@@ -301,7 +302,8 @@ class OVMSConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Discover available topics on the broker."""
         errors = {}
 
-        if user_input is not None:
+        # After a failed discovery, submitting the form searches again
+        if user_input is not None and not self.discovery_failed:
             # Make sure any discovered topics are properly accessed
             _LOGGER.debug("Topic discovery confirmed, moving to vehicle step")
             return await self.async_step_vehicle()
@@ -310,100 +312,82 @@ class OVMSConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         _LOGGER.debug("Starting topic discovery")
         discovery_result = await discover_topics(self.hass, self.mqtt_config)
 
-        if discovery_result and discovery_result.get("success", False):
-            self.discovered_topics = discovery_result.get("discovered_topics", set())
+        self.discovery_failed = not discovery_result["success"]
+        self.discovered_topics = discovery_result.get("discovered_topics", set())
 
-            topics_count = len(self.discovered_topics or [])
-            metric_count = discovery_result.get("metric_count", topics_count)
-            vehicle_type = discovery_result.get("vehicle_type", "generic")
-            vehicle_name = discovery_result.get("vehicle_name", GENERIC_VEHICLE_NAME)
-            expected_count = discovery_result.get(
-                "expected_count", DEFAULT_EXPECTED_METRICS
-            )
-            discovery_percentage = discovery_result.get("discovery_percentage", 0)
-            quality_indicator = discovery_result.get("quality_indicator", "❌")
-
-            # Filter to show only metric topics in sample
-            metric_topics = [t for t in self.discovered_topics if "/metric/" in t]
-            topics_sample = (
-                list(metric_topics)[:5]
-                if len(metric_topics) > 5
-                else list(metric_topics)
-            )
-
-            # Fill sample topics, ensure we have 5 placeholders even if fewer topics
-            sample_topics = topics_sample + [""] * (5 - len(topics_sample))
-
-            _LOGGER.debug(
-                "Discovered %d topics (%d metrics). Vehicle: %s. Coverage: %d%% (%d/%d)",
-                topics_count,
-                metric_count,
-                vehicle_name,
-                discovery_percentage,
-                metric_count,
-                expected_count,
-            )
-
-            # Extract potential vehicle IDs from discovered topics
-            potential_vehicle_ids = extract_vehicle_ids(
-                self.discovered_topics, self.mqtt_config
-            )
-
-            # Format vehicle IDs with newlines for bullet points
-            formatted_vehicle_ids = (
-                "\n• ".join(potential_vehicle_ids)
-                if potential_vehicle_ids
-                else "None found"
-            )
-
-            self.debug_info["potential_vehicle_ids"] = list(potential_vehicle_ids)
-            self.debug_info["vehicle_type"] = vehicle_type
-            self.debug_info["discovery_percentage"] = discovery_percentage
-            _LOGGER.debug("Potential vehicle IDs: %s", potential_vehicle_ids)
-
-            # Create a schema without the confirmation checkbox
-            data_schema = vol.Schema({})
-
-            # Show warning if few topics found
-            if discovery_result.get("warning") == "few_topics":
-                errors["base"] = "few_topics_warning"
-
-            return self.async_show_form(
-                step_id="topic_discovery",
-                data_schema=data_schema,
-                errors=errors,
-                description_placeholders={
-                    "topic_count": str(topics_count),
-                    "metric_count": str(metric_count),
-                    "expected_count": str(expected_count),
-                    "vehicle_name": vehicle_name,
-                    "discovery_percentage": str(discovery_percentage),
-                    "quality_indicator": quality_indicator,
-                    "sample_topic1": sample_topics[0],
-                    "sample_topic2": sample_topics[1],
-                    "sample_topic3": sample_topics[2],
-                    "sample_topic4": sample_topics[3],
-                    "sample_topic5": sample_topics[4],
-                    "potential_vehicle_ids": formatted_vehicle_ids,
-                },
-            )
-
-        errors["base"] = discovery_result["error_type"]
-        _LOGGER.error("Topic discovery failed: %s", discovery_result["message"])
-
-        # Create an empty schema to show error
-        data_schema = vol.Schema(
-            {
-                vol.Required("retry_discovery", default=True): bool,
-            }
+        topics_count = len(self.discovered_topics or [])
+        metric_count = discovery_result.get("metric_count", topics_count)
+        vehicle_type = discovery_result.get("vehicle_type", "generic")
+        vehicle_name = discovery_result.get("vehicle_name", GENERIC_VEHICLE_NAME)
+        expected_count = discovery_result.get(
+            "expected_count", DEFAULT_EXPECTED_METRICS
         )
+        discovery_percentage = discovery_result.get("discovery_percentage", 0)
+        quality_indicator = discovery_result.get("quality_indicator", "❌")
+
+        # Filter to show only metric topics in sample
+        metric_topics = [t for t in self.discovered_topics if "/metric/" in t]
+        topics_sample = (
+            list(metric_topics)[:5] if len(metric_topics) > 5 else list(metric_topics)
+        )
+
+        # Fill sample topics, ensure we have 5 placeholders even if fewer topics
+        sample_topics = topics_sample + [""] * (5 - len(topics_sample))
+
+        _LOGGER.debug(
+            "Discovered %d topics (%d metrics). Vehicle: %s. Coverage: %d%% (%d/%d)",
+            topics_count,
+            metric_count,
+            vehicle_name,
+            discovery_percentage,
+            metric_count,
+            expected_count,
+        )
+
+        # Extract potential vehicle IDs from discovered topics
+        potential_vehicle_ids = extract_vehicle_ids(
+            self.discovered_topics, self.mqtt_config
+        )
+
+        # Format vehicle IDs with newlines for bullet points
+        formatted_vehicle_ids = (
+            "\n• ".join(potential_vehicle_ids)
+            if potential_vehicle_ids
+            else "None found"
+        )
+
+        self.debug_info["potential_vehicle_ids"] = list(potential_vehicle_ids)
+        self.debug_info["vehicle_type"] = vehicle_type
+        self.debug_info["discovery_percentage"] = discovery_percentage
+        _LOGGER.debug("Potential vehicle IDs: %s", potential_vehicle_ids)
+
+        # Create a schema without the confirmation checkbox
+        data_schema = vol.Schema({})
+
+        if self.discovery_failed:
+            _LOGGER.error("Topic discovery failed: %s", discovery_result["message"])
+            errors["base"] = discovery_result["error_type"]
+        # Show warning if few topics found
+        elif discovery_result.get("warning") == "few_topics":
+            errors["base"] = "few_topics_warning"
 
         return self.async_show_form(
             step_id="topic_discovery",
             data_schema=data_schema,
             errors=errors,
             description_placeholders={
-                "error_message": discovery_result["message"],
+                "topic_count": str(topics_count),
+                "metric_count": str(metric_count),
+                "expected_count": str(expected_count),
+                "vehicle_name": vehicle_name,
+                "discovery_percentage": str(discovery_percentage),
+                "quality_indicator": quality_indicator,
+                "sample_topic1": sample_topics[0],
+                "sample_topic2": sample_topics[1],
+                "sample_topic3": sample_topics[2],
+                "sample_topic4": sample_topics[3],
+                "sample_topic5": sample_topics[4],
+                "potential_vehicle_ids": formatted_vehicle_ids,
             },
         )
 
