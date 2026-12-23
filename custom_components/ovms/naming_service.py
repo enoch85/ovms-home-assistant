@@ -8,7 +8,6 @@ from .const import (
     DOMAIN,
     LOCATION_ENTITY_NAME,
     LOGGER_NAME,
-    STATUS_ENTITY_NAME,
     VEHICLE_TOPIC_PREFIXES,
 )
 
@@ -68,10 +67,6 @@ class EntityNamingService:
         Returns:
             The entity name; vehicle-specific metrics end in "(Make Model)".
         """
-        # Handle status topics specially
-        if topic and topic.endswith("/status"):
-            return STATUS_ENTITY_NAME
-
         # A generic pattern names every topic it matches identically and knows
         # nothing about the vehicle, so an undefined vehicle-specific metric
         # such as xsq.v.charge.bcb.power would read a bare "Power". Describe it

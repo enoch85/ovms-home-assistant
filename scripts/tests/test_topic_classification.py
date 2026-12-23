@@ -145,6 +145,10 @@ def main():
         )
         _check(f"status {payload!r} reads {is_on}", sensor.is_on is is_on, results)
 
+    # A vehicle metric named "status" is not that topic: this one is a code.
+    parsed = tp.parse_topic(_topic("xrt.v.b.status"), "3")
+    _check("xrt.v.b.status is a sensor", parsed["entity_type"] == "sensor", results)
+
     print("-" * 55)
     if all(results):
         print(f"All {len(results)} checks passed.")
