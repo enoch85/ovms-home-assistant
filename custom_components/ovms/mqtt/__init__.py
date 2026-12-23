@@ -8,6 +8,7 @@ from typing import Dict, Any, Optional, Set
 
 from homeassistant.const import ATTR_RESTORED, STATE_UNAVAILABLE
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import (
     async_dispatcher_connect,
@@ -167,9 +168,12 @@ class OVMSMQTTClient:
             )
         ]
 
-        # Connection manager handles MQTT connection
-        if not await self.connection_manager.async_connect():
-            return False
+        try:
+            await self.connection_manager.async_connect()
+        except ConfigEntryNotReady:
+            # Home Assistant sets the entry up again with a new client
+            await self.async_shutdown()
+            raise
 
         return True
 

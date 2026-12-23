@@ -16,6 +16,7 @@ from homeassistant.const import (
     CONF_USERNAME,
 )
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import ConfigEntryNotReady
 
 from ..const import (
     CONF_CLIENT_ID,
@@ -94,6 +95,7 @@ class MQTTConnectionManager:
         self.connected = False
         self._shutting_down = False
         self.reconnect_count = 0
+        self._refusal: Optional[str] = None
         self.message_callback = message_callback
         self.connection_callback = connection_callback
 
@@ -415,6 +417,7 @@ class MQTTConnectionManager:
                     )
             else:
                 self.connected = False
+                self._refusal = reason_message
 
                 # Notify the client
                 if self.connection_callback:
@@ -443,8 +446,13 @@ class MQTTConnectionManager:
         except Exception as ex:
             _LOGGER.exception("Error in connect callback: %s", ex)
 
-    async def async_connect(self) -> bool:
-        """Connect to the MQTT broker."""
+    async def async_connect(self) -> None:
+        """Connect to the MQTT broker.
+
+        Raises:
+            ConfigEntryNotReady: The broker cannot be reached or refuses the
+                connection, so Home Assistant retries the setup later.
+        """
         host = self.config.get(CONF_HOST)
         port = self.config.get(CONF_PORT)
 
@@ -458,23 +466,27 @@ class MQTTConnectionManager:
                 port,
                 60,  # Keep alive timeout
             )
+        except (OSError, ValueError) as ex:
+            raise ConfigEntryNotReady(
+                f"Cannot reach the MQTT broker at {host}:{port}: {ex}"
+            ) from ex
 
-            # Start the loop in a separate thread
-            self.client.loop_start()
+        # Start the loop in a separate thread
+        self.client.loop_start()
 
-            # Wait for the connection to establish
-            for _ in range(10):  # Try for up to 5 seconds
-                if self.connected:
-                    _LOGGER.info("Successfully connected to MQTT broker")
-                    return True
-                await asyncio.sleep(0.5)
+        # Wait for the connection to establish
+        for _ in range(10):  # Try for up to 5 seconds
+            await asyncio.sleep(0.5)
+            if self.connected:
+                _LOGGER.info("Successfully connected to MQTT broker")
+                return
+            if self._refusal:
+                break
 
-            _LOGGER.error("Timed out waiting for MQTT connection")
-            return False
-
-        except Exception as ex:  # pylint: disable=broad-except
-            _LOGGER.exception("Failed to connect to MQTT broker: %s", ex)
-            return False
+        raise ConfigEntryNotReady(
+            f"The MQTT broker at {host}:{port} did not accept the connection: "
+            f"{self._refusal or 'no answer'}"
+        )
 
     async def _async_reconnect(self, reason_code: Optional[int] = None) -> None:
         """Reconnect to the MQTT broker with enhanced exponential backoff."""
