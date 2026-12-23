@@ -32,7 +32,11 @@ import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 
 from custom_components.ovms.mqtt.command_handler import CommandHandler
-from custom_components.ovms.const import CONF_VEHICLE_ID, DOMAIN
+from custom_components.ovms.const import (
+    CONF_CONFIG_ENTRY_ID,
+    CONF_VEHICLE_ID,
+    DOMAIN,
+)
 
 
 class _Sentinel:
@@ -108,6 +112,14 @@ async def main():
         _check(
             "unknown vehicle resolves to None",
             handler_b._get_connection_manager("ZZZ") is None,
+            results,
+        )
+        client_c = _FakeClient("A")
+        hass.data[DOMAIN]["entry_c"] = {"mqtt_client": client_c}
+        handler_a.config[CONF_CONFIG_ENTRY_ID] = "entry_c"
+        _check(
+            "a second entry for 'A', on another broker, uses its own connection",
+            handler_a._get_connection_manager() is client_c.connection_manager,
             results,
         )
     finally:
