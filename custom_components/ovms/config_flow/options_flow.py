@@ -137,7 +137,13 @@ class OVMSOptionsFlow(OptionsFlow):
             _redact_sensitive_options(user_input),
         )
 
+        typed = None  # shown again after an error
         if user_input is not None:
+            typed = {
+                CONF_PORT: None,  # not in the input if it was cleared
+                **user_input,
+                CONF_QOS: str(user_input.get(CONF_QOS, DEFAULT_QOS)),
+            }
             # The port in use keeps its protocol. Another port, or none, is
             # found by connecting, as in the setup.
             stored = get_merged_config(self.config_entry)
@@ -327,7 +333,7 @@ class OVMSOptionsFlow(OptionsFlow):
 
         return self.async_show_form(
             step_id="init",
-            data_schema=vol.Schema(options),
+            data_schema=self.add_suggested_values_to_schema(vol.Schema(options), typed),
             errors=errors,
             description_placeholders={"ssl_note": "data_description"},
         )
