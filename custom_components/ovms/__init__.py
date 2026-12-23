@@ -142,9 +142,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         mqtt_client = OVMSMQTTClient(hass, config)
 
         # Set up the MQTT client
-        if not await mqtt_client.async_setup():
-            _LOGGER.error("Failed to set up MQTT client")
-            return False
+        await mqtt_client.async_setup()
 
         # Store the client in hass.data
         hass.data[DOMAIN][entry.entry_id] = {

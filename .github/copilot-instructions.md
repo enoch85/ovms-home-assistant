@@ -368,7 +368,7 @@ client_id = f"ha_ovms_{hash[:12]}"
 
 ## Dependencies
 
-- `paho-mqtt>=1.6.1`: MQTT client (do NOT use aiomqtt or asyncio-mqtt)
+- `paho-mqtt>=2.0.0`: MQTT client (do NOT use aiomqtt or asyncio-mqtt)
 - Home Assistant 2026.8.0+ (uses `device_registry.async_get_device_by_identifier`, added in 2026.8.0)
 - Python 3.14+ (required by Home Assistant 2026.8.0+)
 

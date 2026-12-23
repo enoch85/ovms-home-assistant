@@ -146,7 +146,7 @@ class OVMSMQTTClient:
         # For GPS topic tracking
         self.gps_quality_topics = {}
 
-    async def async_setup(self) -> bool:
+    async def async_setup(self) -> None:
         """Set up the MQTT client."""
         _LOGGER.debug("Setting up MQTT client")
 
@@ -156,8 +156,7 @@ class OVMSMQTTClient:
         self._entry_had_entities = any(self._registry_entities())
 
         # Initialize components
-        if not await self.connection_manager.async_setup():
-            return False
+        await self.connection_manager.async_setup()
 
         # Subscribe to platforms loaded event - Fixed dispatcher usage
         self._cleanup_listeners = [
@@ -174,8 +173,6 @@ class OVMSMQTTClient:
             # Home Assistant sets the entry up again with a new client
             await self.async_shutdown()
             raise
-
-        return True
 
     async def _async_platforms_loaded(self) -> None:
         """Handle platforms loaded event."""

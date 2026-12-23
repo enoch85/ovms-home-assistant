@@ -11,6 +11,7 @@ Exits non-zero on failure.
 """
 
 import asyncio
+import logging
 import os
 import socket
 import sys
@@ -22,11 +23,14 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 from homeassistant.exceptions import ConfigEntryNotReady
 
 from custom_components.ovms import async_setup_entry
-from custom_components.ovms.const import CONFIG_VERSION
+from custom_components.ovms.const import CONFIG_VERSION, LOGGER_NAME
 from custom_components.ovms.utils import generate_ovms_client_id
 
-# CONNACK of MQTT 5 with reason code 135 "Not authorized", no properties
-CONNACK_NOT_AUTHORIZED = bytes((0x20, 0x03, 0x00, 0x87, 0x00))
+# What an MQTT 5 broker sends: CONNACK 135 "Not authorized", or CONNACK 0 and
+# DISCONNECT 139 "Server shutting down" (paho skips the reason of a DISCONNECT
+# without properties, hence the reason string "x")
+NOT_AUTHORIZED = bytes.fromhex("20 03 00 87 00")
+SHUTTING_DOWN = bytes.fromhex("20 03 00 00 00  e0 06 8b 04 1f 00 01 78")
 
 
 def _listen() -> tuple[socket.socket, int]:
@@ -35,8 +39,8 @@ def _listen() -> tuple[socket.socket, int]:
     return server, server.getsockname()[1]
 
 
-def _refuse(server: socket.socket, logins: list[int]) -> None:
-    """Answer every connection like a broker that refuses the login."""
+def _answer(server: socket.socket, answer: bytes, logins: list[int]) -> None:
+    """Send every connection this answer, then close it."""
     while True:
         try:
             client, _ = server.accept()
@@ -45,7 +49,8 @@ def _refuse(server: socket.socket, logins: list[int]) -> None:
         logins.append(1)
         with client:
             client.recv(1024)
-            client.sendall(CONNACK_NOT_AUTHORIZED)
+            client.sendall(answer)
+            client.recv(1024)
 
 
 async def _async_setup(port: int) -> bool | ConfigEntryNotReady:
@@ -86,22 +91,33 @@ async def async_main() -> int:
         result,
     )
 
-    server, port = _listen()
-    logins = []
-    threading.Thread(target=_refuse, args=(server, logins), daemon=True).start()
-    result = await _async_setup(port)
-    _check(
-        "a refused login is retried too, and the reason is given",
-        isinstance(result, ConfigEntryNotReady) and "Not authorized" in str(result),
-        result,
-    )
-    threads = [t.name for t in threading.enumerate() if "paho-mqtt" in t.name]
-    _check(
-        "the refused client is stopped after one login",
-        not threads and len(logins) == 1,
-        (threads, len(logins)),
-    )
-    server.close()
+    logged = []
+    handler = logging.Handler(logging.WARNING)
+    handler.emit = lambda record: logged.append(record.getMessage())
+    logging.getLogger(LOGGER_NAME).addHandler(handler)
+    for name, answer, reason in (
+        ("a refused login", NOT_AUTHORIZED, "Not authorized"),
+        ("a connection closed again", SHUTTING_DOWN, "Server shutting down"),
+    ):
+        server, port = _listen()
+        logins = []
+        args = (server, answer, logins)
+        threading.Thread(target=_answer, args=args, daemon=True).start()
+        result = await _async_setup(port)
+        _check(
+            f"{name} is retried too, and the reason is given",
+            isinstance(result, ConfigEntryNotReady) and reason in str(result),
+            result,
+        )
+        _check("the log is left to Home Assistant", not logged, logged)
+        threads = [t.name for t in threading.enumerate() if "paho-mqtt" in t.name]
+        _check(
+            "its client is stopped after one login",
+            not threads and len(logins) == 1,
+            (threads, len(logins)),
+        )
+        logged.clear()
+        server.close()
 
     print("-" * 55)
     if all(results):

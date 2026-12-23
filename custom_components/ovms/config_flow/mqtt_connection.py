@@ -7,14 +7,13 @@ import ssl
 import time
 import traceback
 import uuid
-from typing import Dict, Any, Optional
+from typing import Dict, Any
 
 import paho.mqtt.client as mqtt
 import voluptuous as vol
 
 from homeassistant.const import (
     CONF_HOST,
-    CONF_PASSWORD,
     CONF_PORT,
     CONF_USERNAME,
     CONF_PROTOCOL,
@@ -47,7 +46,11 @@ from ..const import (
     PORT_PROBE_TIMEOUT,
     STANDARD_BROKER_PORTS,
 )
-from ..utils import uses_tls_transport, uses_websocket_transport
+from ..utils import (
+    async_set_login_and_tls,
+    get_mqtt_client_args,
+    uses_tls_transport,
+)
 
 _LOGGER = logging.getLogger(LOGGER_NAME)
 
@@ -162,22 +165,8 @@ async def test_mqtt_connection(
 
     # Generate a random client ID for this connection test
     client_id = f"ha_ovms_{uuid.uuid4().hex[:8]}"
-    protocol = mqtt.MQTTv5 if hasattr(mqtt, "MQTTv5") else mqtt.MQTTv311
-
-    debug_info["mqtt_protocol_version"] = (
-        "MQTTv5" if hasattr(mqtt, "MQTTv5") else "MQTTv311"
-    )
-
-    _LOGGER.debug(
-        "%s - Creating client with ID: %s and protocol: %s",
-        log_prefix,
-        client_id,
-        debug_info["mqtt_protocol_version"],
-    )
-
-    transport = "websockets" if uses_websocket_transport(config) else "tcp"
-    mqttc = mqtt.Client(client_id=client_id, protocol=protocol, transport=transport)
-    debug_info["transport"] = transport
+    _LOGGER.debug("%s - Creating client with ID: %s", log_prefix, client_id)
+    mqttc = mqtt.Client(**get_mqtt_client_args(config, client_id))
 
     # Set up connection status for debugging
     connection_status = {"connected": False, "rc": None, "flags": None}
@@ -195,7 +184,7 @@ async def test_mqtt_connection(
             "%s - Connection callback: rc=%s, flags=%s", log_prefix, rc, flags
         )
 
-    def on_disconnect(_, __, rc, _properties=None):
+    def on_disconnect(_, __, ___, rc, _properties=None):
         """Handle disconnection."""
         connection_status["connected"] = False
         connection_status["disconnect_rc"] = rc
@@ -208,57 +197,20 @@ async def test_mqtt_connection(
         _LOGGER.debug("%s - MQTT Log: %s", log_prefix, buf)
 
     # Configure client callbacks
-    if hasattr(mqtt, "MQTTv5"):
-        mqttc.on_connect = on_connect
-    else:
-        # For MQTT v3.1.1
-        def on_connect_v311(client, userdata, flags, rc):
-            on_connect(client, userdata, flags, rc, None)
-
-        mqttc.on_connect = on_connect_v311
-
+    mqttc.on_connect = on_connect
     mqttc.on_disconnect = on_disconnect
     mqttc.on_log = on_log
 
-    if CONF_USERNAME in config and config[CONF_USERNAME]:
-        _LOGGER.debug("%s - Setting username: %s", log_prefix, config[CONF_USERNAME])
-        mqttc.username_pw_set(
-            username=config[CONF_USERNAME],
-            password=config[CONF_PASSWORD] if CONF_PASSWORD in config else None,
-        )
-
-    if uses_tls_transport(config):
-        _LOGGER.debug(
-            "%s - Enabling SSL/TLS for configured secure transport", log_prefix
-        )
-        verify_ssl = config.get(CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL)
-        try:
-            # Use executor to avoid blocking the event loop
-            context = await hass.async_add_executor_job(ssl.create_default_context)
-            # Allow self-signed certificates if insecure is allowed
-            if not verify_ssl:
-                _LOGGER.debug(
-                    "%s - SSL certificate verification disabled (insecure TLS/SSL allowed)",
-                    log_prefix,
-                )
-                context.check_hostname = False
-                context.verify_mode = ssl.CERT_NONE
-            mqttc.tls_set_context(context)
-            debug_info["tls_enabled"] = True
-            debug_info["tls_verify"] = verify_ssl
-        except ssl.SSLError as ssl_err:
-            _LOGGER.error("%s - SSL/TLS setup error: %s", log_prefix, ssl_err)
-            debug_info["ssl_error"] = str(ssl_err)
-            return {
-                "success": False,
-                "error_type": ERROR_TLS_ERROR,
-                "message": f"SSL/TLS Error: {ssl_err}",
-                "details": f"SSL configuration failed: {ssl_err}",
-            }
-
-    # Set up connection timeout
-    mqttc.connect_timeout = 5.0
-    debug_info["connect_timeout"] = 5.0
+    try:
+        await async_set_login_and_tls(hass, mqttc, config)
+    except ssl.SSLError as ssl_err:
+        _LOGGER.error("%s - SSL/TLS setup error: %s", log_prefix, ssl_err)
+        return {
+            "success": False,
+            "error_type": ERROR_TLS_ERROR,
+            "message": f"SSL/TLS Error: {ssl_err}",
+            "details": f"SSL configuration failed: {ssl_err}",
+        }
 
     try:
         # DNS resolution check
@@ -563,14 +515,7 @@ async def test_subscription(
         subscription_result["granted_qos"] = granted_qos
 
     # Configure client callback
-    if hasattr(mqtt, "MQTTv5"):
-        mqtt_client.on_subscribe = on_subscribe
-    else:
-        # For MQTT v3.1.1
-        def on_subscribe_v311(client, userdata, mid, granted_qos):
-            on_subscribe(client, userdata, mid, granted_qos, None)
-
-        mqtt_client.on_subscribe = on_subscribe_v311
+    mqtt_client.on_subscribe = on_subscribe
 
     try:
         _LOGGER.debug("%s - Subscribing to test topic: %s", log_prefix, test_topic)
