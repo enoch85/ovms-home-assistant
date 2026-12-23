@@ -2,7 +2,6 @@
 
 import asyncio
 import logging
-import random
 import threading
 import time
 from typing import Any, Dict, Optional, Callable, Set, Tuple
@@ -43,9 +42,6 @@ from ..utils import (
 )
 
 _LOGGER = logging.getLogger(LOGGER_NAME)
-
-# Maximum number of reconnection attempts before giving up
-MAX_RECONNECTION_ATTEMPTS = 10
 
 # Universal MQTT reason codes (OASIS MQTT v3.1.1 and v5.0 standards)
 # These codes are universal across all MQTT brokers
@@ -94,7 +90,6 @@ class MQTTConnectionManager:
         self.client = None
         self.connected = False
         self._shutting_down = False
-        self.reconnect_count = 0
         self._refusal: Optional[str] = None
         self.message_callback = message_callback
         self.connection_callback = connection_callback
@@ -254,35 +249,6 @@ class MQTTConnectionManager:
         code = self._extract_reason_code(reason_code)
         return MQTT_REASON_CODES.get(code, f"Unknown reason code: {code}")
 
-    def _should_retry_connection(self, reason_code) -> bool:
-        """Determine if connection should be retried based on reason code."""
-        code = self._extract_reason_code(reason_code)
-
-        # Don't retry for these permanent failures
-        permanent_failures = {
-            1,  # Unacceptable protocol version
-            2,  # Identifier rejected
-            4,  # Bad username or password
-            5,  # Not authorized
-            129,  # Malformed packet
-            130,  # Protocol error
-            132,  # Unsupported protocol version
-            133,  # Client identifier not valid
-            134,  # Bad username or password (v5)
-            135,  # Not authorized (v5)
-            143,  # Topic filter invalid
-            144,  # Topic name invalid
-        }
-        return code not in permanent_failures
-
-    def _get_retry_delay(self, attempt: int) -> float:
-        """Calculate retry delay with exponential backoff and jitter."""
-        # Base delay with exponential backoff (cap at 60 seconds)
-        base_delay = min(60, 2 ** min(attempt, 6))
-        # Add jitter (±25% random variation) to prevent thundering herd
-        jitter = base_delay * 0.25 * (2 * random.random() - 1)
-        return max(1.0, base_delay + jitter)
-
     def _setup_callbacks(self) -> None:
         """Set up the MQTT callbacks."""
         # pylint: disable=unused-argument
@@ -311,11 +277,9 @@ class MQTTConnectionManager:
             if self.connection_callback:
                 self.connection_callback(False)
 
-            # Only increment reconnect count and log if not shutting down
+            # paho's network loop connects again by itself, waiting longer after
+            # each try, unless disconnect() was called.
             if not self._shutting_down:
-                self.reconnect_count += 1
-
-                # Enhanced disconnect logging
                 rc = self._extract_reason_code(rc)
                 if rc == 0:
                     _LOGGER.info("Cleanly disconnected from MQTT broker")
@@ -332,20 +296,8 @@ class MQTTConnectionManager:
                         rc,
                         reason_message,
                     )
-
-                # Schedule reconnection if not intentional disconnect.
-                # A None reason code still indicates an unexpected disconnect,
-                # so it should follow the same reconnect path as any non-zero code.
-                if rc != 0:
-                    _LOGGER.info(
-                        "Scheduling reconnection attempt with enhanced backoff"
-                    )
-                    asyncio.run_coroutine_threadsafe(
-                        self._async_reconnect(rc),
-                        self.hass.loop,
-                    )
             else:
-                _LOGGER.debug("Disconnected during shutdown, not attempting reconnect")
+                _LOGGER.debug("Disconnected during shutdown")
 
         def on_message(client, userdata, msg):
             """Handle incoming messages."""
@@ -397,9 +349,6 @@ class MQTTConnectionManager:
                 # Notify the client
                 if self.connection_callback:
                     self.connection_callback(True)
-
-                # Reset reconnect count on successful connection
-                self.reconnect_count = 0
 
                 # Re-subscribe if we get disconnected
                 asyncio.run_coroutine_threadsafe(
@@ -487,79 +436,6 @@ class MQTTConnectionManager:
             f"The MQTT broker at {host}:{port} did not accept the connection: "
             f"{self._refusal or 'no answer'}"
         )
-
-    async def _async_reconnect(self, reason_code: Optional[int] = None) -> None:
-        """Reconnect to the MQTT broker with enhanced exponential backoff."""
-        # Check if we're shutting down or reached the maximum number of attempts
-        if self._shutting_down:
-            _LOGGER.debug("Not reconnecting because shutdown is in progress")
-            return
-
-        if self.reconnect_count > MAX_RECONNECTION_ATTEMPTS:
-            _LOGGER.error(
-                "Maximum reconnection attempts (%d) reached, giving up",
-                MAX_RECONNECTION_ATTEMPTS,
-            )
-            return
-
-        # Check if we should retry based on the reason code
-        if reason_code is not None and not self._should_retry_connection(reason_code):
-            reason_message = self._get_reason_message(reason_code)
-            _LOGGER.error(
-                "Not retrying connection due to permanent failure (code %d): %s",
-                reason_code,
-                reason_message,
-            )
-            return
-
-        # Calculate backoff time with jitter
-        backoff = self._get_retry_delay(self.reconnect_count)
-        reconnect_msg = (
-            f"Reconnecting in {backoff:.1f} seconds (attempt #{self.reconnect_count})"
-        )
-
-        if reason_code is not None:
-            reason_message = self._get_reason_message(reason_code)
-            reconnect_msg += f" - Previous failure: {reason_message}"
-
-        _LOGGER.info(reconnect_msg)
-
-        try:
-            await asyncio.sleep(backoff)
-
-            # Check again if we're shutting down after the sleep
-            if self._shutting_down or self.connected:
-                return
-
-            # Use clean_session=False for persistent sessions
-            if hasattr(mqtt, "MQTTv5"):
-                try:
-                    # For MQTT v5, set clean_start parameter directly on client
-                    original_clean_start = getattr(self.client, "clean_start", None)
-                    self.client.clean_start = False
-                    await self.hass.async_add_executor_job(self.client.reconnect)
-                    # Restore original setting if it existed
-                    if original_clean_start is not None:
-                        self.client.clean_start = original_clean_start
-                except (TypeError, AttributeError):
-                    # Fallback for older clients without clean_start parameter
-                    await self.hass.async_add_executor_job(self.client.reconnect)
-            else:
-                await self.hass.async_add_executor_job(self.client.reconnect)
-        except Exception as ex:  # pylint: disable=broad-except
-            if "SSL" in str(ex) or "TLS" in str(ex):
-                _LOGGER.error(
-                    "SSL/TLS error during MQTT reconnection: %s. "
-                    "This may be due to broker issues or network connectivity problems. "
-                    "Try rebooting your OVMS module if issue persists.",
-                    ex,
-                )
-            else:
-                _LOGGER.exception("Failed to reconnect to MQTT broker: %s", ex)
-
-            # Schedule another reconnect attempt (no reason code available from exception)
-            if not self._shutting_down:
-                asyncio.create_task(self._async_reconnect())
 
     async def async_subscribe_topics(self) -> None:
         """Subscribe to the OVMS topics."""
@@ -670,7 +546,6 @@ class MQTTConnectionManager:
         """Shutdown the MQTT client."""
         _LOGGER.info("Shutting down MQTT connection")
 
-        # Set the shutdown flag to prevent reconnection attempts
         self._shutting_down = True
 
         if self.client:
