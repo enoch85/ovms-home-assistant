@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+import re
 import time
 import uuid
 import json
@@ -24,7 +25,7 @@ from ..const import (
     COMMAND_CLEANUP_INTERVAL,
     COMMAND_PENDING_EXPIRY,
     COMMAND_CLEANUP_RETRY_DELAY,
-    PIN_SENSITIVE_COMMANDS,
+    SENSITIVE_COMMANDS,
     SENSITIVE_LOG_REDACTION,
 )
 from ..rate_limiter import CommandRateLimiter
@@ -32,23 +33,22 @@ from ..rate_limiter import CommandRateLimiter
 _LOGGER = logging.getLogger(LOGGER_NAME)
 
 
-def _redact_command_parameters(command: str, parameters: str) -> str:
-    """Redact sensitive OVMS command parameters before logging."""
-    if not parameters:
-        return parameters
+def _redact_command(command: str, parameters: str) -> tuple[str, str]:
+    """Return a command and its parameters as they may be logged.
 
-    if command.lower() in PIN_SENSITIVE_COMMANDS:
-        return SENSITIVE_LOG_REDACTION
-
-    return parameters
-
-
-def _redact_command_payload(command: str, parameters: str) -> str:
-    """Build a log-safe command payload representation."""
-    if not parameters:
-        return command
-
-    return f"{command} {_redact_command_parameters(command, parameters)}"
+    The module's shell takes "unlock 1234" in many ways: "unl 1234", quoted, on
+    a second line, after "run". So everything but the first word is hidden once a
+    sensitive name, cut short or not, is followed by anything.
+    """
+    text = f"{command} {parameters}".strip()
+    words = list(re.finditer(r"""([^\s;"']+)["']?""", text))
+    if any(
+        name.startswith(word[1].lower()) and word.end() < len(text)
+        for word in words
+        for name in SENSITIVE_COMMANDS
+    ):
+        return words[0][1], SENSITIVE_LOG_REDACTION
+    return command, parameters
 
 
 class CommandHandler:
@@ -179,6 +179,10 @@ class CommandHandler:
         Set ``quiet`` for a command the integration sends by itself: a timeout
         is then only logged at debug level, and the caller reports it in context.
         """
+        # Only the payload may hold a PIN or a password, nothing logged or returned
+        payload = f"{command} {parameters}" if parameters else command
+        command, parameters = _redact_command(command, parameters)
+
         # Resolve the connection manager for the targeted vehicle.
         mqtt_client = self._get_connection_manager(vehicle_id)
 
@@ -197,18 +201,16 @@ class CommandHandler:
                 "success": False,
                 "error": f"Rate limit exceeded. Try again in {time_to_next:.1f} seconds",
                 "command": command,
-                "parameters": _redact_command_parameters(command, parameters),
+                "parameters": parameters,
             }
 
         if command_id is None:
             command_id = uuid.uuid4().hex[:8]
 
-        logged_parameters = _redact_command_parameters(command, parameters)
-
         _LOGGER.debug(
             "Sending command: %s, parameters: %s, command_id: %s",
             command,
-            logged_parameters,
+            parameters,
             command_id,
         )
 
@@ -218,31 +220,20 @@ class CommandHandler:
                 structure_prefix=self.structure_prefix, command_id=command_id
             )
 
-            # Prepare the payload
-            payload = command
-            if parameters:
-                payload = f"{command} {parameters}"
-
             # Create a future to wait for the response
             loop = asyncio.get_running_loop()
             future = loop.create_future()
 
-            # Store the future for the response handler.
-            # Only keep the redacted form of parameters to avoid holding
-            # sensitive values (e.g. lock PINs) in memory longer than needed.
+            # Store the future for the response handler
             self.pending_commands[command_id] = {
                 "future": future,
                 "timestamp": time.time(),
                 "command": command,
-                "parameters": logged_parameters,
+                "parameters": parameters,
             }
 
             # Send the command
-            _LOGGER.debug(
-                "Publishing command to %s: %s",
-                command_topic,
-                _redact_command_payload(command, parameters),
-            )
+            _LOGGER.debug("Publishing command to %s", command_topic)
             if not await mqtt_client.async_publish(
                 command_topic, payload, qos=self.config.get(CONF_QOS, DEFAULT_QOS)
             ):
@@ -251,7 +242,7 @@ class CommandHandler:
                     "error": "Failed to publish command",
                     "command_id": command_id,
                     "command": command,
-                    "parameters": logged_parameters,
+                    "parameters": parameters,
                 }
 
             # Wait for the response with timeout
@@ -265,7 +256,7 @@ class CommandHandler:
             _LOGGER.info(
                 "Command response for '%s %s' (ID: %s): %s",
                 command,
-                logged_parameters,
+                parameters,
                 command_id,
                 (
                     response_payload[:200] + "..."
@@ -287,7 +278,7 @@ class CommandHandler:
                 "success": True,
                 "command_id": command_id,
                 "command": command,
-                "parameters": logged_parameters,
+                "parameters": parameters,
                 "response": response_data,
             }
 
@@ -301,7 +292,7 @@ class CommandHandler:
                 "3) OVMS device configuration issue. "
                 "Try updating OVMS firmware or check OVMS MQTT configuration.",
                 command,
-                logged_parameters,
+                parameters,
                 command_id,
                 timeout,
             )
@@ -314,7 +305,7 @@ class CommandHandler:
                 "error": COMMAND_TIMEOUT_ERROR,
                 "command_id": command_id,
                 "command": command,
-                "parameters": logged_parameters,
+                "parameters": parameters,
             }
 
         except Exception as ex:  # pylint: disable=broad-except
@@ -328,7 +319,7 @@ class CommandHandler:
                 "error": str(ex),
                 "command_id": command_id,
                 "command": command,
-                "parameters": logged_parameters,
+                "parameters": parameters,
             }
 
     def process_response(self, topic: str, payload: str) -> None:

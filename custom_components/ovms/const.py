@@ -69,6 +69,9 @@ DEFAULT_LOCK_PIN = ""
 # PIN-based lock commands are only allowed on verified secure transports.
 PIN_SECURE_PROTOCOLS = ("mqtts", "wss")
 PIN_SENSITIVE_COMMANDS = ("lock", "unlock", "valet", "unvalet")
+# Commands whose arguments are kept out of the log: a PIN, or a configuration
+# value, which may be a password
+SENSITIVE_COMMANDS = (*PIN_SENSITIVE_COMMANDS, "config")
 SENSITIVE_LOG_REDACTION = "***"
 
 # OVMS firmware registers lock/unlock/valet/unvalet with min=max=1 argument

@@ -201,12 +201,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         command_id = call.data.get("command_id", str(uuid.uuid4())[:8])
         timeout = call.data.get("timeout", 10)
 
-        _LOGGER.debug(
-            "Service call send_command for vehicle %s: %s %s",
-            vehicle_id,
-            command,
-            parameters,
-        )
+        _LOGGER.debug("Service call send_command for vehicle %s", vehicle_id)
 
         mqtt_client = get_mqtt_client_or_raise(vehicle_id)
 
@@ -232,9 +227,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         feature = call.data.get("feature")
         value = call.data.get("value")
 
-        _LOGGER.debug(
-            "Service call set_feature for vehicle %s: %s=%s", vehicle_id, feature, value
-        )
+        _LOGGER.debug("Service call set_feature for vehicle %s", vehicle_id)
 
         mqtt_client = get_mqtt_client_or_raise(vehicle_id)
 
