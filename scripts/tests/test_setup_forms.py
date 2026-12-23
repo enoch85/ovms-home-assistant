@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Test what the setup and the options show after an error.
+"""Test that the forms of the setup and the options keep what was typed.
 
-Their forms came back empty or with the values in use, so one typo meant typing
-everything again.
+After an error they came back empty or with the values in use, so one typo meant
+typing everything again. And the options stored the old topic blacklist and PIN
+again when their fields were cleared.
 
 Run standalone:  python3 scripts/tests/test_setup_forms.py
 Exits non-zero on failure.
@@ -125,9 +126,23 @@ async def async_main() -> int:
     with mock.patch.object(options_flow, "async_detect_broker", _async_no_broker):
         form = await _OptionsFlow(_Entry()).async_step_init(dict(typed))
         checks["options: what was typed"] = _shown(form) == {**typed, CONF_QOS: "2"}
-        del typed[CONF_PORT]
+        for name in (CONF_PORT, CONF_TOPIC_BLACKLIST, CONF_LOCK_PIN):
+            del typed[name]
         form = await _OptionsFlow(_Entry()).async_step_init(typed)
-        checks["options: a port that was cleared"] = _shown(form)[CONF_PORT] is None
+        checks["options: what was cleared"] = {
+            name for name, value in _shown(form).items() if value is None
+        } == {CONF_PORT, CONF_TOPIC_BLACKLIST, CONF_LOCK_PIN}
+
+    flow = _OptionsFlow(_Entry())
+    flow.async_create_entry = lambda data, **_kwargs: data
+    in_use = {CONF_VERIFY_SSL: True, CONF_TOPIC_BLACKLIST: ["log"], CONF_LOCK_PIN: "12"}
+    with mock.patch.object(_Entry, "options", in_use):
+        form = await flow.async_step_init()
+        # Home Assistant fills in the defaults of the fields that were cleared
+        stored = await flow.async_step_init(form["data_schema"]({CONF_PORT: 8883}))
+    checks["options: a cleared blacklist and PIN, stored"] = (
+        stored[CONF_TOPIC_BLACKLIST] == [] and CONF_LOCK_PIN not in stored
+    )
 
     for name, passed in checks.items():
         print(f"  {'PASS' if passed else 'FAIL'}  {name}")
