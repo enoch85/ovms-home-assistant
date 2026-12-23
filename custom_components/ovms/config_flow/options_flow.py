@@ -140,7 +140,8 @@ class OVMSOptionsFlow(OptionsFlow):
         typed = None  # shown again after an error
         if user_input is not None:
             typed = {
-                CONF_PORT: None,  # not in the input if it was cleared
+                # These are not in the input if they were cleared
+                **dict.fromkeys((CONF_PORT, CONF_TOPIC_BLACKLIST, CONF_LOCK_PIN)),
                 **user_input,
                 CONF_QOS: str(user_input.get(CONF_QOS, DEFAULT_QOS)),
             }
@@ -163,16 +164,11 @@ class OVMSOptionsFlow(OptionsFlow):
                 CONF_VERIFY_SSL
             ] and uses_tls_transport(user_input)
 
-            # Process the topic blacklist (string -> deduplicated list), once.
-            if CONF_TOPIC_BLACKLIST in user_input and isinstance(
-                user_input[CONF_TOPIC_BLACKLIST], str
-            ):
-                blacklist_str = user_input[CONF_TOPIC_BLACKLIST]
-                # Split, strip, filter empty, and remove duplicates while preserving order
-                blacklist_items = [
-                    item.strip() for item in blacklist_str.split(",") if item.strip()
-                ]
-                user_input[CONF_TOPIC_BLACKLIST] = list(dict.fromkeys(blacklist_items))
+            # The topic blacklist as a list without duplicates, empty if it was cleared
+            patterns = user_input.get(CONF_TOPIC_BLACKLIST, "").split(",")
+            user_input[CONF_TOPIC_BLACKLIST] = list(
+                dict.fromkeys(item.strip() for item in patterns if item.strip())
+            )
 
             # Process entity staleness management - convert string selection to proper value
             if CONF_ENTITY_STALENESS_MANAGEMENT in user_input:
@@ -224,8 +220,9 @@ class OVMSOptionsFlow(OptionsFlow):
             "Options flow - DEFAULT_TOPIC_BLACKLIST: %s", DEFAULT_TOPIC_BLACKLIST
         )
 
-        # The port in use is shown (a suggestion, so it can be cleared to be
-        # detected again), and certificate verification right after it.
+        # The port in use is shown, and certificate verification right after it.
+        # The port, the blacklist and the PIN are suggestions: a default would
+        # come back when the field is cleared.
         current_port = current_config.get(CONF_PORT)
         current_verify_ssl = current_config.get(CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL)
         secure_pin_connection = is_secure_pin_connection(current_config)
@@ -261,10 +258,11 @@ class OVMSOptionsFlow(OptionsFlow):
                 ),
                 vol.Optional(
                     CONF_TOPIC_BLACKLIST,
-                    default=self._get_clean_blacklist_display(
-                        entry_options, entry_data
-                    ),
-                    description="Topic patterns to filter out. You can add, remove, or modify any patterns including system defaults. Comma-separated list (e.g. log,gear,custom_pattern)",
+                    description={
+                        "suggested_value": self._get_clean_blacklist_display(
+                            entry_options, entry_data
+                        )
+                    },
                 ): str,
             }
         )
@@ -281,7 +279,7 @@ class OVMSOptionsFlow(OptionsFlow):
             options[
                 vol.Optional(
                     CONF_LOCK_PIN,
-                    default=current_pin,
+                    description={"suggested_value": current_pin},
                 )
             ] = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
