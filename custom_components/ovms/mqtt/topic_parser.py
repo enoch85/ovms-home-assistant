@@ -102,8 +102,9 @@ class TopicParser:
         try:
             _LOGGER.debug("Parsing topic: %s", topic)
 
-            # Special handling for status topic (module online status)
-            if topic.endswith("/status"):
+            # The integration's own online status, not a metric such as
+            # xrt.v.b.status
+            if topic == f"{self.structure_prefix}/status":
                 vehicle_id = self.config.get("vehicle_id", "")
                 attributes = {"topic": topic, "category": "diagnostic"}
                 friendly_name = STATUS_ENTITY_NAME
