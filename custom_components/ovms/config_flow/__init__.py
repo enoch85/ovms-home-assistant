@@ -38,6 +38,7 @@ from ..const import (
     DEFAULT_VERIFY_SSL,
     TOPIC_STRUCTURE_CUSTOM,
     TOPIC_STRUCTURES,
+    TOPIC_WILDCARDS,
     LOGGER_NAME,
     VERIFY_SSL_FIELD,
 )
@@ -250,37 +251,30 @@ class OVMSConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_custom_topic(self, user_input=None):
         """Configure custom topic structure."""
         errors = {}
+        placeholders = {
+            "prefix": "{prefix}",
+            "vehicle_id": "{vehicle_id}",
+            "mqtt_username": "{mqtt_username}",
+        }
 
         if user_input is not None:
-            # Validate the custom structure
-            custom_structure = user_input["custom_structure"]
-            _LOGGER.debug("Validating custom structure: %s", custom_structure)
+            structure = user_input["custom_structure"].strip()
+            text = structure  # around the placeholders
+            for placeholder in placeholders.values():
+                text = text.replace(placeholder, "-")
 
-            # Check for required placeholders
-            if "{prefix}" not in custom_structure:
-                _LOGGER.error("Missing {prefix} in custom structure")
+            if "{prefix}" not in structure:
                 errors["custom_structure"] = "missing_prefix"
-            elif "{vehicle_id}" not in custom_structure:
-                _LOGGER.error("Missing {vehicle_id} in custom structure")
+            elif "{vehicle_id}" not in structure:
                 errors["custom_structure"] = "missing_vehicle_id"
+            elif "{" in text or "}" in text:
+                errors["custom_structure"] = "invalid_placeholder"
+            elif any(wildcard in text for wildcard in TOPIC_WILDCARDS):
+                # The broker refuses such a last will, and so the login
+                errors["custom_structure"] = "invalid_format"
             else:
-                # Test for valid format (no invalid placeholders)
-                try:
-                    test_format = custom_structure.format(
-                        prefix="test", vehicle_id="test", mqtt_username="test"
-                    )
-                    _LOGGER.debug(
-                        "Custom structure validation successful: %s", test_format
-                    )
-                    self.mqtt_config[CONF_TOPIC_STRUCTURE] = custom_structure.strip()
-                    return await self.async_step_topic_discovery()
-                except KeyError as ex:
-                    errors["custom_structure"] = "invalid_placeholder"
-                    _LOGGER.error("Invalid placeholder in custom structure: %s", ex)
-
-                except ValueError as ex:
-                    errors["custom_structure"] = "invalid_format"
-                    _LOGGER.error("Invalid format in custom structure: %s", ex)
+                self.mqtt_config[CONF_TOPIC_STRUCTURE] = structure
+                return await self.async_step_topic_discovery()
 
         # Build the schema
         data_schema = vol.Schema(
@@ -293,9 +287,7 @@ class OVMSConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="custom_topic",
             data_schema=data_schema,
             errors=errors,
-            description_placeholders={
-                "examples": "{prefix}/{mqtt_username}/{vehicle_id}, {prefix}/client/{vehicle_id}"
-            },
+            description_placeholders=placeholders,  # its texts name them
         )
 
     async def async_step_topic_discovery(self, user_input=None):

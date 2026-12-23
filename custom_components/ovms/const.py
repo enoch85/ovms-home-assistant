@@ -264,7 +264,7 @@ TOPIC_STRUCTURES = [
 TOPIC_STRUCTURE_CUSTOM = "custom"
 
 # MQTT Topics
-TOPIC_WILDCARD = "#"
+TOPIC_WILDCARDS = "+#"  # allowed in a subscription, but not in a topic
 # Main subscription topic with structure variables
 TOPIC_TEMPLATE = "{structure_prefix}/#"
 # The same vehicle under any username level, which TopicParser accepts too.
