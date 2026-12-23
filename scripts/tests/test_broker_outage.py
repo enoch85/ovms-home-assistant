@@ -4,6 +4,7 @@
 The integration used to start a reconnect of its own next to paho's, which
 logged a traceback about every 2 seconds while the broker was away. The loss
 itself is logged once, and so is the reason a broker refuses the next tries.
+A broker that has stalled does not hold up the unload of the entry.
 
 Run standalone:  python3 scripts/tests/test_broker_outage.py
 Exits non-zero on failure.
@@ -14,6 +15,7 @@ import logging
 import os
 import socket
 import sys
+import time
 from types import SimpleNamespace
 
 import paho.mqtt.client as mqtt
@@ -22,7 +24,11 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 
 from homeassistant.const import CONF_HOST, CONF_PORT
 
-from custom_components.ovms.const import CONF_CLIENT_ID, LOGGER_NAME
+from custom_components.ovms.const import (
+    CONF_CLIENT_ID,
+    LOGGER_NAME,
+    UNLOAD_TIMEOUT,
+)
 from custom_components.ovms.mqtt.connection import MQTTConnectionManager
 
 LOST = "Disconnected from MQTT broker: Unspecified error"
@@ -75,12 +81,16 @@ async def async_main() -> int:
             print(f"  {'PASS' if results[-1] else 'FAIL'}  {name}: {logged}")
             logged.clear()
 
+        async def async_connect() -> socket.socket:
+            """Set up the connection; return the broker's end of it."""
+            accepted = asyncio.create_task(asyncio.to_thread(answer_try, ACCEPTED))
+            await manager.async_connect()
+            return await accepted
+
         refused = (ACCEPTED, NOT_AUTHORIZED)
         await check("setup: nothing", refused, [])
 
-        accepted = asyncio.create_task(asyncio.to_thread(answer_try, ACCEPTED))
-        await manager.async_connect()
-        (await accepted).close()
+        (await async_connect()).close()
         while manager.connected:
             await asyncio.sleep(0.01)
         manager.client.loop_stop()  # the checks run the loop themselves
@@ -96,7 +106,13 @@ async def async_main() -> int:
             [LOST, REFUSED + "Not authorized"],
         )
 
+        stalled = await async_connect()  # it acknowledges nothing
+        started = time.monotonic()
         await manager.async_shutdown()
+        took = int(time.monotonic() - started)
+        results.append(took == UNLOAD_TIMEOUT)
+        print(f"  {'PASS' if results[-1] else 'FAIL'}  stalled broker: {took} s")
+        stalled.close()
         await check("shutdown: nothing", refused, [])
 
     started = asyncio.all_tasks() - {asyncio.current_task()}
