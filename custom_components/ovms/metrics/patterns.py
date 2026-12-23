@@ -240,6 +240,11 @@ TOPIC_PATTERNS = {
         "icon": "mdi:car-electric",
         "category": "hyundai_ioniq5",
     },
+    "xvg": {
+        "name": "VW e-Golf",
+        "icon": "mdi:car-electric",
+        "category": "vw_egolf",
+    },
     # Custom patterns
     "egpio_input": {
         "name": "GPIO Input Ports",

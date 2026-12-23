@@ -36,6 +36,12 @@ ISSUE_TRACKER_URL = "https://github.com/enoch85/ovms-home-assistant/issues"
 # Custom measurement units without a Home Assistant constant.
 UNIT_AMPERE_HOUR = "Ah"
 
+# Metric definition key that pins the entity platform ("sensor" or
+# "binary_sensor") where neither the device class nor the topic name tells
+# (TopicParser._should_be_binary_sensor). Wiring only, never an attribute.
+METRIC_ENTITY_TYPE_KEY = "entity_type"
+
+
 # Configuration
 CONF_VEHICLE_ID = "vehicle_id"
 CONF_QOS = "qos"
@@ -237,6 +243,7 @@ VEHICLE_TOPIC_PREFIXES = {
     "xnl": "Nissan Leaf",
     "xrt": "Renault Twizy",
     "xiq": "Ioniq 5 / EV6",
+    "xvg": "VW e-Golf",
 }
 
 # Maximum stale entities shown in the diagnostic sensor attributes.

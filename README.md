@@ -49,7 +49,7 @@ The [Open Vehicle Monitoring System (OVMS)](https://www.openvehicles.com/) integ
 - **Command Interface**: Send commands to your vehicle through services with proper rate limiting
 - **Vehicle Status**: Track online/offline status of your vehicle automatically
 - **Secure Communication**: Supports TLS/SSL connections to MQTT brokers with certificate verification
-- **Vehicle-Specific Metrics**: Special support for VW e-UP!, Smart ForTwo (453/EQ), Smart ED (451), Nissan Leaf, Renault Twizy, MG ZS-EV and Hyundai Ioniq 5 / Kia EV6 - with additional vehicle models planned
+- **Vehicle-Specific Metrics**: Special support for VW e-UP!, VW e-Golf, Smart ForTwo (453/EQ), Smart ED (451), Nissan Leaf, Renault Twizy, MG ZS-EV and Hyundai Ioniq 5 / Kia EV6 - with additional vehicle models planned
 - **Diagnostics Support**: Provides detailed diagnostics for troubleshooting
 - **Flexible Topic Structure**: Supports various MQTT topic structures including custom formats
 - **Multi-language Support**: Includes translations for English, French, German, Spanish, and Swedish
@@ -985,7 +985,7 @@ logger:
 A: Yes. Each vehicle is its own entry: Settings → Devices & Services → OVMS → Add entry, then choose the next vehicle. The vehicles that are already set up are not offered.
 
 **Q: Does this work with all OVMS-supported vehicles?**  
-A: Yes, the integration is vehicle-agnostic and works with any vehicle supported by OVMS. Vehicle-specific enhancements are provided for some models like VW e-UP!, Smart ForTwo (453/EQ), Smart ED (451), Nissan Leaf, Renault Twizy, MG ZS-EV and Hyundai Ioniq 5 / Kia EV6.
+A: Yes, the integration is vehicle-agnostic and works with any vehicle supported by OVMS. Vehicle-specific enhancements are provided for some models like VW e-UP!, VW e-Golf, Smart ForTwo (453/EQ), Smart ED (451), Nissan Leaf, Renault Twizy, MG ZS-EV and Hyundai Ioniq 5 / Kia EV6.
 
 **Q: Can I use this without internet access?**  
 A: Yes, as long as your OVMS module, MQTT broker, and Home Assistant can communicate on the same network.

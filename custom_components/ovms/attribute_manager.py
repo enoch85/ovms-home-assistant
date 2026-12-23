@@ -8,6 +8,7 @@ from .const import (
     LOGGER_NAME,
     GPS_ACCURACY_MIN_METERS,
     GPS_ACCURACY_MAX_METERS,
+    METRIC_ENTITY_TYPE_KEY,
 )
 from .metrics import get_metric_by_path, get_metric_by_pattern
 
@@ -46,6 +47,7 @@ class AttributeManager:
                         "device_class",
                         "state_class",
                         "unit",
+                        METRIC_ENTITY_TYPE_KEY,
                     ]:
                         attributes[key] = value
 

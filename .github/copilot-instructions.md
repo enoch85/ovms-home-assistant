@@ -146,6 +146,8 @@ Example metric definition:
 }
 ```
 
+A definition can pin its platform with `"entity_type": "sensor"` or `"binary_sensor"` (`const.METRIC_ENTITY_TYPE_KEY`) when neither its device class nor its topic name says it: text whose topic contains a binary keyword such as "heat" or "error" stays a sensor, and a yes/no metric that no binary device class describes becomes a binary sensor (see `xvg.v.rhd`). It is read only by `TopicParser._should_be_binary_sensor` and never becomes an attribute; definitions without it are typed as before.
+
 ### Entity Categorization
 
 Use `EntityCategory` from `homeassistant.const`:
