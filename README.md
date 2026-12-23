@@ -69,7 +69,7 @@ The [Open Vehicle Monitoring System (OVMS)](https://www.openvehicles.com/) integ
 - MQTT broker supporting MQTT 3.1, 3.1.1, or 5.0 (client ID length limit: 23 characters for 3.1/3.1.1)
 - OVMS module publishing to the same MQTT broker
 - OVMS firmware 3.3.001 or newer required (edge firmware for fastest discovery; 3.3.004 or newer for module-reported units)
-- Python package: paho-mqtt>=1.6.1 (installed automatically)
+- Python package: paho-mqtt>=2.0.0 (installed automatically)
 
 ### Reducing MQTT Traffic (Optional)
 

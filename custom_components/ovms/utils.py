@@ -3,6 +3,7 @@
 from collections.abc import Awaitable, Callable, Iterable
 import logging
 import hashlib
+import ssl
 from typing import Any, Dict, Mapping, Optional
 
 import paho.mqtt.client as mqtt
@@ -16,10 +17,12 @@ from .const import (
     ALTERNATIVE_TOPIC_TEMPLATE,
     CONF_HOST,
     CONF_MQTT_USERNAME,
+    CONF_PASSWORD,
     CONF_PROTOCOL,
     CONF_USERNAME,
     CONF_VEHICLE_ID,
     CONF_VERIFY_SSL,
+    DEFAULT_VERIFY_SSL,
     DOMAIN,
     LOGGER_NAME,
     METRIC_UNITS_STORAGE_KEY,
@@ -91,14 +94,37 @@ def generate_ovms_client_id(config: Mapping[str, Any]) -> str:
     return f"ha_ovms_{hashlib.sha256(identity_base.encode()).hexdigest()[:12]}"
 
 
-def uses_websocket_transport(config: Mapping[str, Any]) -> bool:
-    """Return True when the configured MQTT transport uses websockets."""
-    return config.get(CONF_PROTOCOL) in ("ws", "wss")
-
-
 def uses_tls_transport(config: Mapping[str, Any]) -> bool:
     """Return True when the configured MQTT transport uses TLS."""
     return config.get(CONF_PROTOCOL) in ("mqtts", "wss")
+
+
+def get_mqtt_client_args(config: Mapping[str, Any], client_id: str) -> dict[str, Any]:
+    """Return the arguments every MQTT client of the integration is created with."""
+    return {
+        "callback_api_version": mqtt.CallbackAPIVersion.VERSION2,
+        "client_id": client_id,
+        "protocol": mqtt.MQTTv5,
+        "transport": (
+            "websockets" if config.get(CONF_PROTOCOL) in ("ws", "wss") else "tcp"
+        ),
+    }
+
+
+async def async_set_login_and_tls(
+    hass: HomeAssistant, client: mqtt.Client, config: Mapping[str, Any]
+) -> None:
+    """Set the configured login and encryption on an MQTT client."""
+    if username := config.get(CONF_USERNAME):
+        client.username_pw_set(username, config.get(CONF_PASSWORD))
+
+    if uses_tls_transport(config):
+        # Loading the trusted certificates blocks
+        context = await hass.async_add_executor_job(ssl.create_default_context)
+        if not config.get(CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL):
+            context.check_hostname = False
+            context.verify_mode = ssl.CERT_NONE
+        client.tls_set_context(context)
 
 
 def get_subscription_topics(
