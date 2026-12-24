@@ -19,6 +19,7 @@ import os
 import socket
 import sys
 import threading
+from types import SimpleNamespace
 from unittest import mock
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
@@ -57,6 +58,8 @@ def _message(topic: str, retained: bool) -> bytes:
 
 class _Hass:
     """Runs jobs in a thread; counts the MQTT clients it connects and stops."""
+
+    config_entries = SimpleNamespace(async_entries=lambda _domain: [])
 
     def __init__(self) -> None:
         self.connected = self.stopped = 0
