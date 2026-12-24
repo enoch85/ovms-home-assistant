@@ -1,9 +1,9 @@
 """VW e-Golf specific metrics for OVMS integration.
 
-Source: the vehicle_vwegolf module of the OVMS firmware (VWEG) and its user
-guide, docs/index.rst. Units are the firmware's native units; the integration
-labels, it does not convert. Metrics read through the optional OBD diagnostics
-(config xvg obd.enable) stay unset until the module has read them.
+Defined is what a driver looks at and what the topic name alone gets wrong. The
+module's other xvg metrics, such as its raw status bytes, lifetime counters and
+module history, need no definition: they are named by their topic, in the unit
+the module reports.
 """
 
 from homeassistant.components.sensor import (
@@ -17,93 +17,65 @@ from homeassistant.const import (
     PERCENTAGE,
     UnitOfElectricCurrent,
     UnitOfElectricPotential,
-    UnitOfEnergyDistance,
     UnitOfPower,
     UnitOfTemperature,
     UnitOfTime,
-    EntityCategory,
 )
-
-from ...const import UNIT_AMPERE_HOUR
 
 # Vehicle metadata
 VEHICLE_TYPE = "vw_egolf"
 VEHICLE_NAME = "VW e-Golf"
 METRIC_PREFIX = "xvg."
 
-# OVMS publishes a lock as yes when LOCKED; Home Assistant's LOCK class reads on
-# as UNLOCKED, hence invert_state on the door locks (as v.e.locked).
-# "entity_type" pins the platform where the topic name would mislead the topic
-# parser: text whose topic contains "heat" or "error" stays a sensor, and the
-# yes/no steering side, which has no binary device class, is a binary sensor.
 VW_EGOLF_METRICS = {
-    # Car state (passive: from the bus traffic, nothing is sent to the car)
+    # Car
     "xvg.v.state": {
         "name": "VW e-Golf Car State",
-        "description": "Car state: off (asleep), awake, charging or on",
+        "description": "off (asleep), awake, charging or on",
         "icon": "mdi:car-info",
-        "category": "vw_egolf",
-    },
-    "xvg.v.state.reason": {
-        "name": "VW e-Golf Car State Reason",
-        "description": "Why the car is in its current state",
-        "icon": "mdi:information-outline",
-        "entity_category": EntityCategory.DIAGNOSTIC,
         "category": "vw_egolf",
     },
     "xvg.v.recup": {
         "name": "VW e-Golf Regen Level",
-        "description": (
-            "Regenerative braking level: 0 = D0 (coast), 1-3 = D1-D3, 4 = B, "
-            "-1 = not driving"
-        ),
+        "description": "0 = D0 (coast), 1-3 = D1-D3, 4 = B, -1 = neither D nor B",
         "icon": "mdi:car-brake-retarder",
         "category": "vw_egolf",
     },
-    "xvg.v.rhd": {
-        "name": "VW e-Golf Right-Hand Drive",
-        "description": "Steering side reported by the car (on = right-hand drive)",
-        "icon": "mdi:steering",
-        "entity_type": "binary_sensor",
-        "entity_category": EntityCategory.DIAGNOSTIC,
+    "xvg.v.e.sidelights": {
+        "name": "VW e-Golf Side Lights",
+        "description": "Light switch in the side-light position",
+        "device_class": BinarySensorDeviceClass.LIGHT,
         "category": "vw_egolf",
     },
-    # Doors, windows and lights (comfort bus)
+    # The module reports yes for locked, Home Assistant's LOCK class reads on as
+    # unlocked
     "xvg.v.d.lock.fl": {
         "name": "VW e-Golf Front Left Door Lock",
-        "description": "Front left door locked",
-        "icon": "mdi:car-door-lock",
         "device_class": BinarySensorDeviceClass.LOCK,
         "invert_state": True,
         "category": "vw_egolf",
     },
     "xvg.v.d.lock.fr": {
         "name": "VW e-Golf Front Right Door Lock",
-        "description": "Front right door locked",
-        "icon": "mdi:car-door-lock",
         "device_class": BinarySensorDeviceClass.LOCK,
         "invert_state": True,
         "category": "vw_egolf",
     },
     "xvg.v.d.lock.rl": {
         "name": "VW e-Golf Rear Left Door Lock",
-        "description": "Rear left door locked",
-        "icon": "mdi:car-door-lock",
         "device_class": BinarySensorDeviceClass.LOCK,
         "invert_state": True,
         "category": "vw_egolf",
     },
     "xvg.v.d.lock.rr": {
         "name": "VW e-Golf Rear Right Door Lock",
-        "description": "Rear right door locked",
-        "icon": "mdi:car-door-lock",
         "device_class": BinarySensorDeviceClass.LOCK,
         "invert_state": True,
         "category": "vw_egolf",
     },
     "xvg.v.d.window.fl": {
         "name": "VW e-Golf Front Left Window",
-        "description": "Front left window position (0 = closed, -1 = not seen yet)",
+        "description": "0 = closed, 100 = open, -1 = not seen yet",
         "icon": "mdi:car-door",
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
@@ -111,7 +83,7 @@ VW_EGOLF_METRICS = {
     },
     "xvg.v.d.window.fr": {
         "name": "VW e-Golf Front Right Window",
-        "description": "Front right window position (0 = closed, -1 = not seen yet)",
+        "description": "0 = closed, 100 = open, -1 = not seen yet",
         "icon": "mdi:car-door",
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
@@ -119,7 +91,7 @@ VW_EGOLF_METRICS = {
     },
     "xvg.v.d.window.rl": {
         "name": "VW e-Golf Rear Left Window",
-        "description": "Rear left window position (0 = closed, -1 = not seen yet)",
+        "description": "0 = closed, 100 = open, -1 = not seen yet",
         "icon": "mdi:car-door",
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
@@ -127,31 +99,17 @@ VW_EGOLF_METRICS = {
     },
     "xvg.v.d.window.rr": {
         "name": "VW e-Golf Rear Right Window",
-        "description": "Rear right window position (0 = closed, -1 = not seen yet)",
+        "description": "0 = closed, 100 = open, -1 = not seen yet",
         "icon": "mdi:car-door",
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
         "category": "vw_egolf",
     },
-    "xvg.v.e.sidelights": {
-        "name": "VW e-Golf Side Lights",
-        "description": "Light switch in the side-light position",
-        "icon": "mdi:car-parking-lights",
-        "device_class": BinarySensorDeviceClass.LIGHT,
-        "category": "vw_egolf",
-    },
-    # Remote climate and window heating (battery control unit, BAP)
+    # Remote climate and heating
     "xvg.v.env.climate.state": {
         "name": "VW e-Golf Climate State",
-        "description": "Remote climate: idle, running, completed, aborted: <reason>",
-        "icon": "mdi:car-defrost-front",
-        "category": "vw_egolf",
-    },
-    "xvg.v.env.climate.heaterstate": {
-        "name": "VW e-Golf Heater State",
-        "description": "Remote seat / window heating: idle, running, completed ...",
-        "icon": "mdi:radiator",
-        "entity_type": "sensor",
+        "description": "idle, running, completed or aborted: <reason>",
+        "icon": "mdi:hvac",
         "category": "vw_egolf",
     },
     "xvg.v.env.climate.mode": {
@@ -160,155 +118,110 @@ VW_EGOLF_METRICS = {
         "icon": "mdi:hvac",
         "category": "vw_egolf",
     },
-    "xvg.v.env.climate.heaters": {
-        "name": "VW e-Golf Heaters Running",
-        "description": "Seat / window heaters running, e.g. front window (or none)",
-        "icon": "mdi:heat-wave",
-        "entity_type": "sensor",
+    "xvg.v.env.climate.heaterstate": {
+        "name": "VW e-Golf Heater State",
+        "description": "Seat and window heating: idle, running, completed ...",
+        "icon": "mdi:radiator",
         "category": "vw_egolf",
     },
-    "xvg.v.env.climate.raw": {
-        "name": "VW e-Golf Climate Status Raw",
-        "description": "The car's climate status bytes, for diagnosis",
-        "icon": "mdi:code-brackets",
-        "entity_category": EntityCategory.DIAGNOSTIC,
+    "xvg.v.env.climate.heaters": {
+        "name": "VW e-Golf Heaters Running",
+        "description": "Seat and window heaters, e.g. front window, or none",
+        "icon": "mdi:radiator",
         "category": "vw_egolf",
     },
     "xvg.v.env.heated_front_window": {
         "name": "VW e-Golf Windscreen Heating",
-        "description": "Windscreen heating running in a remote session",
-        "icon": "mdi:car-defrost-front",
-        "device_class": BinarySensorDeviceClass.POWER,
+        "device_class": BinarySensorDeviceClass.RUNNING,
         "category": "vw_egolf",
     },
     "xvg.v.env.heated_rear_window": {
         "name": "VW e-Golf Rear Window Heating",
-        "description": "Rear window heating running in a remote session",
-        "icon": "mdi:car-defrost-rear",
-        "device_class": BinarySensorDeviceClass.POWER,
+        "device_class": BinarySensorDeviceClass.RUNNING,
         "category": "vw_egolf",
     },
-    # Charging and plug status (battery control unit, BAP)
+    # Charging
     "xvg.v.c.bcu.mode": {
         "name": "VW e-Golf Charge Mode",
-        "description": "Charge mode: off, AC, DC, conditioning ...",
+        "description": "off, AC, DC, conditioning ...",
         "icon": "mdi:ev-station",
         "category": "vw_egolf",
     },
     "xvg.v.c.bcu.state": {
         "name": "VW e-Golf Charge State",
-        "description": "Charge state: idle, running, completed, aborted: <reason>",
-        "icon": "mdi:battery-charging-outline",
+        "description": "idle, running, completed or aborted: <reason>",
+        "icon": "mdi:ev-station",
         "category": "vw_egolf",
     },
     "xvg.v.c.bcu.remaining": {
         "name": "VW e-Golf Charge Time Remaining",
-        "description": "Remaining charge time, in 5-minute steps (-1 = none)",
-        "icon": "mdi:timer-sand",
+        "description": "In 5-minute steps, -1 = none",
         "device_class": SensorDeviceClass.DURATION,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": UnitOfTime.MINUTES,
         "category": "vw_egolf",
     },
-    "xvg.v.c.bcu.startreason": {
-        "name": "VW e-Golf Charge Start Reason",
-        "description": "What started the charge: timer 1-4, immediately ...",
-        "icon": "mdi:play-circle-outline",
-        "category": "vw_egolf",
-    },
-    "xvg.v.c.bcu.raw": {
-        "name": "VW e-Golf Charge Status Raw",
-        "description": "The car's charge status bytes, for diagnosis",
-        "icon": "mdi:code-brackets",
-        "entity_category": EntityCategory.DIAGNOSTIC,
-        "category": "vw_egolf",
-    },
     "xvg.v.c.plug.state": {
         "name": "VW e-Golf Plug State",
-        "description": "Charge cable: plugged or unplugged",
-        "icon": "mdi:power-plug",
+        "description": "plugged or unplugged",
+        "icon": "mdi:ev-plug-ccs2",
         "category": "vw_egolf",
     },
     "xvg.v.c.plug.supply": {
         "name": "VW e-Golf Plug Power Supply",
         "description": "inactive, active or charging station connected",
-        "icon": "mdi:transmission-tower",
+        "icon": "mdi:ev-plug-ccs2",
         "category": "vw_egolf",
     },
     "xvg.v.c.plug.lock": {
         "name": "VW e-Golf Charge Port Lock",
-        "description": "Charge port lock: locked or unlocked",
-        "icon": "mdi:lock-outline",
+        "description": "locked or unlocked",
+        "icon": "mdi:ev-plug-ccs2",
         "category": "vw_egolf",
     },
     "xvg.v.c.plug.lockerror": {
         "name": "VW e-Golf Charge Port Lock Error",
         "description": "no error, auto-lock error or unlock error",
-        "icon": "mdi:lock-alert-outline",
-        "entity_type": "sensor",
-        "category": "vw_egolf",
-    },
-    # Charging values (OBD, every 60 s during an AC charge)
-    "xvg.c.source": {
-        "name": "VW e-Golf Charge Values Source",
-        "description": "Where v.c.voltage / current / power come from: mains or pack",
-        "icon": "mdi:transmission-tower-import",
+        "icon": "mdi:ev-plug-ccs2",
         "category": "vw_egolf",
     },
     "xvg.c.ac.u1": {
-        "name": "VW e-Golf Mains Voltage Phase 1",
-        "description": "Mains voltage of charger phase 1",
-        "icon": "mdi:sine-wave",
+        "name": "VW e-Golf AC Charging Voltage L1",
         "device_class": SensorDeviceClass.VOLTAGE,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": UnitOfElectricPotential.VOLT,
-        "suggested_display_precision": 0,
         "category": "vw_egolf",
     },
     "xvg.c.ac.u2": {
-        "name": "VW e-Golf Mains Voltage Phase 2",
-        "description": "Mains voltage of charger phase 2",
-        "icon": "mdi:sine-wave",
+        "name": "VW e-Golf AC Charging Voltage L2",
         "device_class": SensorDeviceClass.VOLTAGE,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": UnitOfElectricPotential.VOLT,
-        "suggested_display_precision": 0,
         "category": "vw_egolf",
     },
     "xvg.c.ac.i1": {
-        "name": "VW e-Golf Mains Current Phase 1",
-        "description": "Mains current of charger phase 1",
-        "icon": "mdi:current-ac",
+        "name": "VW e-Golf AC Charging Current L1",
         "device_class": SensorDeviceClass.CURRENT,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": UnitOfElectricCurrent.AMPERE,
-        "suggested_display_precision": 1,
         "category": "vw_egolf",
     },
     "xvg.c.ac.i2": {
-        "name": "VW e-Golf Mains Current Phase 2",
-        "description": "Mains current of charger phase 2",
-        "icon": "mdi:current-ac",
+        "name": "VW e-Golf AC Charging Current L2",
         "device_class": SensorDeviceClass.CURRENT,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": UnitOfElectricCurrent.AMPERE,
-        "suggested_display_precision": 1,
         "category": "vw_egolf",
     },
     "xvg.c.ac.p": {
-        "name": "VW e-Golf Mains Power",
-        "description": "Power drawn from the mains while charging on AC",
-        "icon": "mdi:flash",
+        "name": "VW e-Golf AC Charging Power",
         "device_class": SensorDeviceClass.POWER,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": UnitOfPower.KILO_WATT,
-        "suggested_display_precision": 2,
         "category": "vw_egolf",
     },
     "xvg.c.temp.socket.ac": {
         "name": "VW e-Golf AC Socket Temperature",
-        "description": "Temperature of the AC contacts of the charge socket",
-        "icon": "mdi:thermometer",
         "device_class": SensorDeviceClass.TEMPERATURE,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": UnitOfTemperature.CELSIUS,
@@ -316,413 +229,52 @@ VW_EGOLF_METRICS = {
     },
     "xvg.c.temp.socket.dc": {
         "name": "VW e-Golf DC Socket Temperature",
-        "description": "Temperature of the DC (CCS) contacts of the charge socket",
-        "icon": "mdi:thermometer",
         "device_class": SensorDeviceClass.TEMPERATURE,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": UnitOfTemperature.CELSIUS,
         "category": "vw_egolf",
     },
-    # Battery variant
-    "xvg.b.variant": {
-        "name": "VW e-Golf Battery Variant",
-        "description": "Battery variant: 190 (24.2 kWh), 300 (35.8 kWh), 0 = unknown",
-        "icon": "mdi:car-battery",
-        "entity_category": EntityCategory.DIAGNOSTIC,
-        "category": "vw_egolf",
-    },
-    "xvg.b.variant.source": {
-        "name": "VW e-Golf Battery Variant Source",
-        "description": "config, VIN, VIN model year, capacity, stored or unknown",
-        "icon": "mdi:information-outline",
-        "entity_category": EntityCategory.DIAGNOSTIC,
-        "category": "vw_egolf",
-    },
-    # Battery management system (OBD)
-    "xvg.b.bms.mode": {
-        "name": "VW e-Golf BMS Mode",
-        "description": (
-            "0 standby, 1 HV active, 2 balancing, 3/4 external charging, "
-            "5 error, 6 DC charging, 7 initializing, -1 not read"
-        ),
-        "icon": "mdi:battery-sync-outline",
-        "category": "vw_egolf",
-    },
-    # Battery health (OBD)
+    # Battery
     "xvg.b.soh.vw": {
         "name": "VW e-Golf SOH Estimate",
-        "description": "Estimated state of health: capacity / capacity when new",
+        "description": "Capacity / capacity when new",
         "icon": "mdi:battery-heart-variant",
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
-        "suggested_display_precision": 1,
         "category": "vw_egolf",
     },
     "xvg.b.soh.precise": {
         "name": "VW e-Golf SOH Precise",
-        "description": "Precise state of health from the last BMS measurement",
-        "icon": "mdi:battery-heart",
+        "description": "From the last measurement of the battery management",
+        "icon": "mdi:battery-heart-variant",
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
-        "suggested_display_precision": 1,
         "category": "vw_egolf",
-    },
-    "xvg.b.soh.precise.date": {
-        "name": "VW e-Golf SOH Precise Date",
-        "description": "Date of the last read of the precise state of health",
-        "icon": "mdi:calendar-check",
-        "category": "vw_egolf",
-    },
-    "xvg.b.soh.source": {
-        "name": "VW e-Golf SOH Source",
-        "description": "The value that v.b.soh shows, and the reason",
-        "icon": "mdi:information-outline",
-        "entity_category": EntityCategory.DIAGNOSTIC,
-        "category": "vw_egolf",
-    },
-    "xvg.b.c.cap": {
-        "name": "VW e-Golf Cell Group Capacity",
-        "description": "Capacity of each of the 88 cell groups",
-        "icon": "mdi:battery-outline",
-        "state_class": SensorStateClass.MEASUREMENT,
-        "unit": UNIT_AMPERE_HOUR,
-        "suggested_display_precision": 2,
-        "category": "vw_egolf",
-        "has_cell_data": True,
     },
     "xvg.b.c.soh": {
         "name": "VW e-Golf Cell Group SOH",
-        "description": "Capacity of each cell group in % of the capacity when new",
-        "icon": "mdi:battery-heart-outline",
+        "description": "Capacity of each cell group / capacity when new",
+        "icon": "mdi:battery-heart-variant",
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
-        "suggested_display_precision": 1,
         "category": "vw_egolf",
         "has_cell_data": True,
     },
-    # Cells and modules (OBD, while charging)
     "xvg.b.cell.delta": {
         "name": "VW e-Golf Cell Voltage Delta",
         "description": "Difference between the highest and the lowest cell group",
-        "icon": "mdi:arrow-expand-vertical",
         "device_class": SensorDeviceClass.VOLTAGE,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": UnitOfElectricPotential.VOLT,
         "suggested_display_precision": 3,
         "category": "vw_egolf",
     },
-    "xvg.b.cell.max.num": {
-        "name": "VW e-Golf Highest Cell Group",
-        "description": "Number of the cell group with the highest voltage",
-        "icon": "mdi:counter",
-        "category": "vw_egolf",
-    },
-    "xvg.b.cell.min.num": {
-        "name": "VW e-Golf Lowest Cell Group",
-        "description": "Number of the cell group with the lowest voltage",
-        "icon": "mdi:counter",
-        "category": "vw_egolf",
-    },
-    "xvg.b.module.max.num": {
-        "name": "VW e-Golf Warmest Module",
-        "description": "Number of the warmest battery module",
-        "icon": "mdi:counter",
-        "category": "vw_egolf",
-    },
-    "xvg.b.module.min.num": {
-        "name": "VW e-Golf Coldest Module",
-        "description": "Number of the coldest battery module",
-        "icon": "mdi:counter",
-        "category": "vw_egolf",
-    },
-    # Lifetime counters (OBD, read with the battery health). Lifetime totals,
-    # not durations: a DURATION device class would turn them into "Xd Yh"
-    # text and drop the state class (see the e-Up's battery age counters).
-    "xvg.b.cycles": {
-        "name": "VW e-Golf Battery Cycles",
-        "description": "Full charge cycles: energy out of the battery / battery size",
-        "icon": "mdi:battery-sync-outline",
-        "state_class": SensorStateClass.TOTAL,
-        "suggested_display_precision": 1,
-        "category": "vw_egolf",
-    },
-    "xvg.b.consumption.avg": {
-        "name": "VW e-Golf Average Consumption",
-        "description": "Average consumption since new (no charging losses)",
-        "icon": "mdi:speedometer",
-        "device_class": SensorDeviceClass.ENERGY_DISTANCE,
-        "state_class": SensorStateClass.MEASUREMENT,
-        "unit": UnitOfEnergyDistance.KILO_WATT_HOUR_PER_100_KM,
-        "suggested_display_precision": 1,
-        "category": "vw_egolf",
-    },
-    "xvg.b.energy.share.regen": {
-        "name": "VW e-Golf Energy Share Regen",
-        "description": "Share of the energy into the battery from recuperation",
-        "icon": "mdi:car-brake-retarder",
-        "state_class": SensorStateClass.MEASUREMENT,
-        "unit": PERCENTAGE,
-        "suggested_display_precision": 1,
-        "category": "vw_egolf",
-    },
-    "xvg.b.energy.share.ac": {
-        "name": "VW e-Golf Energy Share AC",
-        "description": "Share of the energy into the battery from AC charging",
-        "icon": "mdi:ev-plug-type2",
-        "state_class": SensorStateClass.MEASUREMENT,
-        "unit": PERCENTAGE,
-        "suggested_display_precision": 1,
-        "category": "vw_egolf",
-    },
-    "xvg.b.energy.share.ccs": {
-        "name": "VW e-Golf Energy Share CCS",
-        "description": "Share of the energy into the battery from DC (CCS) charging",
-        "icon": "mdi:ev-plug-ccs2",
-        "state_class": SensorStateClass.MEASUREMENT,
-        "unit": PERCENTAGE,
-        "suggested_display_precision": 1,
-        "category": "vw_egolf",
-    },
-    "xvg.b.time.charged.ac": {
-        "name": "VW e-Golf Charging Time AC",
-        "description": "Hours of AC charging since new",
-        "icon": "mdi:current-ac",
-        "state_class": SensorStateClass.TOTAL,
-        "unit": UnitOfTime.HOURS,
-        "suggested_display_precision": 0,
-        "category": "vw_egolf",
-    },
-    "xvg.b.time.charged.dc": {
-        "name": "VW e-Golf Charging Time DC",
-        "description": "Hours of DC charging since new",
-        "icon": "mdi:current-dc",
-        "state_class": SensorStateClass.TOTAL,
-        "unit": UnitOfTime.HOURS,
-        "suggested_display_precision": 0,
-        "category": "vw_egolf",
-    },
-    "xvg.b.contactor.hv": {
-        "name": "VW e-Golf HV Contactor Switches",
-        "description": "Number of times the main contactors switched",
-        "icon": "mdi:electric-switch",
-        "state_class": SensorStateClass.TOTAL,
-        "entity_category": EntityCategory.DIAGNOSTIC,
-        "category": "vw_egolf",
-    },
-    "xvg.b.contactor.ccs": {
-        "name": "VW e-Golf CCS Contactor Switches",
-        "description": "Number of times the DC charging contactors switched",
-        "icon": "mdi:electric-switch",
-        "state_class": SensorStateClass.TOTAL,
-        "entity_category": EntityCategory.DIAGNOSTIC,
-        "category": "vw_egolf",
-    },
-    # Parked time (OBD, read with the battery health)
-    "xvg.b.time.parked": {
-        "name": "VW e-Golf Battery Time Parked",
-        "description": "Total time parked since new",
-        "icon": "mdi:parking",
-        "state_class": SensorStateClass.TOTAL,
-        "unit": UnitOfTime.DAYS,
-        "suggested_display_precision": 1,
-        "category": "vw_egolf",
-    },
-    "xvg.b.time.parked.full": {
-        "name": "VW e-Golf Battery Time Parked Full",
-        "description": "Time parked in the highest charge-level band",
-        "icon": "mdi:battery-high",
-        "state_class": SensorStateClass.TOTAL,
-        "unit": UnitOfTime.DAYS,
-        "suggested_display_precision": 1,
-        "category": "vw_egolf",
-    },
-    "xvg.b.time.parked.full.share": {
-        "name": "VW e-Golf Battery Time Parked Full Share",
-        "description": "Time parked in the highest charge-level band, in % of the total",
-        "icon": "mdi:battery-clock",
-        "state_class": SensorStateClass.MEASUREMENT,
-        "unit": PERCENTAGE,
-        "suggested_display_precision": 1,
-        "category": "vw_egolf",
-    },
-    "xvg.b.time.parked.empty": {
-        "name": "VW e-Golf Battery Time Parked Empty",
-        "description": "Time parked in the lowest charge-level band",
-        "icon": "mdi:battery-low",
-        "state_class": SensorStateClass.TOTAL,
-        "unit": UnitOfTime.DAYS,
-        "suggested_display_precision": 1,
-        "category": "vw_egolf",
-    },
-    "xvg.b.time.parked.cold": {
-        "name": "VW e-Golf Battery Time Parked Cold",
-        "description": "Time parked in the three coldest temperature bands",
-        "icon": "mdi:thermometer-low",
-        "state_class": SensorStateClass.TOTAL,
-        "unit": UnitOfTime.DAYS,
-        "suggested_display_precision": 1,
-        "category": "vw_egolf",
-    },
-    "xvg.b.time.parked.hot": {
-        "name": "VW e-Golf Battery Time Parked Hot",
-        "description": "Time parked in the three warmest temperature bands",
-        "icon": "mdi:thermometer-high",
-        "state_class": SensorStateClass.TOTAL,
-        "unit": UnitOfTime.DAYS,
-        "suggested_display_precision": 1,
-        "category": "vw_egolf",
-    },
-    # 48 counters (6 charge-level bands per temperature band): no single
-    # natural value, so the sensor shows the median and keeps the series as
-    # attributes, like the e-Up's xvu.b.time.parked.state.
-    "xvg.b.time.parked.state": {
-        "name": "VW e-Golf Battery Time Parked by Band",
-        "description": (
-            "Days parked per band: the 6 charge-level bands of the coldest "
-            "temperature band, then of the next"
-        ),
-        "icon": "mdi:grid",
-        "unit": UnitOfTime.DAYS,
-        "category": "vw_egolf",
-    },
-    # Capacity history (OBD): one value per quarter since the battery was made,
-    # oldest first. xvg.b.hist.cap.mod / soh.mod cover modules .01 to .27.
-    "xvg.b.hist.cap.mod": {
-        "name": "VW e-Golf Module Capacity History",
-        "description": "Capacity of the module per quarter, oldest first",
-        "icon": "mdi:chart-timeline-variant",
-        "state_class": SensorStateClass.MEASUREMENT,
-        "unit": UNIT_AMPERE_HOUR,
-        "entity_category": EntityCategory.DIAGNOSTIC,
-        "category": "vw_egolf",
-        "has_cell_data": True,
-    },
-    "xvg.b.hist.soh.mod": {
-        "name": "VW e-Golf Module SOH History",
-        "description": "Module capacity per quarter in % of the capacity when new",
-        "icon": "mdi:chart-timeline-variant",
-        "state_class": SensorStateClass.MEASUREMENT,
-        "unit": PERCENTAGE,
-        "entity_category": EntityCategory.DIAGNOSTIC,
-        "category": "vw_egolf",
-        "has_cell_data": True,
-    },
-    "xvg.b.hist.cap.min": {
-        "name": "VW e-Golf Lowest Module Capacity History",
-        "description": "Capacity of the lowest module per quarter, oldest first",
-        "icon": "mdi:chart-line-variant",
-        "state_class": SensorStateClass.MEASUREMENT,
-        "unit": UNIT_AMPERE_HOUR,
-        "entity_category": EntityCategory.DIAGNOSTIC,
-        "category": "vw_egolf",
-        "has_cell_data": True,
-    },
-    "xvg.b.hist.cap.max": {
-        "name": "VW e-Golf Highest Module Capacity History",
-        "description": "Capacity of the highest module per quarter, oldest first",
-        "icon": "mdi:chart-line-variant",
-        "state_class": SensorStateClass.MEASUREMENT,
-        "unit": UNIT_AMPERE_HOUR,
-        "entity_category": EntityCategory.DIAGNOSTIC,
-        "category": "vw_egolf",
-        "has_cell_data": True,
-    },
-    "xvg.b.hist.steps": {
-        "name": "VW e-Golf Capacity History Quarters",
-        "description": "Number of recorded quarters (91 days each)",
-        "icon": "mdi:calendar-range",
-        "entity_category": EntityCategory.DIAGNOSTIC,
-        "category": "vw_egolf",
-    },
-    "xvg.b.hist.first": {
-        "name": "VW e-Golf Capacity History First Measured",
-        "description": "Position of the first measured quarter in the lists (from 0)",
-        "icon": "mdi:calendar-start",
-        "entity_category": EntityCategory.DIAGNOSTIC,
-        "category": "vw_egolf",
-    },
-    # Insulation resistance and current limits (OBD, read with the battery). The
-    # firmware publishes the resistances as plain numbers (OVMS has no
-    # resistance unit), so they carry no unit here either: adding one would
-    # break their long-term statistics for existing installs.
-    "xvg.b.insulation.sys.pos": {
-        "name": "VW e-Golf Insulation System Positive",
-        "description": "Insulation resistance of the HV system, positive side, in kΩ",
-        "icon": "mdi:shield-check-outline",
-        "state_class": SensorStateClass.MEASUREMENT,
-        "suggested_display_precision": 0,
-        "category": "vw_egolf",
-    },
-    "xvg.b.insulation.sys.neg": {
-        "name": "VW e-Golf Insulation System Negative",
-        "description": "Insulation resistance of the HV system, negative side, in kΩ",
-        "icon": "mdi:shield-check-outline",
-        "state_class": SensorStateClass.MEASUREMENT,
-        "suggested_display_precision": 0,
-        "category": "vw_egolf",
-    },
-    "xvg.b.insulation.bat.pos": {
-        "name": "VW e-Golf Insulation Battery Positive",
-        "description": "Insulation resistance of the battery, positive side, in kΩ",
-        "icon": "mdi:shield-check-outline",
-        "state_class": SensorStateClass.MEASUREMENT,
-        "suggested_display_precision": 0,
-        "category": "vw_egolf",
-    },
-    "xvg.b.insulation.bat.neg": {
-        "name": "VW e-Golf Insulation Battery Negative",
-        "description": "Insulation resistance of the battery, negative side, in kΩ",
-        "icon": "mdi:shield-check-outline",
-        "state_class": SensorStateClass.MEASUREMENT,
-        "suggested_display_precision": 0,
-        "category": "vw_egolf",
-    },
+    # A unit here would break the long-term statistics of existing installs
     "xvg.b.insulation.min": {
-        "name": "VW e-Golf Insulation Lowest",
-        "description": "The lowest of the four insulation resistances, in kΩ",
+        "name": "VW e-Golf Lowest Insulation Resistance",
+        "description": "In kΩ, which the module publishes without a unit",
         "icon": "mdi:shield-check-outline",
         "state_class": SensorStateClass.MEASUREMENT,
-        "suggested_display_precision": 0,
-        "category": "vw_egolf",
-    },
-    "xvg.b.limit.charge": {
-        "name": "VW e-Golf Charge Current Limit",
-        "description": "Maximum charge current the battery allows now",
-        "icon": "mdi:current-dc",
-        "device_class": SensorDeviceClass.CURRENT,
-        "state_class": SensorStateClass.MEASUREMENT,
-        "unit": UnitOfElectricCurrent.AMPERE,
-        "suggested_display_precision": 0,
-        "category": "vw_egolf",
-    },
-    "xvg.b.limit.discharge": {
-        "name": "VW e-Golf Discharge Current Limit",
-        "description": "Maximum discharge current the battery allows now",
-        "icon": "mdi:current-dc",
-        "device_class": SensorDeviceClass.CURRENT,
-        "state_class": SensorStateClass.MEASUREMENT,
-        "unit": UnitOfElectricCurrent.AMPERE,
-        "suggested_display_precision": 0,
-        "category": "vw_egolf",
-    },
-    "xvg.b.limit.charge.pred": {
-        "name": "VW e-Golf Predicted Charge Current Limit",
-        "description": "Predictive charge current limit of the BMS",
-        "icon": "mdi:current-dc",
-        "device_class": SensorDeviceClass.CURRENT,
-        "state_class": SensorStateClass.MEASUREMENT,
-        "unit": UnitOfElectricCurrent.AMPERE,
-        "suggested_display_precision": 0,
-        "category": "vw_egolf",
-    },
-    "xvg.b.limit.discharge.pred": {
-        "name": "VW e-Golf Predicted Discharge Current Limit",
-        "description": "Predictive discharge current limit of the BMS",
-        "icon": "mdi:current-dc",
-        "device_class": SensorDeviceClass.CURRENT,
-        "state_class": SensorStateClass.MEASUREMENT,
-        "unit": UnitOfElectricCurrent.AMPERE,
-        "suggested_display_precision": 0,
         "category": "vw_egolf",
     },
 }

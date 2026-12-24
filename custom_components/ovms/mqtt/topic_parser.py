@@ -14,7 +14,6 @@ from ..const import (
     LEGACY_TOPIC_BLACKLIST,
     COMBINED_TOPIC_BLACKLIST,
     USER_TOPIC_BLACKLIST,
-    METRIC_ENTITY_TYPE_KEY,
 )
 from ..metrics import (
     BINARY_METRICS,
@@ -392,26 +391,20 @@ class TopicParser:
                 return True
 
             # Check if the metric info defines it as a binary sensor
-            metric_info = get_metric_by_path(metric_path)
-            if not metric_info:
-                metric_info = get_metric_by_pattern(parts)
-
-            # A definition can pin the platform where neither its device class
-            # nor its topic name tells: text whose topic contains a binary
-            # keyword ("heat", "error"), or a yes/no metric that no binary
-            # device class describes.
-            if metric_info and metric_info.get(METRIC_ENTITY_TYPE_KEY):
-                return metric_info[METRIC_ENTITY_TYPE_KEY] == "binary_sensor"
+            definition = get_metric_by_path(metric_path)
+            metric_info = definition or get_metric_by_pattern(parts)
 
             if metric_info and "device_class" in metric_info:
                 # Check if the device class is from binary_sensor
                 if hasattr(metric_info["device_class"], "__module__"):
                     return "binary_sensor" in metric_info["device_class"].__module__
 
-            # An explicit numeric sensor definition (a unit or a sensor
-            # state_class) wins over the keyword heuristic below; otherwise a
-            # metric whose topic merely contains a binary keyword (e.g. "cool"
-            # inside "cooling", or "fan") would be wrongly forced to on/off.
+            # A definition, or a pattern with a unit or a sensor state_class,
+            # wins over the keyword heuristic below; otherwise a metric whose
+            # topic merely contains a binary keyword (e.g. "cool" inside
+            # "cooling", or "fan") would be wrongly forced to on/off.
+            if definition:
+                return False
             if metric_info and (
                 metric_info.get("unit") is not None
                 or metric_info.get("state_class") is not None
