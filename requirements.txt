@@ -1,7 +1,7 @@
 # Development and CI dependencies, pinned so Dependabot can bump them.
 # Runtime requirements live in custom_components/ovms/manifest.json.
 # homeassistant brings voluptuous at the exact version it supports.
-homeassistant==2026.12.2
+homeassistant==2026.12.3
 black==26.12.0
 paho-mqtt==2.2.0
-pylint==4.2.0
+pylint==4.2.1
