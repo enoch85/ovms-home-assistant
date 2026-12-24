@@ -130,7 +130,7 @@ Metrics are defined in `metrics/` with a three-tier hierarchy:
 
 **Lookup Priority**: Vehicle-specific → Category-specific → Generic pattern → Fallback sensor
 
-**Definitions are optional.** A definition adds a curated name, icon, category and device class; it is not needed for a metric to work. An undefined metric gets a topic-derived name and the unit the module reports for it (see "Firmware-Reported Units"), so new upstream metrics need no integration change. Do not add definitions just to supply a unit, and never let a definition's unit differ from the firmware's native unit for that metric (`MetricFloat(..., <unit>)` in the vehicle module source) - the integration does not convert, it labels.
+**Definitions are optional.** A definition adds a curated name, icon, category and device class; it is not needed for a metric to work. An undefined metric gets a topic-derived name and the unit the module reports for it (see "Firmware-Reported Units"), so new upstream metrics need no integration change. A definition also decides the platform: a binary sensor if it has a `BinarySensorDeviceClass` or is in `BINARY_METRICS`, otherwise a sensor. The keyword guess in `TopicParser` is only for metrics without a definition. Do not add definitions just to supply a unit, and never let a definition's unit differ from the firmware's native unit for that metric (`MetricFloat(..., <unit>)` in the vehicle module source) - the integration does not convert, it labels.
 
 Example metric definition:
 ```python
@@ -143,8 +143,6 @@ Example metric definition:
     "icon": "mdi:battery",
 }
 ```
-
-A definition can pin its platform with `"entity_type": "sensor"` or `"binary_sensor"` (`const.METRIC_ENTITY_TYPE_KEY`) when neither its device class nor its topic name says it: text whose topic contains a binary keyword such as "heat" or "error" stays a sensor, and a yes/no metric that no binary device class describes becomes a binary sensor (see `xvg.v.rhd`). It is read only by `TopicParser._should_be_binary_sensor` and never becomes an attribute; definitions without it are typed as before.
 
 ### Entity Categorization
 

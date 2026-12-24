@@ -125,7 +125,9 @@ BINARY_METRICS = [
         BinarySensorDeviceClass.RUNNING,
         BinarySensorDeviceClass.UPDATE,
     ]
-    or k.endswith((".on", ".charging", ".alarm", ".alert", ".locked", ".hvac"))
+    or k.endswith(
+        (".on", ".charging", ".alarm", ".alert", ".locked", ".hvac", ".heaterpresent")
+    )
 ]
 
 # Prefix patterns to detect entity categories
