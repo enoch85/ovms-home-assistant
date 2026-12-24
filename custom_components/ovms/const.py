@@ -67,6 +67,13 @@ DEFAULT_TOPIC_STRUCTURE = "{prefix}/{mqtt_username}/{vehicle_id}"
 DEFAULT_VERIFY_SSL = True
 DEFAULT_LOCK_PIN = ""
 
+# Where Home Assistant's own MQTT integration keeps the CA certificate it uses: the
+# path of a file, or the text of an uploaded one ("auto" stands for the public CAs)
+HA_MQTT_DOMAIN = "mqtt"
+HA_MQTT_CA_FILE = "certificate_file"
+HA_MQTT_CA_TEXT = "certificate"
+HA_MQTT_CA_PUBLIC = "auto"
+
 # PIN-based lock commands are only allowed on verified secure transports.
 PIN_SECURE_PROTOCOLS = ("mqtts", "wss")
 PIN_SENSITIVE_COMMANDS = ("lock", "unlock", "valet", "unvalet")

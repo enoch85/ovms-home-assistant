@@ -8,6 +8,7 @@ import os
 import socket
 import ssl
 import sys
+from types import SimpleNamespace
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 
@@ -32,6 +33,8 @@ REFUSED = {"success": False, "error_type": ERROR_CANNOT_CONNECT}
 
 class _Hass:
     """Runs executor jobs inline."""
+
+    config_entries = SimpleNamespace(async_entries=lambda _domain: [])
 
     async def async_add_executor_job(self, func, *args):
         return func(*args)
