@@ -175,7 +175,7 @@ class UpdateDispatcher:
                 for keyword in ["longitude", "long", "lon", "lng"]
             )
 
-            coordinate = self._parse_coordinate(payload)
+            coordinate = self._parse_numeric_value(payload)
             if coordinate is None:
                 _LOGGER.debug(
                     "Ignoring invalid coordinate payload for topic %s: %s",
@@ -272,26 +272,6 @@ class UpdateDispatcher:
 
         except Exception as ex:
             _LOGGER.exception("Error handling GPS quality update: %s", ex)
-
-    def _parse_coordinate(self, value: Any) -> Optional[float]:
-        """Parse a coordinate value from various formats."""
-        if value is None:
-            return None
-
-        try:
-            # If it's already a float or int, return it
-            if isinstance(value, (float, int)):
-                return float(value)
-
-            # Try to convert string to float
-            if isinstance(value, str):
-                return float(value.strip())
-
-            # Other cases
-            return None
-
-        except (ValueError, TypeError):
-            return None
 
     def _parse_numeric_value(self, value: Any) -> Optional[float]:
         """Parse a numeric value from various formats."""

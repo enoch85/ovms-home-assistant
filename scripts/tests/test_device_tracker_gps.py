@@ -163,8 +163,6 @@ async def _build():
         data["attributes"],
         hass,
         data["friendly_name"],
-        naming,
-        attr,
         writes=writes,
     )
     await tracker.async_added_to_hass()
