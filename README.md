@@ -68,7 +68,7 @@ The [Open Vehicle Monitoring System (OVMS)](https://www.openvehicles.com/) integ
 - MQTT integration configured in Home Assistant
 - MQTT broker supporting MQTT 3.1, 3.1.1, or 5.0 (client ID length limit: 23 characters for 3.1/3.1.1)
 - OVMS module publishing to the same MQTT broker
-- OVMS firmware 3.3.001 or newer required (edge firmware for fastest discovery; 3.3.004 or newer for module-reported units)
+- OVMS firmware 3.3.001 or newer required (3.3.004 or newer for module-reported units, 3.3.006 or newer for the climate schedule, the TPMS map and metric patterns)
 - Python package: paho-mqtt>=2.0.0 (installed automatically)
 
 ### Reducing MQTT Traffic (Optional)
@@ -165,6 +165,7 @@ The OVMS integration needs the following MQTT permissions:
 
 **Publish Permissions:**
 - `ovms/+/+/client/rr/command/#` - For sending commands to the OVMS module
+- `ovms/+/+/client/+/request/metric` - For asking the module for metrics
 - `ovms/+/+/status` - For publishing online/offline status
 
 If you're using a broker with restrictive ACLs (like Mosquitto, EMQX, etc.), ensure your MQTT user has these permissions.
@@ -177,6 +178,7 @@ A broker that only lets each user read its own `ovms/<username>/...` topics, suc
 user ovms_user
 topic read ovms/#
 topic write ovms/+/+/client/rr/command/#
+topic write ovms/+/+/client/+/request/metric
 topic write ovms/+/+/status
 ```
 
@@ -647,7 +649,7 @@ state=charging
 ---
 
 ### `ovms.refresh_metrics`
-Request a metrics refresh from the OVMS module. This service intelligently uses the best method based on your firmware version.
+Ask the OVMS module to publish all its metrics again (`server v3 update all`). With a `pattern` such as `v.b.*`, firmware 3.3.006 or newer also publishes the matching metrics immediately.
 
 ```yaml
 # Refresh all metrics
@@ -655,13 +657,13 @@ service: ovms.refresh_metrics
 data:
   vehicle_id: your_vehicle_id
 
-# Refresh only battery metrics (edge firmware only)
+# The battery metrics immediately
 service: ovms.refresh_metrics
 data:
   vehicle_id: your_vehicle_id
   pattern: "v.b.*"
 
-# Refresh position/GPS metrics (edge firmware only)
+# The position immediately
 service: ovms.refresh_metrics
 data:
   vehicle_id: your_vehicle_id
@@ -672,13 +674,7 @@ data:
 | Parameter | Required | Description |
 |-----------|----------|-------------|
 | `vehicle_id` | Yes | Your vehicle ID |
-| `pattern` | No | Metric pattern (default: `*` for all). Edge firmware supports patterns like `v.b.*`, `v.p.*`, `v.c.*` |
-
-**Firmware behavior:**
-| Firmware | Method | Pattern Support |
-|----------|--------|-----------------|
-| Edge | Fast on-demand request | ✅ Yes |
-| 3.3.005 and older | `server v3 update all` command | ❌ No (always refreshes all) |
+| `pattern` | No | Metrics to publish immediately: a metric, or the start of its name and `*`, such as `v.b.*`, `v.p.*` or `v.c.*` (firmware 3.3.006 or newer; older firmware ignores it). The default `*` asks for nothing more |
 
 **Example response:**
 ```json

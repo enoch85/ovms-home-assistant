@@ -187,7 +187,7 @@ class OVMSMQTTClient:
 
         self._sync_module_time_zone()
 
-        # Request all metrics using on-demand feature (OVMS edge firmware)
+        # Request all metrics using on-demand feature (OVMS firmware 3.3.006)
         # This replaces the old async_send_discovery_command() workaround
         if not self.discovered_topics and self.connected:
             _LOGGER.info(
@@ -821,7 +821,7 @@ class OVMSMQTTClient:
             self.reconnect_count += 1
         elif connected and not was_connected:
             # Just connected/reconnected - request all metrics to quickly refresh state
-            # This uses the on-demand feature in OVMS edge firmware
+            # This uses the on-demand feature of OVMS firmware 3.3.006
             # Older firmware will ignore this, but retained messages + passive
             # publishes will still work
             is_reconnect = self.reconnect_count > 0
@@ -866,7 +866,7 @@ class OVMSMQTTClient:
     async def async_request_metrics(self, pattern: str = "*") -> bool:
         """Request metrics from the OVMS module using on-demand feature.
 
-        This uses the on-demand metric request feature in OVMS edge firmware.
+        This uses the on-demand metric request feature of OVMS firmware 3.3.006.
         Publishing a pattern to the metric request topic causes OVMS to immediately
         publish all matching metrics to their normal topics.
 
@@ -878,7 +878,7 @@ class OVMSMQTTClient:
             True if the request was sent successfully, False otherwise.
 
         Note:
-            This feature requires OVMS edge firmware (post-3.3.005).
+            This feature requires OVMS firmware 3.3.006 or newer.
             Older firmware will simply not respond to the request.
         """
         if not self.connected or not self.connection_manager.connected:

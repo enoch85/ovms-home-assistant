@@ -169,7 +169,7 @@ Use `EntityCategory` from `homeassistant.const`:
 
 System blacklist patterns in `const.py::SYSTEM_TOPIC_BLACKLIST` prevent high-frequency log topics from creating entities:
 - Patterns are substring matches: "log" blocks all `.log` topics
-- User patterns can extend but not remove system patterns
+- They are the default of the list in the options, which users can extend, shorten or empty
 - Migration in `__init__.py::_migrate_blacklist_patterns()` handles upgrades
 
 ### Attribute Enrichment

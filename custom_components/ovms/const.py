@@ -292,7 +292,11 @@ RESPONSE_TOPIC_TEMPLATE = "{structure_prefix}/client/rr/response/{command_id}"
 STATUS_ONLINE_PAYLOAD = "online"
 STATUS_OFFLINE_PAYLOAD = "offline"
 
-# On-demand metric request topics (OVMS edge firmware)
+# First firmware with the climatecontrol schedule and tpms map commands and the
+# on-demand metric request
+MINIMUM_FIRMWARE = "3.3.006"
+
+# On-demand metric request topics (MINIMUM_FIRMWARE)
 # These allow requesting specific metrics or all metrics with wildcard patterns
 # Source: OVMS firmware changes.txt - MQTT client on-demand requests
 # Example: Publishing "*" to the metric request topic returns all valid metrics
@@ -300,7 +304,7 @@ STATUS_OFFLINE_PAYLOAD = "offline"
 METRIC_REQUEST_TOPIC_TEMPLATE = "{structure_prefix}/client/{client_id}/request/metric"
 
 # Discovery timing constants
-# ACTIVE_DISCOVERY_TIMEOUT: for the answer to a metric request (OVMS edge firmware),
+# ACTIVE_DISCOVERY_TIMEOUT: for the answer to a metric request (firmware 3.3.006),
 # and in the setup for more metrics, if the broker holds few
 # LEGACY_DISCOVERY_TIMEOUT: in the setup, if there is none of the configured account
 ACTIVE_DISCOVERY_TIMEOUT = 10  # seconds
@@ -310,7 +314,7 @@ RECONNECT_METRIC_REQUEST_DELAY = ACTIVE_DISCOVERY_TIMEOUT / 2  # 5 seconds
 
 # Universal metric refresh command. Marks every metric as modified so server v3
 # retransmits them all. Works on all MQTT-capable firmware, unlike the
-# on-demand request/metric feature above (edge firmware only). Shared by the
+# on-demand request/metric feature above (firmware 3.3.006 or newer). Shared by the
 # ovms.refresh_metrics service and the automatic startup refresh (issue #261).
 METRIC_REFRESH_COMMAND = "server v3 update all"
 
@@ -323,7 +327,7 @@ METRIC_REFRESH_COMMAND = "server v3 update all"
 # v.c.* charge metrics) then stay restored-unavailable until data arrives.
 # The delay covers the on-demand metric request sent
 # RECONNECT_METRIC_REQUEST_DELAY (5 s) after connect plus the
-# ACTIVE_DISCOVERY_TIMEOUT (10 s) window in which edge firmware answers it,
+# ACTIVE_DISCOVERY_TIMEOUT (10 s) window in which the module answers it,
 # with margin - so the command is only sent when that request went unanswered.
 STARTUP_METRIC_REFRESH_DELAY = ACTIVE_DISCOVERY_TIMEOUT * 2  # 20 seconds
 
