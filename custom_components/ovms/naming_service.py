@@ -1,17 +1,11 @@
 """Naming service for OVMS integration."""
 
-import logging
-import re
 from typing import Dict, Any, Optional, List
 
 from .const import (
-    DOMAIN,
     LOCATION_ENTITY_NAME,
-    LOGGER_NAME,
     VEHICLE_TOPIC_PREFIXES,
 )
-
-_LOGGER = logging.getLogger(LOGGER_NAME)
 
 
 class EntityNamingService:
@@ -133,28 +127,3 @@ class EntityNamingService:
     def create_device_tracker_name(self) -> str:
         """Create an entity name for the combined device tracker."""
         return LOCATION_ENTITY_NAME
-
-    def extract_vehicle_id_from_device_info(self, device_info: Dict) -> Optional[str]:
-        """Extract vehicle ID from device info."""
-        try:
-            if isinstance(device_info, dict) and "identifiers" in device_info:
-                for identifier in device_info["identifiers"]:
-                    if (
-                        isinstance(identifier, tuple)
-                        and len(identifier) > 1
-                        and identifier[0] == DOMAIN
-                    ):
-                        return identifier[1]
-        except Exception as ex:
-            _LOGGER.exception("Error extracting vehicle ID from device info: %s", ex)
-        return None
-
-    def extract_vehicle_id_from_name(self, name: str) -> Optional[str]:
-        """Extract vehicle ID from entity name."""
-        try:
-            match = re.search(r"ovms_([a-zA-Z0-9]+)_", name)
-            if match:
-                return match.group(1)
-        except Exception as ex:
-            _LOGGER.exception("Error extracting vehicle ID from name: %s", ex)
-        return None

@@ -342,14 +342,3 @@ def sanitize_topic_structure(value: Any) -> Optional[str]:
 
     stripped = value.strip()
     return stripped if stripped else None
-
-
-def safe_float(value: Any) -> Optional[float]:
-    """Safely convert a value to float."""
-    if value is None:
-        return None
-
-    try:
-        return float(value)
-    except (ValueError, TypeError):
-        return None

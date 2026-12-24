@@ -4,10 +4,9 @@ import asyncio
 import logging
 import hashlib
 import re
-import uuid
-from typing import Dict, Any, Optional, List
+from typing import Dict, Any
 
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 
 from ..const import (
@@ -19,7 +18,6 @@ from ..const import (
 )
 from ..naming_service import EntityNamingService
 from ..attribute_manager import AttributeManager
-from ..metrics import get_metric_by_path, get_metric_by_pattern
 from ..utils import get_namespaced_ovms_unique_id, get_ovms_device_info
 
 _LOGGER = logging.getLogger(LOGGER_NAME)

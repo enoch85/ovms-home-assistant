@@ -26,9 +26,6 @@ from ..entity_state import (
 )
 
 from ..metrics import (
-    METRIC_DEFINITIONS,
-    TOPIC_PATTERNS,
-    BINARY_METRICS,
     get_metric_by_path,
     get_metric_by_pattern,
 )

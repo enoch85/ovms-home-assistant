@@ -37,9 +37,6 @@ class TopicParser:
         self.config = config
         self.entity_registry = entity_registry
         self.structure_prefix = self._format_structure_prefix()
-        self.coordinate_entities_created = (
-            {}
-        )  # Track which coordinate entities we've created
         # What the module reported for its metrics (metric path -> Home
         # Assistant unit, or None for a text value), filled in by the MQTT
         # client once known. Empty until then, and on firmware that cannot

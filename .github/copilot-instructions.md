@@ -46,7 +46,6 @@ MQTTConnectionManager (mqtt/connection.py)
     ↓
 OVMSMQTTClient (mqtt/__init__.py) - orchestrates all components
     ├── TopicParser (mqtt/topic_parser.py) - identifies entity types from topics
-    ├── StateParser (mqtt/state_parser.py) - converts MQTT payloads to HA states
     ├── EntityFactory (mqtt/entity_factory.py) - creates entities
     ├── UpdateDispatcher (mqtt/update_dispatcher.py) - pushes state updates
     ├── EntityRegistry (mqtt/entity_registry.py) - tracks created entities
@@ -63,7 +62,7 @@ OVMSMQTTClient (mqtt/__init__.py) - orchestrates all components
 
 4. **Firmware-Reported Units**: MQTT carries bare values - no unit, type or label. A sensor topic WITHOUT a metric definition whose metric the module has not described yet is held in `_topics_awaiting_units` while `OVMSMQTTClient._request_metric_units` sends `METRIC_UNITS_COMMAND` ("metrics list -n", native units = what Server V3 publishes; firmware 3.3.004+), then created. `metrics/units.py::parse_metric_units` maps the firmware's unit labels (`const.OVMS_UNIT_LABELS`) to HA units and `describe_reported_unit` types the sensor. Three facts shape the flow, all found by end-to-end testing: (a) **OVMS publishes retained** (`ovms_server_v3.cpp`: `MG_MQTT_QOS(0) | MG_MQTT_RETAIN`), so every topic arrives the moment the client subscribes - during entry setup, before `hass.data` holds the client and a command can be sent; the query therefore waits for `_setup_complete` (set by the platforms-loaded signal). (b) The module lists a unit only for metrics that **have a value**, so a metric it sets later is asked for when its topic first shows up (a topic triggers at most one query, `_topics_asked_for_units`). (c) Retained topics also arrive when the module is **offline**; falling back to the guess there would flip an entity's unit between starts and HA would convert the value into the stored display unit (42.5 kW shown as 0.0425 kW). What the module reported is therefore kept per config entry (`utils.get_metric_units_store`, HA `Store`, removed in `async_remove_entry`), loaded before the first topic, refreshed once per setup, and a fresh answer always wins. A definition always wins over the reported unit; a disagreement is logged once as a warning (`_log_unit_mismatches`) because it means the definition is wrong. Only a metric the module never described falls back to the topic-name guess from `metrics/patterns.py`. Defined metrics, binary sensors and all other platforms are never held back. The query runs as a background task created on the **config entry** (`entry.async_create_background_task`, not `hass.`), so it never blocks startup and is cancelled on unload. **When testing against a simulator, publish retained** - a non-retained simulator hides (a) and (c).
 
-5. **State Updates**: MQTT message → StateParser (handles type conversion, array processing) → UpdateDispatcher → Entity state update via signal dispatch.
+5. **State Updates**: MQTT message → UpdateDispatcher → signal dispatch → the entity, which reads the payload (`OVMSSensor`: vectors in their own handlers, everything else with `sensor/parsers.parse_value`).
 
 6. **Command Flow**: Service call → CommandHandler.async_send_command() → MQTT publish to `{prefix}/{username}/{vehicle_id}/client/rr/command/{command_id}` → Response on `{prefix}/{username}/{vehicle_id}/client/rr/response/{command_id}`.
 
@@ -88,8 +87,7 @@ Before editing, use `read_file` for entire file. Understand context, identify al
 
 ```python
 # ✅ Do this
-from .const import DEFAULT_SCAN_INTERVAL, MAX_STATE_LENGTH, DEFAULT_COMMAND_TIMEOUT
-timeout = DEFAULT_SCAN_INTERVAL
+from .const import MAX_STATE_LENGTH, DEFAULT_COMMAND_TIMEOUT
 max_length = MAX_STATE_LENGTH
 command_timeout = DEFAULT_COMMAND_TIMEOUT
 
@@ -157,10 +155,10 @@ Use `EntityCategory` from `homeassistant.const`:
 
 ### State Value Handling
 
-**Critical Rule**: Sensors with `SensorDeviceClass` or `SensorStateClass` MUST have numeric states. Use `StateParser.parse_value()` for all incoming data:
+**Critical Rule**: Sensors with `SensorDeviceClass` or `SensorStateClass` MUST have numeric states. `OVMSSensor` reads all incoming data, vectors in its own handlers and everything else with `sensor/parsers.parse_value()`:
 
 ```python
-# StateParser handles:
+# Together they handle:
 # - "yes"/"no" → 1/0 for numeric contexts
 # - Array data → statistical processing (min/max/avg/median as attributes)
 # - String numbers → float conversion
@@ -277,7 +275,7 @@ Defined in `services.yaml` and implemented in `services.py`:
 ### Numeric State Requirements
 
 **Problem**: String values like "yes" cause errors for sensors with device_class.
-**Solution**: Always use `StateParser.parse_value()` with device_class parameter. Parser handles string→number conversion.
+**Solution**: Always use `sensor/parsers.parse_value()` with device_class parameter for a single value. It handles string→number conversion.
 
 ### Restoring Stored State
 
@@ -287,7 +285,7 @@ Defined in `services.yaml` and implemented in `services.py`:
 ### Topic Discovery Timing
 
 **Problem**: Entities not created because discovery completed before vehicle published data.
-**Solution**: Discovery runs for `CONF_SCAN_INTERVAL` (default 60s). For testing, trigger `server v3 update all` command on vehicle to force metric publishing.
+**Solution**: If the broker holds less than `GOOD_DISCOVERY_PERCENT` of the expected metrics, the setup waits `ACTIVE_DISCOVERY_TIMEOUT` (10 s), and `LEGACY_DISCOVERY_TIMEOUT` (60 s) in all if none of the configured account has arrived by then. An entity whose topic arrives later is created then. For testing, trigger `server v3 update all` command on vehicle to force metric publishing.
 
 ## File Organization Logic
 
@@ -409,7 +407,7 @@ grep -rE "= -?[0-9]+\.?[0-9]* *#" custom_components/ovms/ | grep -v "const.py"
 grep -rE "\* -?[0-9]+\.?[0-9]*" custom_components/ovms/ | grep -v "const.py"
 
 # Verify constants are imported where used
-grep -r "DEFAULT_SCAN_INTERVAL" custom_components/ovms/
+grep -r "DEFAULT_COMMAND_TIMEOUT" custom_components/ovms/
 
 # Test imports
 python3 -c "from custom_components.ovms.mqtt import OVMSMQTTClient"
@@ -475,7 +473,7 @@ CLIENT_ID_MAX_LENGTH = 20  # Don't exceed this
 - MQTT orchestrator: `mqtt/__init__.py::OVMSMQTTClient`
 - Topic patterns: `metrics/patterns.py::TOPIC_PATTERNS`
 - Entity creation: `mqtt/entity_factory.py`
-- State parsing: `mqtt/state_parser.py`
+- State parsing: `sensor/parsers.py`
 - Services: `services.py` + `services.yaml`
 
 ## Documentation Requirements

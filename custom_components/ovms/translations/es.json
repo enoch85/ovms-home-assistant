@@ -49,8 +49,6 @@
       "cannot_connect": "No se pudo conectar al broker",
       "invalid_auth": "Autenticación inválida",
       "timeout": "Tiempo de conexión agotado",
-      "invalid_response": "Respuesta inválida del broker",
-      "no_topics": "No se encontraron temas OVMS",
       "few_topics_warning": "Se encontraron pocos temas de métricas. Su módulo OVMS puede estar desconectado o no está publicando. Puede continuar, pero algunas entidades pueden faltar.",
       "tls_error": "No se pudo verificar el certificado del broker. Desmarque \"Verificar certificado SSL/TLS\" si es autofirmado.",
       "missing_prefix": "Falta el marcador requerido {prefix}",
