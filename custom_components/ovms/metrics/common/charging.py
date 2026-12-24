@@ -16,7 +16,6 @@ from homeassistant.const import (
     UnitOfPower,
     UnitOfTemperature,
     UnitOfTime,
-    EntityCategory,
 )
 
 # Charging related metrics

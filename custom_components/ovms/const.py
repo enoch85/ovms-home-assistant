@@ -47,8 +47,6 @@ CONF_VEHICLE_ID = "vehicle_id"
 CONF_QOS = "qos"
 CONF_TOPIC_PREFIX = "topic_prefix"
 CONF_CLIENT_ID = "client_id"
-CONF_UNIT_SYSTEM = "unit_system"
-CONF_SCAN_INTERVAL = "scan_interval"
 CONF_MQTT_USERNAME = "mqtt_username"
 CONF_TOPIC_STRUCTURE = "topic_structure"
 CONF_VERIFY_SSL = "verify_ssl"
@@ -64,10 +62,7 @@ CONF_DELETE_STALE_HISTORY = (
 # Defaults
 DEFAULT_PORT = 1883
 DEFAULT_QOS = 1
-DEFAULT_PROTOCOL = "mqtt"
 DEFAULT_TOPIC_PREFIX = "ovms"
-DEFAULT_SCAN_INTERVAL = 60
-DEFAULT_UNIT_SYSTEM = "metric"
 DEFAULT_TOPIC_STRUCTURE = "{prefix}/{mqtt_username}/{vehicle_id}"
 DEFAULT_VERIFY_SSL = True
 DEFAULT_LOCK_PIN = ""
@@ -250,10 +245,6 @@ VEHICLE_TOPIC_PREFIXES = {
 # Keeps the state machine payload manageable for the HA frontend.
 STALENESS_MAX_DISPLAY_ENTITIES = 40
 
-# Options
-PROTOCOLS = ["mqtt", "mqtts", "ws", "wss"]
-UNIT_SYSTEMS = ["metric", "imperial"]
-
 # Topic structure templates
 TOPIC_STRUCTURES = [
     "{prefix}/{mqtt_username}/{vehicle_id}",  # ovms/username/vehicleid
@@ -300,10 +291,6 @@ STATUS_OFFLINE_PAYLOAD = "offline"
 # Example: Publishing "*" to the metric request topic returns all valid metrics
 # Example: Publishing "v.b.*" returns all metrics starting with "v.b."
 METRIC_REQUEST_TOPIC_TEMPLATE = "{structure_prefix}/client/{client_id}/request/metric"
-CONFIG_REQUEST_TOPIC_TEMPLATE = "{structure_prefix}/client/{client_id}/request/config"
-CONFIG_RESPONSE_TOPIC_TEMPLATE = (
-    "{structure_prefix}/client/{client_id}/config/{param}/{instance}"
-)
 
 # Discovery timing constants
 # ACTIVE_DISCOVERY_TIMEOUT: for the answer to a metric request (OVMS edge firmware),
@@ -499,8 +486,6 @@ CATEGORY_RENAULT_TWIZY = "renault_twizy"
 # Base dispatcher signals.
 # Multi-entry flows derive config-entry-scoped names from these helpers so
 # separate OVMS config entries do not receive each other's discovery events.
-SIGNAL_ENTITY_DISCOVERY = f"{DOMAIN}_entity_discovery"
-SIGNAL_TOPIC_UPDATE = f"{DOMAIN}_topic_update"
 SIGNAL_ADD_ENTITIES = f"{DOMAIN}_add_entities"
 SIGNAL_UPDATE_ENTITY = f"{DOMAIN}_update_entity"
 SIGNAL_PLATFORMS_LOADED = f"{DOMAIN}_platforms_loaded"
@@ -532,8 +517,6 @@ def get_platforms_loaded_signal(config_entry_id: str | None = None) -> str:
 ERROR_CANNOT_CONNECT = "cannot_connect"
 ERROR_INVALID_AUTH = "invalid_auth"
 ERROR_TIMEOUT = "timeout"
-ERROR_INVALID_RESPONSE = "invalid_response"
-ERROR_NO_TOPICS = "no_topics"
 ERROR_TLS_ERROR = "tls_error"
 
 # Command rate limiting

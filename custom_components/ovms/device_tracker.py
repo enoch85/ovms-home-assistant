@@ -1,7 +1,6 @@
 """Support for OVMS location tracking."""
 
 import logging
-import time
 from typing import Any, Dict, Optional
 
 from homeassistant.components.device_tracker import SourceType, TrackerEntity
@@ -12,7 +11,6 @@ from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.restore_state import RestoreEntity
 
 from .const import (
-    DOMAIN,
     GPS_COORDINATE_DEADBAND,
     LOGGER_NAME,
     SIGNAL_UPDATE_ENTITY,
@@ -132,7 +130,6 @@ class OVMSDeviceTracker(TrackerEntity, RestoreEntity):
         self._latitude = None
         self._longitude = None
         self._attr_location_accuracy = 0
-        self._last_update_time = 0
         self._prev_latitude = None
         self._prev_longitude = None
 
@@ -201,7 +198,6 @@ class OVMSDeviceTracker(TrackerEntity, RestoreEntity):
         Returns True if state changed meaningfully (coordinates or accuracy).
         """
         try:
-            current_time = time.time()
             coordinates_changed = False
             accuracy_changed = False
 
@@ -296,9 +292,7 @@ class OVMSDeviceTracker(TrackerEntity, RestoreEntity):
                 except (ValueError, TypeError):
                     _LOGGER.warning("Invalid longitude value: %s", payload)
 
-            # Only update the timestamp if coordinates have changed
             if coordinates_changed:
-                self._last_update_time = current_time
                 _LOGGER.debug("Updated device tracker coordinates.")
 
             return coordinates_changed or accuracy_changed

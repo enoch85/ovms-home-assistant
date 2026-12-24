@@ -49,8 +49,6 @@
       "cannot_connect": "Verbindung zum Broker fehlgeschlagen",
       "invalid_auth": "Ungültige Authentifizierung",
       "timeout": "Zeitüberschreitung bei der Verbindung",
-      "invalid_response": "Ungültige Antwort vom Broker",
-      "no_topics": "Keine OVMS-Themen gefunden",
       "few_topics_warning": "Wenige Metrik-Themen gefunden. Ihr OVMS-Modul ist möglicherweise offline oder veröffentlicht nicht. Sie können fortfahren, aber einige Entitäten fehlen möglicherweise.",
       "tls_error": "Das Zertifikat des Brokers konnte nicht überprüft werden. Deaktivieren Sie \"SSL/TLS-Zertifikat überprüfen\", wenn es selbstsigniert ist.",
       "missing_prefix": "Erforderlicher Platzhalter {prefix} fehlt",

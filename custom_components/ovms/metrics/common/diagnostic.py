@@ -10,7 +10,6 @@ from homeassistant.components.binary_sensor import (
 from homeassistant.const import (
     UnitOfLength,
 )
-from homeassistant.const import EntityCategory  # noqa: F401
 
 # Diagnostic metrics
 DIAGNOSTIC_METRICS = {

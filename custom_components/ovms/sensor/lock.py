@@ -14,7 +14,6 @@ from homeassistant.helpers.restore_state import RestoreEntity
 
 from ..const import (
     CONF_LOCK_PIN,
-    DOMAIN,
     LOCK_CODE_FORMAT_OPTIONAL,
     LOCK_CODE_FORMAT_REQUIRED,
     LOCK_COMMAND_ERROR_PREFIX,

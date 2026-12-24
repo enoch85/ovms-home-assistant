@@ -118,12 +118,9 @@ def parse_comma_separated_values(
     """Parse comma-separated values into a dictionary with statistics."""
     # Always attempt to parse if it looks like a comma-separated string,
     # is_cell_sensor will determine if we create individual attributes.
-    # The initial cleaning of the value string (e.g. removing "kPa")
-    # is now expected to happen in StateParser.parse_value before this function is called.
 
     result = {}
     try:
-        # Value is assumed to be cleaned (no units) by StateParser at this point.
         parts_str = [s.strip() for s in value.split(",") if s.strip()]
         if not parts_str:
             return None  # No valid parts
@@ -170,7 +167,6 @@ def parse_comma_separated_values(
         _LOGGER.warning(
             f"Could not parse comma-separated values for {entity_name}: '{value}'"
         )
-        pass
     return None
 
 
@@ -239,9 +235,6 @@ def parse_value(
 
         # Check if this is a comma-separated list of numbers for a cell sensor
         if isinstance(value, str) and "," in value and is_cell_sensor:
-            # For cell sensors, the StateParser should have already detected this as cell data
-            # and returned the raw comma-separated string. Now we process it to get median/attributes.
-            # This should ideally be harmonized with StateParser to avoid any duplication.
             stat_type = "tire" if device_class == SensorDeviceClass.PRESSURE else "cell"
             parsed_data = parse_comma_separated_values(
                 value, "", is_cell_sensor, stat_type
@@ -270,7 +263,7 @@ def parse_value(
                 result = json_val["state"]
             else:
                 # Return first numeric value found
-                for key, val in json_val.items():
+                for val in json_val.values():
                     if isinstance(val, (int, float)):
                         result = val
                         break

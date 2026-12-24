@@ -49,8 +49,6 @@
       "cannot_connect": "Failed to connect to the broker",
       "invalid_auth": "Invalid authentication",
       "timeout": "Connection timeout",
-      "invalid_response": "Invalid response from broker",
-      "no_topics": "No OVMS topics found",
       "few_topics_warning": "Few metric topics found. Your OVMS module may be offline or not publishing. You can continue, but some entities may be missing.",
       "tls_error": "The broker's certificate could not be verified. Untick \"Verify SSL/TLS Certificate\" if it is self-signed.",
       "missing_prefix": "Missing required {prefix} placeholder",

@@ -12,9 +12,7 @@ from homeassistant.const import (
     UnitOfElectricCurrent,
     UnitOfElectricPotential,
     UnitOfEnergy,
-    UnitOfLength,  # noqa: F401
     UnitOfPower,
-    UnitOfTemperature,  # noqa: F401
     UnitOfTime,
     EntityCategory,
 )
