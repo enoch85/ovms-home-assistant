@@ -283,8 +283,7 @@ class EntityStalenessManager:
                         if entity_entry.name
                         else entity_entry.entity_id
                     )
-                    if len(stale_entities) < STALENESS_MAX_DISPLAY_ENTITIES:
-                        stale_entities.append(f"{friendly_name} (eligible for removal)")
+                    stale_entities.append(f"{friendly_name} (eligible for removal)")
                     continue
 
                 if (
@@ -302,21 +301,18 @@ class EntityStalenessManager:
                         else entity_entry.entity_id
                     )
 
-                    if len(stale_entities) < STALENESS_MAX_DISPLAY_ENTITIES:
-                        if hours_stale > self._staleness_hours:
-                            stale_entities.append(
-                                f"{friendly_name} (eligible for removal)"
-                            )
-                        else:
-                            remaining = round(self._staleness_hours - hours_stale, 1)
-                            stale_entities.append(f"{friendly_name} ({remaining}h)")
+                    if hours_stale > self._staleness_hours:
+                        stale_entities.append(f"{friendly_name} (eligible for removal)")
+                    else:
+                        remaining = round(self._staleness_hours - hours_stale, 1)
+                        stale_entities.append(f"{friendly_name} ({remaining}h)")
 
             # Update cache
             self._cache.update(
                 {
                     "count": len(stale_entities),
                     "pending_entities": (
-                        "\n".join(stale_entities)
+                        "\n".join(stale_entities[:STALENESS_MAX_DISPLAY_ENTITIES])
                         if stale_entities
                         else "No stale entities"
                     ),
@@ -324,7 +320,7 @@ class EntityStalenessManager:
                 }
             )
 
-            if len(stale_entities) >= STALENESS_MAX_DISPLAY_ENTITIES:
+            if len(stale_entities) > STALENESS_MAX_DISPLAY_ENTITIES:
                 self._cache["entities_note"] = (
                     f"Showing first {STALENESS_MAX_DISPLAY_ENTITIES} entities"
                 )
