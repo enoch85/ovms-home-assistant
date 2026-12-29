@@ -1,19 +1,9 @@
 """OVMS sensor factory functions."""
 
 import logging
-from typing import Any, Dict, Union
+from typing import Any, Dict
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
-from homeassistant.const import (
-    PERCENTAGE,
-    UnitOfElectricCurrent,
-    UnitOfElectricPotential,
-    UnitOfEnergy,
-    UnitOfLength,
-    UnitOfPower,
-    UnitOfSpeed,
-    UnitOfTemperature,
-)
 from homeassistant.const import EntityCategory
 
 from ..const import DISTANCE_DISPLAY_PRECISION, LOGGER_NAME

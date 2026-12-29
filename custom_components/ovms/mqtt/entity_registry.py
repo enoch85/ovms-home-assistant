@@ -1,7 +1,7 @@
 """Entity registry for OVMS integration."""
 
 import logging
-from typing import Dict, Any, Optional, List, Set
+from typing import Dict, Optional, List, Set
 
 from ..const import LOGGER_NAME
 
@@ -18,7 +18,6 @@ class EntityRegistry:
         """Initialize the entity registry."""
         # Maps topic -> list of entity_ids (supports multiple entities per topic)
         self.topics: Dict[str, List[str]] = {}
-        self.entities = {}  # Maps entity_id -> entity_info
         self.relationships = {}  # Maps entity_id -> list of related entity_ids
         self.relationship_types = (
             {}
@@ -118,20 +117,6 @@ class EntityRegistry:
         except Exception as ex:
             _LOGGER.exception("Error registering relationship: %s", ex)
 
-    def get_entity_for_topic(self, topic: str) -> Optional[str]:
-        """Get the primary entity ID associated with a topic.
-
-        Returns the first entity if multiple are registered (for backward compatibility).
-
-        Args:
-            topic: The MQTT topic to look up
-
-        Returns:
-            The primary entity ID, or None if no entity registered for this topic
-        """
-        entities = self.topics.get(topic, [])
-        return entities[0] if entities else None
-
     def get_entities_for_topic(self, topic: str) -> List[str]:
         """Get all entity IDs associated with a topic.
 
@@ -150,32 +135,6 @@ class EntityRegistry:
     def get_related_entities(self, entity_id: str) -> Set[str]:
         """Get all entities related to the specified entity."""
         return self.relationships.get(entity_id, set())
-
-    def get_related_entities_by_type(
-        self, entity_id: str, relationship_type: str
-    ) -> List[str]:
-        """Get entities related to the specified entity with the given relationship type."""
-        related_entities = self.relationships.get(entity_id, set())
-        return [
-            related_id
-            for related_id in related_entities
-            if self.relationship_types.get((entity_id, related_id)) == relationship_type
-        ]
-
-    def get_entity_type(self, entity_id: str) -> Optional[str]:
-        """Get the entity type for an entity ID."""
-        return self.entity_types.get(entity_id)
-
-    def update_entity_metadata(self, entity_id: str, metadata: Dict[str, Any]) -> None:
-        """Update metadata for an entity."""
-        if entity_id not in self.entities:
-            self.entities[entity_id] = {}
-
-        self.entities[entity_id].update(metadata)
-
-    def get_entity_metadata(self, entity_id: str) -> Dict[str, Any]:
-        """Get metadata for an entity."""
-        return self.entities.get(entity_id, {})
 
     def get_entities_by_type(self, entity_type: str) -> List[str]:
         """Get all entities of a specific type."""

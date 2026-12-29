@@ -80,6 +80,17 @@ def main():
         results,
     )
 
+    # ... also when it is called "status", like the integration's own topic.
+    topic3b = "ovms/u/twizy/metric/xrt/v/b/status"
+    _check(
+        "a vehicle's status metric keeps its own name",
+        svc.create_friendly_name(
+            _parts(topic3b), {"name": "Renault Twizy Battery Status"}, topic3b, "x"
+        ),
+        "Battery Status (Renault Twizy)",
+        results,
+    )
+
     # 4) A plain (non-vehicle) metric is untouched (no suffix).
     topic4 = "ovms/u/eup/metric/v/b/soc"
     _check(

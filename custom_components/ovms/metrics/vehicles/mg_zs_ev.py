@@ -15,8 +15,6 @@ from homeassistant.const import (
     UnitOfEnergyDistance,
     UnitOfPower,
     UnitOfTemperature,
-    UnitOfTime,
-    UnitOfFrequency,
     EntityCategory,
 )
 

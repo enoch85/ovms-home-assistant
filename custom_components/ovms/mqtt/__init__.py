@@ -8,6 +8,7 @@ from typing import Dict, Any, Optional, Set
 
 from homeassistant.const import ATTR_RESTORED, STATE_UNAVAILABLE
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import (
     async_dispatcher_connect,
@@ -145,7 +146,7 @@ class OVMSMQTTClient:
         # For GPS topic tracking
         self.gps_quality_topics = {}
 
-    async def async_setup(self) -> bool:
+    async def async_setup(self) -> None:
         """Set up the MQTT client."""
         _LOGGER.debug("Setting up MQTT client")
 
@@ -155,8 +156,7 @@ class OVMSMQTTClient:
         self._entry_had_entities = any(self._registry_entities())
 
         # Initialize components
-        if not await self.connection_manager.async_setup():
-            return False
+        await self.connection_manager.async_setup()
 
         # Subscribe to platforms loaded event - Fixed dispatcher usage
         self._cleanup_listeners = [
@@ -167,11 +167,12 @@ class OVMSMQTTClient:
             )
         ]
 
-        # Connection manager handles MQTT connection
-        if not await self.connection_manager.async_connect():
-            return False
-
-        return True
+        try:
+            await self.connection_manager.async_connect()
+        except ConfigEntryNotReady:
+            # Home Assistant sets the entry up again with a new client
+            await self.async_shutdown()
+            raise
 
     async def _async_platforms_loaded(self) -> None:
         """Handle platforms loaded event."""
@@ -186,7 +187,7 @@ class OVMSMQTTClient:
 
         self._sync_module_time_zone()
 
-        # Request all metrics using on-demand feature (OVMS edge firmware)
+        # Request all metrics using on-demand feature (OVMS firmware 3.3.006)
         # This replaces the old async_send_discovery_command() workaround
         if not self.discovered_topics and self.connected:
             _LOGGER.info(
@@ -820,7 +821,7 @@ class OVMSMQTTClient:
             self.reconnect_count += 1
         elif connected and not was_connected:
             # Just connected/reconnected - request all metrics to quickly refresh state
-            # This uses the on-demand feature in OVMS edge firmware
+            # This uses the on-demand feature of OVMS firmware 3.3.006
             # Older firmware will ignore this, but retained messages + passive
             # publishes will still work
             is_reconnect = self.reconnect_count > 0
@@ -865,7 +866,7 @@ class OVMSMQTTClient:
     async def async_request_metrics(self, pattern: str = "*") -> bool:
         """Request metrics from the OVMS module using on-demand feature.
 
-        This uses the on-demand metric request feature in OVMS edge firmware.
+        This uses the on-demand metric request feature of OVMS firmware 3.3.006.
         Publishing a pattern to the metric request topic causes OVMS to immediately
         publish all matching metrics to their normal topics.
 
@@ -877,7 +878,7 @@ class OVMSMQTTClient:
             True if the request was sent successfully, False otherwise.
 
         Note:
-            This feature requires OVMS edge firmware (post-3.3.005).
+            This feature requires OVMS firmware 3.3.006 or newer.
             Older firmware will simply not respond to the request.
         """
         if not self.connected or not self.connection_manager.connected:

@@ -221,7 +221,7 @@ def format_duration(value, unit=UnitOfTime.SECONDS, use_full_names=False):
             # If more than 60 days, convert to months and years
             if days >= 60:
                 months = int(days // DAYS_PER_MONTH)
-                remaining_days = days % DAYS_PER_MONTH
+                remaining_days = int(days % DAYS_PER_MONTH)
 
                 # If more than 12 months, convert to years
                 if months >= 12:

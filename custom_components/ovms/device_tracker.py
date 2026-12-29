@@ -1,7 +1,6 @@
 """Support for OVMS location tracking."""
 
 import logging
-import time
 from typing import Any, Dict, Optional
 
 from homeassistant.components.device_tracker import SourceType, TrackerEntity
@@ -12,15 +11,11 @@ from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.restore_state import RestoreEntity
 
 from .const import (
-    DOMAIN,
     GPS_COORDINATE_DEADBAND,
     LOGGER_NAME,
     SIGNAL_UPDATE_ENTITY,
     get_add_entities_signal,
 )
-from .naming_service import EntityNamingService
-from .attribute_manager import AttributeManager
-from .utils import get_merged_config
 
 _LOGGER = logging.getLogger(LOGGER_NAME)
 
@@ -42,11 +37,6 @@ async def async_setup_entry(
                 data.get("friendly_name", data.get("name", "unknown")),
             )
 
-            # Create naming and attribute services - merge options with data
-            config = get_merged_config(entry)
-            naming_service = EntityNamingService(config)
-            attribute_manager = AttributeManager(config)
-
             tracker = OVMSDeviceTracker(
                 data.get("unique_id", ""),
                 data.get("name", ""),
@@ -56,8 +46,6 @@ async def async_setup_entry(
                 data.get("attributes", {}),
                 hass,
                 data.get("friendly_name"),
-                naming_service,
-                attribute_manager,
             )
 
             async_add_entities([tracker])
@@ -105,20 +93,12 @@ class OVMSDeviceTracker(TrackerEntity, RestoreEntity):
         attributes: Dict[str, Any],
         hass: Optional[HomeAssistant] = None,
         friendly_name: Optional[str] = None,
-        naming_service: Optional[EntityNamingService] = None,
-        attribute_manager: Optional[AttributeManager] = None,
     ) -> None:
         """Initialize the device tracker."""
         self._attr_unique_id = unique_id
-        self._internal_name = name
-
-        # Use services if provided, otherwise create internal defaults
-        self.naming_service = naming_service or EntityNamingService({})
-        self.attribute_manager = attribute_manager or AttributeManager({})
 
         self._attr_name = friendly_name or name.replace("_", " ").title()
 
-        self._topic = topic
         self._attr_device_info = device_info if device_info else None
 
         # Process attributes
@@ -132,7 +112,6 @@ class OVMSDeviceTracker(TrackerEntity, RestoreEntity):
         self._latitude = None
         self._longitude = None
         self._attr_location_accuracy = 0
-        self._last_update_time = 0
         self._prev_latitude = None
         self._prev_longitude = None
 
@@ -173,14 +152,6 @@ class OVMSDeviceTracker(TrackerEntity, RestoreEntity):
             """Update the tracker state."""
             state_changed = self._process_payload(payload)
 
-            # Process any JSON attributes if applicable
-            if isinstance(payload, str):
-                self._attr_extra_state_attributes = (
-                    self.attribute_manager.process_json_payload(
-                        payload, self._attr_extra_state_attributes
-                    )
-                )
-
             # Only write state when something meaningful changed.
             # The dispatcher already updates individual lat/lon sensor
             # entities directly via their own topic subscriptions.
@@ -201,7 +172,6 @@ class OVMSDeviceTracker(TrackerEntity, RestoreEntity):
         Returns True if state changed meaningfully (coordinates or accuracy).
         """
         try:
-            current_time = time.time()
             coordinates_changed = False
             accuracy_changed = False
 
@@ -262,43 +232,7 @@ class OVMSDeviceTracker(TrackerEntity, RestoreEntity):
                     except (ValueError, TypeError):
                         pass
 
-            # If topic is for a single coordinate
-            elif "latitude" in self._topic.lower() or "lat" in self._topic.lower():
-                try:
-                    lat = float(payload)
-                    if -90 <= lat <= 90:
-                        if (
-                            self._prev_latitude is None
-                            or abs(lat - self._prev_latitude) > GPS_COORDINATE_DEADBAND
-                        ):
-                            coordinates_changed = True
-                            self._latitude = lat
-                            self._prev_latitude = lat
-                except (ValueError, TypeError):
-                    _LOGGER.warning("Invalid latitude value: %s", payload)
-
-            elif (
-                "longitude" in self._topic.lower()
-                or "long" in self._topic.lower()
-                or "lon" in self._topic.lower()
-                or "lng" in self._topic.lower()
-            ):
-                try:
-                    lon = float(payload)
-                    if -180 <= lon <= 180:
-                        if (
-                            self._prev_longitude is None
-                            or abs(lon - self._prev_longitude) > GPS_COORDINATE_DEADBAND
-                        ):
-                            coordinates_changed = True
-                            self._longitude = lon
-                            self._prev_longitude = lon
-                except (ValueError, TypeError):
-                    _LOGGER.warning("Invalid longitude value: %s", payload)
-
-            # Only update the timestamp if coordinates have changed
             if coordinates_changed:
-                self._last_update_time = current_time
                 _LOGGER.debug("Updated device tracker coordinates.")
 
             return coordinates_changed or accuracy_changed

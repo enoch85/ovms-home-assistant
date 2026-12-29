@@ -49,6 +49,7 @@ from .vehicles import (
     NISSAN_LEAF_METRICS,
     RENAULT_TWIZY_METRICS,
     HYUNDAI_IONIQ5_METRICS,
+    VW_EGOLF_METRICS,
     BMW_I3_METRICS,
 )
 
@@ -105,6 +106,7 @@ METRIC_DEFINITIONS = {
     **NISSAN_LEAF_METRICS,
     **RENAULT_TWIZY_METRICS,
     **HYUNDAI_IONIQ5_METRICS,
+    **VW_EGOLF_METRICS,
     **BMW_I3_METRICS,
 }
 
@@ -125,7 +127,9 @@ BINARY_METRICS = [
         BinarySensorDeviceClass.RUNNING,
         BinarySensorDeviceClass.UPDATE,
     ]
-    or k.endswith((".on", ".charging", ".alarm", ".alert", ".locked", ".hvac"))
+    or k.endswith(
+        (".on", ".charging", ".alarm", ".alert", ".locked", ".hvac", ".heaterpresent")
+    )
 ]
 
 # Prefix patterns to detect entity categories

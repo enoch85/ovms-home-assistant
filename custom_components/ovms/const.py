@@ -41,8 +41,6 @@ CONF_VEHICLE_ID = "vehicle_id"
 CONF_QOS = "qos"
 CONF_TOPIC_PREFIX = "topic_prefix"
 CONF_CLIENT_ID = "client_id"
-CONF_UNIT_SYSTEM = "unit_system"
-CONF_SCAN_INTERVAL = "scan_interval"
 CONF_MQTT_USERNAME = "mqtt_username"
 CONF_TOPIC_STRUCTURE = "topic_structure"
 CONF_VERIFY_SSL = "verify_ssl"
@@ -58,17 +56,24 @@ CONF_DELETE_STALE_HISTORY = (
 # Defaults
 DEFAULT_PORT = 1883
 DEFAULT_QOS = 1
-DEFAULT_PROTOCOL = "mqtt"
 DEFAULT_TOPIC_PREFIX = "ovms"
-DEFAULT_SCAN_INTERVAL = 60
-DEFAULT_UNIT_SYSTEM = "metric"
 DEFAULT_TOPIC_STRUCTURE = "{prefix}/{mqtt_username}/{vehicle_id}"
 DEFAULT_VERIFY_SSL = True
 DEFAULT_LOCK_PIN = ""
 
+# Where Home Assistant's own MQTT integration keeps the CA certificate it uses: the
+# path of a file, or the text of an uploaded one ("auto" stands for the public CAs)
+HA_MQTT_DOMAIN = "mqtt"
+HA_MQTT_CA_FILE = "certificate_file"
+HA_MQTT_CA_TEXT = "certificate"
+HA_MQTT_CA_PUBLIC = "auto"
+
 # PIN-based lock commands are only allowed on verified secure transports.
 PIN_SECURE_PROTOCOLS = ("mqtts", "wss")
 PIN_SENSITIVE_COMMANDS = ("lock", "unlock", "valet", "unvalet")
+# Commands whose arguments are kept out of the log: a PIN, or a configuration
+# value, which may be a password
+SENSITIVE_COMMANDS = (*PIN_SENSITIVE_COMMANDS, "config")
 SENSITIVE_LOG_REDACTION = "***"
 
 # OVMS firmware registers lock/unlock/valet/unvalet with min=max=1 argument
@@ -234,6 +239,7 @@ VEHICLE_TOPIC_PREFIXES = {
     "xnl": "Nissan Leaf",
     "xrt": "Renault Twizy",
     "xiq": "Ioniq 5 / EV6",
+    "xvg": "VW e-Golf",
     "xi3": "BMW i3",
 }
 
@@ -241,20 +247,17 @@ VEHICLE_TOPIC_PREFIXES = {
 # Keeps the state machine payload manageable for the HA frontend.
 STALENESS_MAX_DISPLAY_ENTITIES = 40
 
-# Options
-PROTOCOLS = ["mqtt", "mqtts", "ws", "wss"]
-UNIT_SYSTEMS = ["metric", "imperial"]
-
 # Topic structure templates
 TOPIC_STRUCTURES = [
     "{prefix}/{mqtt_username}/{vehicle_id}",  # ovms/username/vehicleid
     "{prefix}/client/{vehicle_id}",  # Traditional structure
     "{prefix}/{vehicle_id}",  # Simple structure
-    "custom",  # Allow fully custom format
 ]
+# The choice in the setup to enter a structure of your own
+TOPIC_STRUCTURE_CUSTOM = "custom"
 
 # MQTT Topics
-TOPIC_WILDCARD = "#"
+TOPIC_WILDCARDS = "+#"  # allowed in a subscription, but not in a topic
 # Main subscription topic with structure variables
 TOPIC_TEMPLATE = "{structure_prefix}/#"
 # The same vehicle under any username level, which TopicParser accepts too.
@@ -271,6 +274,9 @@ ALTERNATIVE_TOPIC_TEMPLATE = "{prefix}/+/{vehicle_id}/#"
 # MQTT 3.1.1 section 3.9.3 (return code 0x80 = Failure) and MQTT 5 section
 # 3.9.3 (0x80 and above), the same test as paho's ReasonCode.is_failure.
 MQTT_SUBACK_FAILURE = 0x80
+# The reason codes of a CONNACK (MQTT 5) that refuses the login: "Bad user name
+# or password" and "Not authorized".
+MQTT_LOGIN_REFUSED = (134, 135)
 # Discovery topic to find all OVMS topics
 DISCOVERY_TOPIC = "{prefix}/#"
 # Command topic template for request-response pattern
@@ -281,28 +287,29 @@ RESPONSE_TOPIC_TEMPLATE = "{structure_prefix}/client/rr/response/{command_id}"
 STATUS_ONLINE_PAYLOAD = "online"
 STATUS_OFFLINE_PAYLOAD = "offline"
 
-# On-demand metric request topics (OVMS edge firmware)
+# First firmware with the climatecontrol schedule and tpms map commands and the
+# on-demand metric request
+MINIMUM_FIRMWARE = "3.3.006"
+
+# On-demand metric request topics (MINIMUM_FIRMWARE)
 # These allow requesting specific metrics or all metrics with wildcard patterns
 # Source: OVMS firmware changes.txt - MQTT client on-demand requests
 # Example: Publishing "*" to the metric request topic returns all valid metrics
 # Example: Publishing "v.b.*" returns all metrics starting with "v.b."
 METRIC_REQUEST_TOPIC_TEMPLATE = "{structure_prefix}/client/{client_id}/request/metric"
-CONFIG_REQUEST_TOPIC_TEMPLATE = "{structure_prefix}/client/{client_id}/request/config"
-CONFIG_RESPONSE_TOPIC_TEMPLATE = (
-    "{structure_prefix}/client/{client_id}/config/{param}/{instance}"
-)
 
 # Discovery timing constants
-# Active discovery uses on-demand metric requests (OVMS edge firmware) for faster setup
-# Legacy discovery passively waits for OVMS to publish metrics (older firmware)
-ACTIVE_DISCOVERY_TIMEOUT = 10  # seconds to wait after requesting metrics
-LEGACY_DISCOVERY_TIMEOUT = 60  # fallback timeout for older firmware
+# ACTIVE_DISCOVERY_TIMEOUT: for the answer to a metric request (firmware 3.3.006),
+# and in the setup for more metrics, if the broker holds few
+# LEGACY_DISCOVERY_TIMEOUT: in the setup, if there is none of the configured account
+ACTIVE_DISCOVERY_TIMEOUT = 10  # seconds
+LEGACY_DISCOVERY_TIMEOUT = 60  # seconds
 # Delay before requesting metrics after reconnection to ensure subscriptions are established
 RECONNECT_METRIC_REQUEST_DELAY = ACTIVE_DISCOVERY_TIMEOUT / 2  # 5 seconds
 
 # Universal metric refresh command. Marks every metric as modified so server v3
 # retransmits them all. Works on all MQTT-capable firmware, unlike the
-# on-demand request/metric feature above (edge firmware only). Shared by the
+# on-demand request/metric feature above (firmware 3.3.006 or newer). Shared by the
 # ovms.refresh_metrics service and the automatic startup refresh (issue #261).
 METRIC_REFRESH_COMMAND = "server v3 update all"
 
@@ -315,7 +322,7 @@ METRIC_REFRESH_COMMAND = "server v3 update all"
 # v.c.* charge metrics) then stay restored-unavailable until data arrives.
 # The delay covers the on-demand metric request sent
 # RECONNECT_METRIC_REQUEST_DELAY (5 s) after connect plus the
-# ACTIVE_DISCOVERY_TIMEOUT (10 s) window in which edge firmware answers it,
+# ACTIVE_DISCOVERY_TIMEOUT (10 s) window in which the module answers it,
 # with margin - so the command is only sent when that request went unanswered.
 STARTUP_METRIC_REFRESH_DELAY = ACTIVE_DISCOVERY_TIMEOUT * 2  # 20 seconds
 
@@ -447,8 +454,7 @@ MODULE_TIME_ZONE_SAMPLE_STEP_DAYS = 7
 # Discovery thresholds (percentage-based)
 # These are percentages of expected metrics for the detected vehicle type
 MINIMUM_DISCOVERY_PERCENT = 5  # Below this, show warning to user
-# Threshold for skipping active discovery when enough retained messages (msg.retain=True) exist
-GOOD_DISCOVERY_PERCENT = 25  # Skip active discovery if this percentage already found
+GOOD_DISCOVERY_PERCENT = 25  # From this on, the setup does not wait for more
 
 # Generic vehicle fallback (vehicle-specific values are in metrics/vehicles/)
 GENERIC_VEHICLE_TYPE = "generic"
@@ -487,8 +493,6 @@ CATEGORY_BMW_I3 = "bmw_i3"
 # Base dispatcher signals.
 # Multi-entry flows derive config-entry-scoped names from these helpers so
 # separate OVMS config entries do not receive each other's discovery events.
-SIGNAL_ENTITY_DISCOVERY = f"{DOMAIN}_entity_discovery"
-SIGNAL_TOPIC_UPDATE = f"{DOMAIN}_topic_update"
 SIGNAL_ADD_ENTITIES = f"{DOMAIN}_add_entities"
 SIGNAL_UPDATE_ENTITY = f"{DOMAIN}_update_entity"
 SIGNAL_PLATFORMS_LOADED = f"{DOMAIN}_platforms_loaded"
@@ -520,11 +524,7 @@ def get_platforms_loaded_signal(config_entry_id: str | None = None) -> str:
 ERROR_CANNOT_CONNECT = "cannot_connect"
 ERROR_INVALID_AUTH = "invalid_auth"
 ERROR_TIMEOUT = "timeout"
-ERROR_INVALID_RESPONSE = "invalid_response"
-ERROR_NO_TOPICS = "no_topics"
-ERROR_TOPIC_ACCESS_DENIED = "topic_access_denied"
 ERROR_TLS_ERROR = "tls_error"
-ERROR_UNKNOWN = "unknown"
 
 # Command rate limiting
 DEFAULT_COMMAND_RATE_LIMIT = 5  # commands per minute
@@ -533,6 +533,11 @@ DEFAULT_COMMAND_TIMEOUT = 10  # seconds to wait for command response
 # The error CommandHandler reports when no response arrived within the timeout.
 COMMAND_TIMEOUT_ERROR = "Timeout waiting for response"
 PORT_PROBE_TIMEOUT = 2  # seconds for the config-flow TCP port reachability probe
+UNLOAD_TIMEOUT = 5  # seconds for the broker to acknowledge the last messages
+# What the setup's checks wait for, in seconds, looking again after each interval
+SETUP_POLL_INTERVAL = 0.5
+SETUP_CONNECT_TIMEOUT = 5  # the broker's answers to the login and subscriptions
+SETUP_COMMAND_TIMEOUT = 5  # the module's answer to a command
 COMMAND_CLEANUP_INTERVAL = 60  # seconds between pending-command sweeps
 COMMAND_PENDING_EXPIRY = 300  # seconds before a pending command is expired
 COMMAND_CLEANUP_RETRY_DELAY = 5  # seconds to wait after a cleanup-loop error

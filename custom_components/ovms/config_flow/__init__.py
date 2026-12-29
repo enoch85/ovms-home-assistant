@@ -1,10 +1,6 @@
 """Config flow for OVMS integration."""
 
-import asyncio
 import logging
-import re
-import time
-import uuid
 from typing import Any
 
 import voluptuous as vol
@@ -36,7 +32,9 @@ from ..const import (
     CONF_ORIGINAL_VEHICLE_ID,
     CONF_CLIENT_ID,
     DEFAULT_VERIFY_SSL,
+    TOPIC_STRUCTURE_CUSTOM,
     TOPIC_STRUCTURES,
+    TOPIC_WILDCARDS,
     LOGGER_NAME,
     VERIFY_SSL_FIELD,
 )
@@ -73,6 +71,7 @@ class OVMSConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self.mqtt_config = {}
         self.debug_info = {}
         self.discovered_topics = set()
+        self.discovery_failed = False
 
     def is_matching(self, _user_input):
         """Check if a host + vehicle_id combo is unique."""
@@ -99,34 +98,6 @@ class OVMSConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         return None
 
-    def _ensure_serializable(self, obj):
-        """Convert MQTT objects to serializable types."""
-        _LOGGER.debug("Ensuring serializable for type: %s", type(obj).__name__)
-        if isinstance(obj, dict):
-            return {k: self._ensure_serializable(v) for k, v in obj.items()}
-        elif isinstance(obj, list):
-            return [self._ensure_serializable(item) for item in obj]
-        elif isinstance(obj, tuple):
-            return [self._ensure_serializable(item) for item in obj]
-        elif hasattr(obj, "__dict__"):
-            _LOGGER.debug(
-                "Converting object with __dict__ to serializable: %s",
-                type(obj).__name__,
-            )
-            return {
-                k: self._ensure_serializable(v)
-                for k, v in obj.__dict__.items()
-                if not k.startswith("_")
-            }
-        elif obj.__class__.__name__ == "ReasonCodes":
-            _LOGGER.debug("Converting ReasonCodes to serializable")
-            try:
-                return [int(code) for code in obj]
-            except (ValueError, TypeError):
-                return str(obj)
-        else:
-            return obj
-
     async def async_step_user(self, user_input=None):
         """Handle the initial step."""
         errors = {}
@@ -136,71 +107,33 @@ class OVMSConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 "Starting OVMS MQTT broker setup with input: %s",
                 {k: v for k, v in user_input.items() if k != CONF_PASSWORD},
             )
-            self.debug_info["broker_setup_start"] = time.time()
 
             # The port, unless one was entered, and the protocol are found by
             # connecting.
-            user_input[CONF_VERIFY_SSL] = user_input.pop(
-                VERIFY_SSL_FIELD, DEFAULT_VERIFY_SSL
-            )
-            result = await async_detect_broker(self.hass, user_input)
-
-            self.debug_info["broker_setup_end"] = time.time()
-            self.debug_info["broker_setup_duration"] = (
-                self.debug_info["broker_setup_end"]
-                - self.debug_info["broker_setup_start"]
-            )
-
-            _LOGGER.debug(
-                "MQTT connection test completed in %.2f seconds: %s",
-                self.debug_info["broker_setup_duration"],
-                result,
-            )
-
+            config = dict(user_input)
+            config[CONF_VERIFY_SSL] = config.pop(VERIFY_SSL_FIELD, DEFAULT_VERIFY_SSL)
+            result = await async_detect_broker(self.hass, config)
             if result["success"]:
-                # Save the config
-                _LOGGER.debug(
-                    "MQTT Connection test successful: %s", result.get("details", "")
-                )
-                self.mqtt_config.update(user_input)
-                # Store debug info for later
-                self.mqtt_config["debug_info"] = self._ensure_serializable(
-                    self.debug_info
-                )
+                self.mqtt_config.update(config)
                 return await self.async_step_topics()
-
-            _LOGGER.error("MQTT Connection test failed: %s", result["message"])
             errors["base"] = result["error_type"]
-            # Add detailed error to UI
-            if "details" in result:
-                errors["details"] = result["details"]
+            user_input[CONF_QOS] = str(user_input[CONF_QOS])
 
-        # An empty port is detected on the broker
-        schema_dict = {
-            vol.Required(CONF_HOST): str,
-            vol.Optional(CONF_PORT): PORT_SELECTOR,
-            vol.Required(VERIFY_SSL_FIELD, default=DEFAULT_VERIFY_SSL): bool,
-        }
-
-        # Continue with remaining form fields
-        schema_dict.update(
+        data_schema = vol.Schema(
             {
+                vol.Required(CONF_HOST): str,
+                # An empty port is detected on the broker
+                vol.Optional(CONF_PORT): PORT_SELECTOR,
+                vol.Required(VERIFY_SSL_FIELD, default=DEFAULT_VERIFY_SSL): bool,
                 vol.Optional(CONF_USERNAME): str,
                 vol.Optional(CONF_PASSWORD): str,
                 vol.Required(CONF_QOS, default=str(DEFAULT_QOS)): QOS_SELECTOR,
             }
         )
-
-        data_schema = vol.Schema(schema_dict)
-
         return self.async_show_form(
             step_id="user",
-            data_schema=data_schema,
+            data_schema=self.add_suggested_values_to_schema(data_schema, user_input),
             errors=errors,
-            description_placeholders={
-                "ssl_note": "data_description",
-                "debug_info": str(self.debug_info) if self.debug_info else "",
-            },
         )
 
     async def async_step_topics(self, user_input=None):
@@ -214,7 +147,7 @@ class OVMSConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             self.debug_info["topic_structure"] = user_input[CONF_TOPIC_STRUCTURE]
 
             # If custom structure was selected, go to custom topic step
-            if user_input[CONF_TOPIC_STRUCTURE] == "custom":
+            if user_input[CONF_TOPIC_STRUCTURE] == TOPIC_STRUCTURE_CUSTOM:
                 _LOGGER.debug(
                     "Custom topic structure selected, moving to custom_topic step"
                 )
@@ -232,7 +165,7 @@ class OVMSConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required(CONF_TOPIC_PREFIX, default=DEFAULT_TOPIC_PREFIX): str,
                 vol.Required(
                     CONF_TOPIC_STRUCTURE, default=DEFAULT_TOPIC_STRUCTURE
-                ): vol.In(TOPIC_STRUCTURES),
+                ): vol.In([*TOPIC_STRUCTURES, TOPIC_STRUCTURE_CUSTOM]),
                 vol.Optional(
                     CONF_MQTT_USERNAME, default=self.mqtt_config.get(CONF_USERNAME, "")
                 ): str,
@@ -248,37 +181,30 @@ class OVMSConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_custom_topic(self, user_input=None):
         """Configure custom topic structure."""
         errors = {}
+        placeholders = {
+            "prefix": "{prefix}",
+            "vehicle_id": "{vehicle_id}",
+            "mqtt_username": "{mqtt_username}",
+        }
 
         if user_input is not None:
-            # Validate the custom structure
-            custom_structure = user_input["custom_structure"]
-            _LOGGER.debug("Validating custom structure: %s", custom_structure)
+            structure = user_input["custom_structure"].strip()
+            text = structure  # around the placeholders
+            for placeholder in placeholders.values():
+                text = text.replace(placeholder, "-")
 
-            # Check for required placeholders
-            if "{prefix}" not in custom_structure:
-                _LOGGER.error("Missing {prefix} in custom structure")
+            if "{prefix}" not in structure:
                 errors["custom_structure"] = "missing_prefix"
-            elif "{vehicle_id}" not in custom_structure:
-                _LOGGER.error("Missing {vehicle_id} in custom structure")
+            elif "{vehicle_id}" not in structure:
                 errors["custom_structure"] = "missing_vehicle_id"
+            elif "{" in text or "}" in text:
+                errors["custom_structure"] = "invalid_placeholder"
+            elif any(wildcard in text for wildcard in TOPIC_WILDCARDS):
+                # The broker refuses such a last will, and so the login
+                errors["custom_structure"] = "invalid_format"
             else:
-                # Test for valid format (no invalid placeholders)
-                try:
-                    test_format = custom_structure.format(
-                        prefix="test", vehicle_id="test", mqtt_username="test"
-                    )
-                    _LOGGER.debug(
-                        "Custom structure validation successful: %s", test_format
-                    )
-                    self.mqtt_config[CONF_TOPIC_STRUCTURE] = custom_structure.strip()
-                    return await self.async_step_topic_discovery()
-                except KeyError as ex:
-                    errors["custom_structure"] = "invalid_placeholder"
-                    _LOGGER.error("Invalid placeholder in custom structure: %s", ex)
-
-                except ValueError as ex:
-                    errors["custom_structure"] = "invalid_format"
-                    _LOGGER.error("Invalid format in custom structure: %s", ex)
+                self.mqtt_config[CONF_TOPIC_STRUCTURE] = structure
+                return await self.async_step_topic_discovery()
 
         # Build the schema
         data_schema = vol.Schema(
@@ -289,120 +215,89 @@ class OVMSConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="custom_topic",
-            data_schema=data_schema,
+            data_schema=self.add_suggested_values_to_schema(data_schema, user_input),
             errors=errors,
-            description_placeholders={
-                "examples": "{prefix}/{mqtt_username}/{vehicle_id}, {prefix}/client/{vehicle_id}"
-            },
+            description_placeholders=placeholders,  # its texts name them
         )
 
     async def async_step_topic_discovery(self, user_input=None):
         """Discover available topics on the broker."""
         errors = {}
 
-        if user_input is not None:
-            # Make sure any discovered topics are properly accessed
-            _LOGGER.debug("Topic discovery confirmed, moving to vehicle step")
+        # After a failed discovery, submitting the form searches again
+        if user_input is not None and not self.discovery_failed:
             return await self.async_step_vehicle()
 
-        # Discover topics using the broad wildcard
-        _LOGGER.debug("Starting topic discovery")
         discovery_result = await discover_topics(self.hass, self.mqtt_config)
 
-        if discovery_result and discovery_result.get("success", False):
-            self.discovered_topics = discovery_result.get("discovered_topics", set())
+        self.discovery_failed = not discovery_result["success"]
+        self.discovered_topics = discovery_result.get("discovered_topics", set())
 
-            topics_count = len(self.discovered_topics or [])
-            metric_count = discovery_result.get("metric_count", topics_count)
-            vehicle_type = discovery_result.get("vehicle_type", "generic")
-            vehicle_name = discovery_result.get("vehicle_name", GENERIC_VEHICLE_NAME)
-            expected_count = discovery_result.get(
-                "expected_count", DEFAULT_EXPECTED_METRICS
-            )
-            discovery_percentage = discovery_result.get("discovery_percentage", 0)
-            quality_indicator = discovery_result.get("quality_indicator", "❌")
-
-            # Filter to show only metric topics in sample
-            metric_topics = [t for t in self.discovered_topics if "/metric/" in t]
-            topics_sample = (
-                list(metric_topics)[:5]
-                if len(metric_topics) > 5
-                else list(metric_topics)
-            )
-
-            # Fill sample topics, ensure we have 5 placeholders even if fewer topics
-            sample_topics = topics_sample + [""] * (5 - len(topics_sample))
-
-            _LOGGER.debug(
-                "Discovered %d topics (%d metrics). Vehicle: %s. Coverage: %d%% (%d/%d)",
-                topics_count,
-                metric_count,
-                vehicle_name,
-                discovery_percentage,
-                metric_count,
-                expected_count,
-            )
-
-            # Extract potential vehicle IDs from discovered topics
-            potential_vehicle_ids = extract_vehicle_ids(
-                self.discovered_topics, self.mqtt_config
-            )
-
-            # Format vehicle IDs with newlines for bullet points
-            formatted_vehicle_ids = (
-                "\n• ".join(potential_vehicle_ids)
-                if potential_vehicle_ids
-                else "None found"
-            )
-
-            self.debug_info["potential_vehicle_ids"] = list(potential_vehicle_ids)
-            self.debug_info["vehicle_type"] = vehicle_type
-            self.debug_info["discovery_percentage"] = discovery_percentage
-            _LOGGER.debug("Potential vehicle IDs: %s", potential_vehicle_ids)
-
-            # Create a schema without the confirmation checkbox
-            data_schema = vol.Schema({})
-
-            # Show warning if few topics found
-            if discovery_result.get("warning") == "few_topics":
-                errors["base"] = "few_topics_warning"
-
-            return self.async_show_form(
-                step_id="topic_discovery",
-                data_schema=data_schema,
-                errors=errors,
-                description_placeholders={
-                    "topic_count": str(topics_count),
-                    "metric_count": str(metric_count),
-                    "expected_count": str(expected_count),
-                    "vehicle_name": vehicle_name,
-                    "discovery_percentage": str(discovery_percentage),
-                    "quality_indicator": quality_indicator,
-                    "sample_topic1": sample_topics[0],
-                    "sample_topic2": sample_topics[1],
-                    "sample_topic3": sample_topics[2],
-                    "sample_topic4": sample_topics[3],
-                    "sample_topic5": sample_topics[4],
-                    "potential_vehicle_ids": formatted_vehicle_ids,
-                },
-            )
-
-        errors["base"] = discovery_result["error_type"]
-        _LOGGER.error("Topic discovery failed: %s", discovery_result["message"])
-
-        # Create an empty schema to show error
-        data_schema = vol.Schema(
-            {
-                vol.Required("retry_discovery", default=True): bool,
-            }
+        topics_count = len(self.discovered_topics or [])
+        metric_count = discovery_result.get("metric_count", topics_count)
+        vehicle_type = discovery_result.get("vehicle_type", "generic")
+        vehicle_name = discovery_result.get("vehicle_name", GENERIC_VEHICLE_NAME)
+        expected_count = discovery_result.get(
+            "expected_count", DEFAULT_EXPECTED_METRICS
         )
+        discovery_percentage = discovery_result.get("discovery_percentage", 0)
+        quality_indicator = discovery_result.get("quality_indicator", "❌")
+
+        # The text has room for five sample topics
+        sample_topics = [t for t in self.discovered_topics if "/metric/" in t][:5]
+        sample_topics += [""] * (5 - len(sample_topics))
+
+        _LOGGER.debug(
+            "Discovered %d topics (%d metrics). Vehicle: %s. Coverage: %d%% (%d/%d)",
+            topics_count,
+            metric_count,
+            vehicle_name,
+            discovery_percentage,
+            metric_count,
+            expected_count,
+        )
+
+        # Extract potential vehicle IDs from discovered topics
+        potential_vehicle_ids = extract_vehicle_ids(
+            self.discovered_topics, self.mqtt_config
+        )
+
+        # Format vehicle IDs with newlines for bullet points
+        formatted_vehicle_ids = (
+            "\n• ".join(potential_vehicle_ids)
+            if potential_vehicle_ids
+            else "None found"
+        )
+
+        self.debug_info["potential_vehicle_ids"] = list(potential_vehicle_ids)
+        self.debug_info["vehicle_type"] = vehicle_type
+        self.debug_info["discovery_percentage"] = discovery_percentage
+        _LOGGER.debug("Potential vehicle IDs: %s", potential_vehicle_ids)
+
+        if self.discovery_failed:
+            _LOGGER.error("Topic discovery failed: %s", discovery_result["message"])
+            errors["base"] = discovery_result["error_type"]
+        # Show warning if few topics found
+        elif discovery_result.get("warning") == "few_topics":
+            errors["base"] = "few_topics_warning"
 
         return self.async_show_form(
             step_id="topic_discovery",
-            data_schema=data_schema,
+            data_schema=vol.Schema({}),
             errors=errors,
             description_placeholders={
-                "error_message": discovery_result["message"],
+                "topic_count": str(topics_count),
+                "metric_count": str(metric_count),
+                "expected_count": str(expected_count),
+                "vehicle_name": vehicle_name,
+                "discovery_percentage": str(discovery_percentage),
+                "quality_indicator": quality_indicator,
+                "sample_topic1": sample_topics[0],
+                "sample_topic2": sample_topics[1],
+                "sample_topic3": sample_topics[2],
+                "sample_topic4": sample_topics[3],
+                "sample_topic5": sample_topics[4],
+                "potential_vehicle_ids": formatted_vehicle_ids,
             },
         )
 
@@ -426,38 +321,15 @@ class OVMSConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             self.mqtt_config.update(user_input)
-            _LOGGER.debug("Vehicle configuration: %s", user_input)
-
-            _LOGGER.debug(
-                "Starting OVMS topic availability test for vehicle: %s",
-                user_input[CONF_VEHICLE_ID],
+            self.debug_info["structure_prefix"] = format_structure_prefix(
+                self.mqtt_config
             )
-            self.debug_info["topic_test_start"] = time.time()
-
-            # Format the structure prefix for this vehicle
-            structure_prefix = format_structure_prefix(self.mqtt_config)
-            _LOGGER.debug("Formatted structure prefix: %s", structure_prefix)
-            self.debug_info["structure_prefix"] = structure_prefix
-
-            # Test topic availability with the specific vehicle ID
             result = await test_topic_availability(self.hass, self.mqtt_config)
-
-            self.debug_info["topic_test_end"] = time.time()
-            self.debug_info["topic_test_duration"] = (
-                self.debug_info["topic_test_end"] - self.debug_info["topic_test_start"]
-            )
-
             _LOGGER.debug(
-                "Topic availability test completed in %.2f seconds: %s",
-                self.debug_info["topic_test_duration"],
-                result,
+                "Topic test of vehicle %s: %s", user_input[CONF_VEHICLE_ID], result
             )
 
             if result["success"]:
-                _LOGGER.debug(
-                    "Topic availability test successful: %s", result.get("details", "")
-                )
-
                 # Store original vehicle ID for maintaining entity ID consistency
                 self.mqtt_config[CONF_ORIGINAL_VEHICLE_ID] = user_input[CONF_VEHICLE_ID]
 
@@ -491,10 +363,7 @@ class OVMSConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 self.mqtt_config[CONF_CLIENT_ID] = client_id
                 _LOGGER.debug("Generated stable MQTT client ID: %s", client_id)
 
-                # Ensure everything is serializable
-                self.mqtt_config["debug_info"] = self._ensure_serializable(
-                    self.debug_info
-                )
+                self.mqtt_config["debug_info"] = self.debug_info
 
                 # Log complete final configuration
                 _LOGGER.debug(
@@ -508,9 +377,6 @@ class OVMSConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
             _LOGGER.error("Topic availability test failed: %s", result["message"])
             errors["base"] = result["error_type"]
-            # Add detailed error to UI
-            if "details" in result:
-                errors["details"] = result["details"]
 
         # Build the schema
         data_schema = vol.Schema(
@@ -525,11 +391,8 @@ class OVMSConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="vehicle",
-            data_schema=data_schema,
+            data_schema=self.add_suggested_values_to_schema(data_schema, user_input),
             errors=errors,
-            description_placeholders={
-                "debug_info": str(self.debug_info) if self.debug_info else "",
-            },
         )
 
     @staticmethod

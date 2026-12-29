@@ -20,6 +20,7 @@ LOCATION_METRICS = {
         "name": "Altitude",
         "description": "GPS altitude",
         "icon": "mdi:elevation-rise",
+        "device_class": SensorDeviceClass.DISTANCE,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": UnitOfLength.METERS,
         "category": "location",

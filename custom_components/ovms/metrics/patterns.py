@@ -261,6 +261,7 @@ TOPIC_PATTERNS = {
     "t_diff": {
         "name": "Tire Pressure Difference",
         "icon": "mdi:car-tire-alert",
+        "device_class": SensorDeviceClass.PRESSURE,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": UnitOfPressure.KPA,
         "category": "tire",
@@ -268,6 +269,7 @@ TOPIC_PATTERNS = {
     "diff": {
         "name": "Difference",
         "icon": "mdi:car-tire-alert",
+        "device_class": SensorDeviceClass.PRESSURE,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": UnitOfPressure.KPA,
         "category": "tire",
@@ -275,6 +277,7 @@ TOPIC_PATTERNS = {
     "frequency": {
         "name": "Frequency",
         "icon": "mdi:sine-wave",
+        "device_class": SensorDeviceClass.FREQUENCY,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": UnitOfFrequency.HERTZ,
         "category": "system",

@@ -2,10 +2,14 @@ name: Validate
 
 on:
   push:
+    branches: [main]
+    tags: ["v*"]
   pull_request:
   schedule:
     - cron: "0 0 * * *"
   workflow_dispatch:
+
+permissions: {}
 
 jobs:
   validate-hacs:

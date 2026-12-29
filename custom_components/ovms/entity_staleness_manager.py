@@ -235,44 +235,6 @@ class EntityStalenessManager:
             )
             _LOGGER.debug("Started entity staleness cleanup task")
 
-    def update_config(self, config: Dict[str, Any]) -> None:
-        """Update configuration and restart cleanup task if needed."""
-        old_enabled = self._enabled
-
-        self._staleness_hours = config.get(
-            CONF_ENTITY_STALENESS_MANAGEMENT, DEFAULT_ENTITY_STALENESS_MANAGEMENT
-        )
-        self._enabled = self._staleness_hours is not None
-        self._delete_history = config.get(
-            CONF_DELETE_STALE_HISTORY, DEFAULT_DELETE_STALE_HISTORY
-        )
-
-        # Update cache with new config
-        self._cache.update(
-            {
-                "staleness_enabled": self._enabled,
-                "action": "delete" if self._delete_history else "hide",
-                "pending_entities": "Config updated - waiting...",
-            }
-        )
-
-        if self._enabled:
-            self._cache["staleness_threshold_hours"] = self._staleness_hours
-            _LOGGER.info(
-                "Staleness config updated: enabled=True, threshold=%dh",
-                self._staleness_hours,
-            )
-        else:
-            self._cache["staleness_threshold_hours"] = "disabled"
-            _LOGGER.info("Staleness config updated: enabled=False")
-
-        # Restart cleanup task if needed
-        if old_enabled != self._enabled:
-            if self._cleanup_task and not self._cleanup_task.done():
-                self._cleanup_task.cancel()
-            if self._enabled:
-                self._start_cleanup_task()
-
     def get_staleness_info(self) -> Dict[str, Any]:
         """Update cache with current staleness information (called from background task)."""
         # Don't process if staleness management is disabled
@@ -321,8 +283,7 @@ class EntityStalenessManager:
                         if entity_entry.name
                         else entity_entry.entity_id
                     )
-                    if len(stale_entities) < STALENESS_MAX_DISPLAY_ENTITIES:
-                        stale_entities.append(f"{friendly_name} (eligible for removal)")
+                    stale_entities.append(f"{friendly_name} (eligible for removal)")
                     continue
 
                 if (
@@ -340,21 +301,18 @@ class EntityStalenessManager:
                         else entity_entry.entity_id
                     )
 
-                    if len(stale_entities) < STALENESS_MAX_DISPLAY_ENTITIES:
-                        if hours_stale > self._staleness_hours:
-                            stale_entities.append(
-                                f"{friendly_name} (eligible for removal)"
-                            )
-                        else:
-                            remaining = round(self._staleness_hours - hours_stale, 1)
-                            stale_entities.append(f"{friendly_name} ({remaining}h)")
+                    if hours_stale > self._staleness_hours:
+                        stale_entities.append(f"{friendly_name} (eligible for removal)")
+                    else:
+                        remaining = round(self._staleness_hours - hours_stale, 1)
+                        stale_entities.append(f"{friendly_name} ({remaining}h)")
 
             # Update cache
             self._cache.update(
                 {
                     "count": len(stale_entities),
                     "pending_entities": (
-                        "\n".join(stale_entities)
+                        "\n".join(stale_entities[:STALENESS_MAX_DISPLAY_ENTITIES])
                         if stale_entities
                         else "No stale entities"
                     ),
@@ -362,7 +320,7 @@ class EntityStalenessManager:
                 }
             )
 
-            if len(stale_entities) >= STALENESS_MAX_DISPLAY_ENTITIES:
+            if len(stale_entities) > STALENESS_MAX_DISPLAY_ENTITIES:
                 self._cache["entities_note"] = (
                     f"Showing first {STALENESS_MAX_DISPLAY_ENTITIES} entities"
                 )

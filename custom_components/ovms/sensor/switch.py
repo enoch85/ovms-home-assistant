@@ -13,7 +13,6 @@ from homeassistant.helpers.restore_state import RestoreEntity
 
 from ..const import (
     CONF_LOCK_PIN,
-    DOMAIN,
     LOCK_COMMAND_ERROR_PREFIX,
     LOCK_COMMAND_USAGE_PREFIX,
     LOGGER_NAME,
@@ -302,7 +301,7 @@ class OVMSSwitch(SwitchEntity, RestoreEntity):
                 return parts[command_idx + 1]
 
         # Check SWITCH_TYPES by type identifier matching
-        for metric_path, switch_type in SWITCH_TYPES.items():
+        for switch_type in SWITCH_TYPES.values():
             type_identifier = switch_type.get("type", "")
             if type_identifier in self._internal_name.lower():
                 # Return the type identifier as the base command

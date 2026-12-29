@@ -906,6 +906,7 @@ SMART_FORTWO_METRICS = {
         "name": "Smart ForTwo Charger Frequency",
         "description": "Charger frequency",
         "icon": "mdi:sine-wave",
+        "device_class": SensorDeviceClass.FREQUENCY,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": UnitOfFrequency.HERTZ,
         "category": "smart_fortwo",

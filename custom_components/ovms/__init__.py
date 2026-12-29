@@ -6,6 +6,7 @@ import logging
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 
 from .const import (
@@ -141,9 +142,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         mqtt_client = OVMSMQTTClient(hass, config)
 
         # Set up the MQTT client
-        if not await mqtt_client.async_setup():
-            _LOGGER.error("Failed to set up MQTT client")
-            return False
+        await mqtt_client.async_setup()
 
         # Store the client in hass.data
         hass.data[DOMAIN][entry.entry_id] = {
@@ -165,6 +164,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         async_dispatcher_send(hass, get_platforms_loaded_signal(entry.entry_id))
 
         return True
+    except ConfigEntryNotReady:
+        raise
     except Exception as ex:
         _LOGGER.exception("Error setting up OVMS integration: %s", ex)
 

@@ -3,6 +3,7 @@
 from collections.abc import Awaitable, Callable, Iterable
 import logging
 import hashlib
+import ssl
 from typing import Any, Dict, Mapping, Optional
 
 import paho.mqtt.client as mqtt
@@ -16,11 +17,17 @@ from .const import (
     ALTERNATIVE_TOPIC_TEMPLATE,
     CONF_HOST,
     CONF_MQTT_USERNAME,
+    CONF_PASSWORD,
     CONF_PROTOCOL,
     CONF_USERNAME,
     CONF_VEHICLE_ID,
     CONF_VERIFY_SSL,
+    DEFAULT_VERIFY_SSL,
     DOMAIN,
+    HA_MQTT_CA_FILE,
+    HA_MQTT_CA_PUBLIC,
+    HA_MQTT_CA_TEXT,
+    HA_MQTT_DOMAIN,
     LOGGER_NAME,
     METRIC_UNITS_STORAGE_KEY,
     METRIC_UNITS_STORAGE_VERSION,
@@ -91,14 +98,59 @@ def generate_ovms_client_id(config: Mapping[str, Any]) -> str:
     return f"ha_ovms_{hashlib.sha256(identity_base.encode()).hexdigest()[:12]}"
 
 
-def uses_websocket_transport(config: Mapping[str, Any]) -> bool:
-    """Return True when the configured MQTT transport uses websockets."""
-    return config.get(CONF_PROTOCOL) in ("ws", "wss")
-
-
 def uses_tls_transport(config: Mapping[str, Any]) -> bool:
     """Return True when the configured MQTT transport uses TLS."""
     return config.get(CONF_PROTOCOL) in ("mqtts", "wss")
+
+
+def get_mqtt_client_args(config: Mapping[str, Any], client_id: str) -> dict[str, Any]:
+    """Return the arguments every MQTT client of the integration is created with."""
+    return {
+        "callback_api_version": mqtt.CallbackAPIVersion.VERSION2,
+        "client_id": client_id,
+        "protocol": mqtt.MQTTv5,
+        "transport": (
+            "websockets" if config.get(CONF_PROTOCOL) in ("ws", "wss") else "tcp"
+        ),
+    }
+
+
+def _create_tls_context(mqtt_entries: Iterable[ConfigEntry]) -> ssl.SSLContext:
+    """Return a TLS context that also trusts the CA Home Assistant's MQTT uses."""
+    context = ssl.create_default_context()
+    for entry in mqtt_entries:
+        path, text = entry.data.get(HA_MQTT_CA_FILE), entry.data.get(HA_MQTT_CA_TEXT)
+        if not path and text in (None, HA_MQTT_CA_PUBLIC):
+            continue
+        if text:  # cadata must be ASCII, comments in the file need not be
+            text = text.encode("ascii", "ignore").decode()
+        try:
+            context.load_verify_locations(path, cadata=text)
+        except OSError as ex:
+            _LOGGER.debug("Cannot use the CA of Home Assistant's MQTT: %s", ex)
+        else:
+            # Not strict, as over there: a CA made with OpenSSL's defaults has no
+            # key usage, and Python's strict check refuses it for that
+            context.verify_flags &= ~ssl.VERIFY_X509_STRICT
+    return context
+
+
+async def async_set_login_and_tls(
+    hass: HomeAssistant, client: mqtt.Client, config: Mapping[str, Any]
+) -> None:
+    """Set the configured login and encryption on an MQTT client."""
+    if username := config.get(CONF_USERNAME):
+        client.username_pw_set(username, config.get(CONF_PASSWORD))
+
+    if uses_tls_transport(config):
+        # Loading the trusted certificates blocks
+        context = await hass.async_add_executor_job(
+            _create_tls_context, hass.config_entries.async_entries(HA_MQTT_DOMAIN)
+        )
+        if not config.get(CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL):
+            context.check_hostname = False
+            context.verify_mode = ssl.CERT_NONE
+        client.tls_set_context(context)
 
 
 def get_subscription_topics(
@@ -290,14 +342,3 @@ def sanitize_topic_structure(value: Any) -> Optional[str]:
 
     stripped = value.strip()
     return stripped if stripped else None
-
-
-def safe_float(value: Any) -> Optional[float]:
-    """Safely convert a value to float."""
-    if value is None:
-        return None
-
-    try:
-        return float(value)
-    except (ValueError, TypeError):
-        return None

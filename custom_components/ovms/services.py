@@ -16,6 +16,7 @@ from .const import (
     DOMAIN,
     LOGGER_NAME,
     METRIC_REFRESH_COMMAND,
+    MINIMUM_FIRMWARE,
 )
 from .utils import get_merged_config
 
@@ -31,19 +32,13 @@ FIRMWARE_UNSUPPORTED_PATTERNS = [
     "invalid command",
 ]
 
-# Minimum firmware versions for edge-only features
-EDGE_FIRMWARE_FEATURES = {
-    "climate_schedule": "climatecontrol schedule commands require OVMS edge firmware (not in 3.3.005)",
-    "tpms_map": "tpms map commands require OVMS edge firmware (not in 3.3.005)",
-}
 
-
-def _check_firmware_error(result: Dict[str, Any], feature_name: str) -> None:
+def _check_firmware_error(result: Dict[str, Any], command: str) -> None:
     """Check if a command result indicates firmware doesn't support the command.
 
     Args:
         result: The result dictionary from async_send_command
-        feature_name: The feature name for error messages (e.g., 'climate_schedule')
+        command: The command for the error message (e.g., 'tpms map')
 
     Raises:
         HomeAssistantError: If the firmware doesn't support the command
@@ -56,11 +51,11 @@ def _check_firmware_error(result: Dict[str, Any], feature_name: str) -> None:
     if isinstance(response, str):
         for pattern in FIRMWARE_UNSUPPORTED_PATTERNS:
             if pattern in response:
-                hint = EDGE_FIRMWARE_FEATURES.get(feature_name, "")
-                error_msg = f"Command not supported by OVMS firmware: {response}"
-                if hint:
-                    error_msg += f". {hint}"
-                raise HomeAssistantError(error_msg)
+                raise HomeAssistantError(
+                    f"Command not supported by OVMS firmware: {response}. "
+                    f"{command} commands require OVMS firmware "
+                    f"{MINIMUM_FIRMWARE} or newer"
+                )
 
 
 # Service name constants
@@ -201,12 +196,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         command_id = call.data.get("command_id", str(uuid.uuid4())[:8])
         timeout = call.data.get("timeout", 10)
 
-        _LOGGER.debug(
-            "Service call send_command for vehicle %s: %s %s",
-            vehicle_id,
-            command,
-            parameters,
-        )
+        _LOGGER.debug("Service call send_command for vehicle %s", vehicle_id)
 
         mqtt_client = get_mqtt_client_or_raise(vehicle_id)
 
@@ -232,9 +222,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         feature = call.data.get("feature")
         value = call.data.get("value")
 
-        _LOGGER.debug(
-            "Service call set_feature for vehicle %s: %s=%s", vehicle_id, feature, value
-        )
+        _LOGGER.debug("Service call set_feature for vehicle %s", vehicle_id)
 
         mqtt_client = get_mqtt_client_or_raise(vehicle_id)
 
@@ -362,7 +350,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         Supports multiple times per day with individual durations.
         See OVMS firmware changes.txt for command details.
 
-        Note: This service requires OVMS edge firmware (not available in 3.3.005).
+        Note: This service requires OVMS firmware 3.3.006 or newer.
         """
         vehicle_id = call.data.get("vehicle_id")
         action = call.data.get("action")
@@ -414,7 +402,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:
             )
 
             # Check for firmware-related errors
-            _check_firmware_error(result, "climate_schedule")
+            _check_firmware_error(result, "climatecontrol schedule")
 
             return result
 
@@ -430,7 +418,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         Used for wheel rotation/swap scenarios.
         See OVMS firmware changes.txt for command details.
 
-        Note: This service requires OVMS edge firmware (not available in 3.3.005).
+        Note: This service requires OVMS firmware 3.3.006 or newer.
         """
         vehicle_id = call.data.get("vehicle_id")
         action = call.data.get("action")
@@ -464,7 +452,7 @@ async def async_setup_services(hass: HomeAssistant) -> None:
             )
 
             # Check for firmware-related errors
-            _check_firmware_error(result, "tpms_map")
+            _check_firmware_error(result, "tpms map")
 
             return result
 
@@ -523,8 +511,9 @@ async def async_setup_services(hass: HomeAssistant) -> None:
     async def async_refresh_metrics(call: ServiceCall) -> Dict[str, Any]:
         """Request metrics refresh from the OVMS module.
 
-        Uses 'server v3 update all' command which works with all firmware.
-        For edge firmware with pattern support, also sends on-demand request.
+        'server v3 update all' works with all firmware. A pattern other than '*' is
+        also sent as an on-demand request (firmware 3.3.006 or newer): a metric, or
+        the start of its name and '*'.
         """
         vehicle_id = call.data.get("vehicle_id")
         pattern = call.data.get("pattern", "*")
@@ -538,33 +527,26 @@ async def async_setup_services(hass: HomeAssistant) -> None:
         mqtt_client = get_mqtt_client_or_raise(vehicle_id)
 
         # Always use METRIC_REFRESH_COMMAND as primary method - works universally
-        # The on-demand metric request only works with edge firmware and we can't
-        # reliably detect firmware version from MQTT publish success alone
-        try:
-            result = await mqtt_client.async_send_command(
-                command=METRIC_REFRESH_COMMAND,
-                timeout=DEFAULT_COMMAND_TIMEOUT,
-            )
+        # The on-demand metric request only works with firmware 3.3.006 or newer, and
+        # MQTT publish success alone does not tell whether the module knows it
+        result = await mqtt_client.async_send_command(
+            command=METRIC_REFRESH_COMMAND,
+            timeout=DEFAULT_COMMAND_TIMEOUT,
+        )
 
-            # Also send on-demand request for edge firmware (non-blocking bonus)
-            # This provides pattern filtering for edge firmware users
-            if pattern != "*":
-                # Only send on-demand if user specified a pattern
-                await mqtt_client.async_request_metrics(pattern)
+        if pattern != "*":
+            await mqtt_client.async_request_metrics(pattern)
 
-            return {
-                "success": True,
-                "method": "server-command",
-                "pattern": pattern,
-                "message": f"Requested all metrics via '{METRIC_REFRESH_COMMAND}'",
-                "response": result.get("response", ""),
-            }
-        except (OSError, TimeoutError, ValueError) as ex:
-            _LOGGER.warning("Metric refresh via server command failed: %s", ex)
-            raise HomeAssistantError(
-                f"Failed to refresh metrics: {ex}. "
-                "Ensure your OVMS module is online and connected."
-            ) from ex
+        if not result["success"]:
+            return result
+
+        return {
+            "success": True,
+            "method": "server-command",
+            "pattern": pattern,
+            "message": f"Requested all metrics via '{METRIC_REFRESH_COMMAND}'",
+            "response": result.get("response", ""),
+        }
 
     # Register the services with response support for data-returning services
     hass.services.async_register(

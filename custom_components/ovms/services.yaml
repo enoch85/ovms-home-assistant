@@ -309,7 +309,7 @@ aux_monitor:
 
 refresh_metrics:
   name: Refresh metrics
-  description: Request a metrics refresh from the OVMS module. Uses fast on-demand requests on edge firmware, falls back to 'server v3 update all' on legacy firmware (3.3.005 and older).
+  description: Ask the OVMS module to publish all its metrics again ('server v3 update all').
   fields:
     vehicle_id:
       name: Vehicle ID
@@ -319,7 +319,7 @@ refresh_metrics:
         text:
     pattern:
       name: Pattern
-      description: "Metric pattern to request (edge firmware only). Use '*' for all metrics, or patterns like 'v.b.*' for battery metrics. Legacy firmware ignores this and updates all metrics."
+      description: "Metrics to publish immediately: a metric, or the start of its name and '*', such as 'v.b.*' for the battery (firmware 3.3.006 or newer). All metrics are published again in any case, and '*' alone asks for nothing more."
       required: false
       default: "*"
       example: "v.b.*"

@@ -36,9 +36,6 @@ class TopicParser:
         self.config = config
         self.entity_registry = entity_registry
         self.structure_prefix = self._format_structure_prefix()
-        self.coordinate_entities_created = (
-            {}
-        )  # Track which coordinate entities we've created
         # What the module reported for its metrics (metric path -> Home
         # Assistant unit, or None for a text value), filled in by the MQTT
         # client once known. Empty until then, and on firmware that cannot
@@ -102,8 +99,9 @@ class TopicParser:
         try:
             _LOGGER.debug("Parsing topic: %s", topic)
 
-            # Special handling for status topic (module online status)
-            if topic.endswith("/status"):
+            # The integration's own online status, not a metric such as
+            # xrt.v.b.status
+            if topic == f"{self.structure_prefix}/status":
                 vehicle_id = self.config.get("vehicle_id", "")
                 attributes = {"topic": topic, "category": "diagnostic"}
                 friendly_name = STATUS_ENTITY_NAME
@@ -390,19 +388,20 @@ class TopicParser:
                 return True
 
             # Check if the metric info defines it as a binary sensor
-            metric_info = get_metric_by_path(metric_path)
-            if not metric_info:
-                metric_info = get_metric_by_pattern(parts)
+            definition = get_metric_by_path(metric_path)
+            metric_info = definition or get_metric_by_pattern(parts)
 
             if metric_info and "device_class" in metric_info:
                 # Check if the device class is from binary_sensor
                 if hasattr(metric_info["device_class"], "__module__"):
                     return "binary_sensor" in metric_info["device_class"].__module__
 
-            # An explicit numeric sensor definition (a unit or a sensor
-            # state_class) wins over the keyword heuristic below; otherwise a
-            # metric whose topic merely contains a binary keyword (e.g. "cool"
-            # inside "cooling", or "fan") would be wrongly forced to on/off.
+            # A definition, or a pattern with a unit or a sensor state_class,
+            # wins over the keyword heuristic below; otherwise a metric whose
+            # topic merely contains a binary keyword (e.g. "cool" inside
+            # "cooling", or "fan") would be wrongly forced to on/off.
+            if definition:
+                return False
             if metric_info and (
                 metric_info.get("unit") is not None
                 or metric_info.get("state_class") is not None
