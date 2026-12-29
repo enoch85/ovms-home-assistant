@@ -203,20 +203,6 @@ class OVMSBinarySensor(BinarySensorEntity, RestoreEntity):
                     "invert_state", False
                 )
 
-            # Plug-class sensors commonly publish descriptive connection
-            # strings instead of the boolean words handled below.
-            if self._attr_device_class == BinarySensorDeviceClass.PLUG:
-                plug_state = state.strip().casefold() if isinstance(state, str) else ""
-                if plug_state in {"connected", "plugged", "plugged in"}:
-                    return not invert_state
-                if plug_state in {
-                    "disconnected",
-                    "not connected",
-                    "unplugged",
-                    "not plugged in",
-                }:
-                    return invert_state
-
             return parse_boolean_state(
                 state,
                 (BINARY_SENSOR_TRUE_STATES, BINARY_SENSOR_FALSE_STATES),

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Regression test for the BMW i3 (xi3) metric definitions.
+"""Regression test for the BMW i3 (xi3) metrics.
 
-Exercises vehicle discovery, entity naming, i3-specific metric counts, and
-representative metric metadata against the real integration code.
+Drives the real topic parser, naming service and entities. The plug and the
+contactor report more than two states, so as on/off sensors they showed a
+connected cable as unplugged and welded contacts as connected.
 
-Run standalone: python3 scripts/tests/test_bmw_i3.py
+Run standalone:  python3 scripts/tests/test_bmw_i3.py
+Exits non-zero on failure.
 """
 
 import os
@@ -13,132 +15,100 @@ import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
-from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
-from homeassistant.const import UnitOfEnergyDistance, UnitOfTime
 
-from custom_components.ovms.config_flow.topic_discovery import (
-    detect_vehicle_type,
-    get_expected_metric_count,
-)
-from custom_components.ovms.const import DEFAULT_EXPECTED_METRICS
+from custom_components.ovms.config_flow.topic_discovery import detect_vehicle_type
+from custom_components.ovms.const import CONF_MQTT_USERNAME, CONF_VEHICLE_ID
 from custom_components.ovms.metrics import METRIC_DEFINITIONS
 from custom_components.ovms.mqtt.topic_parser import TopicParser
 from custom_components.ovms.naming_service import EntityNamingService
 from custom_components.ovms.sensor.binary_sensor import OVMSBinarySensor
+from custom_components.ovms.sensor.entities import OVMSSensor
 
-_CONFIG = {
-    "vehicle_id": "veh",
-    "topic_prefix": "ovms",
-    "mqtt_username": "u",
-    "topic_structure": "{prefix}/{mqtt_username}/{vehicle_id}",
-}
+_CONFIG = {CONF_VEHICLE_ID: "veh", CONF_MQTT_USERNAME: "u"}
 
 
-def _topic(metric_path):
-    return "ovms/u/veh/metric/" + metric_path.replace(".", "/")
+def _entity(metric_path: str, payload: str) -> OVMSBinarySensor | OVMSSensor:
+    """Create the entity the integration creates for a metric."""
+    topic = "ovms/u/veh/metric/" + metric_path.replace(".", "/")
+    parsed = TopicParser(dict(_CONFIG), None).parse_topic(topic, payload)
+    name = EntityNamingService(_CONFIG).create_friendly_name(
+        parsed["parts"],
+        parsed["metric_info"],
+        topic,
+        parsed["raw_name"],
+        parsed["metric_defined"],
+    )
+    binary = parsed["entity_type"] == "binary_sensor"
+    return (OVMSBinarySensor if binary else OVMSSensor)(
+        "uid", parsed["name"], topic, payload, {}, {}, friendly_name=name
+    )
 
 
-def _check(name, condition, results):
-    results.append(condition)
-    print(f"  {'PASS' if condition else 'FAIL'}  {name}")
-
-
-def main():
+def main() -> int:
+    """Run the checks; return the exit code."""
     print("OVMS BMW i3 regression test")
     print("-" * 55)
-    results = []
-    parser = TopicParser(dict(_CONFIG), None)
-    naming = EntityNamingService(_CONFIG)
+    checks = {}
 
-    detected = detect_vehicle_type({_topic("xi3.v.b.range.ecopro")})
-    _check("xi3 topics detect BMW i3", detected == ("bmw_i3", "BMW i3"), results)
-
-    for metric_path in (
-        "xi3.v.b.range.bc",
-        "xi3.v.b.range.comfort",
-        "xi3.v.b.range.ecopro",
-        "xi3.v.b.range.ecoproplus",
-        "xi3.v.p.wheel1_speed",
-        "xi3.v.p.wheel2_speed",
-        "xi3.v.p.wheel3_speed",
-        "xi3.v.p.wheel4_speed",
-        "xi3.v.p.wheel_speed",
-    ):
-        parsed = parser.parse_topic(_topic(metric_path), "1")
-        friendly_name = naming.create_friendly_name(
-            parsed["parts"],
-            parsed["metric_info"],
-            _topic(metric_path),
-            parsed["raw_name"],
-            parsed["metric_defined"],
-        )
-        _check(
-            f"{metric_path} gets a distinct named entity ({friendly_name})",
-            parsed["metric_defined"] and "BMW i3" in friendly_name,
-            results,
-        )
-
-    for metric_path, payload, device_class, is_on in (
-        (
-            "xi3.v.c.dc.inprogress",
-            "no",
-            BinarySensorDeviceClass.BATTERY_CHARGING,
-            False,
+    # Every text vehicle_bmwi3.cpp sets for the plug and the contactor
+    texts = {
+        "xi3.v.c.chargeplugstatus": (
+            "Not connected",
+            "Connected",
+            "Connected, unlocked",
+            "Invalid state",
         ),
-        ("xi3.v.c.dc.plugconnected", "yes", BinarySensorDeviceClass.CONNECTIVITY, True),
-        ("xi3.v.d.chargeport.dc", "no", BinarySensorDeviceClass.DOOR, False),
-        ("xi3.v.e.obdtraffic", "yes", BinarySensorDeviceClass.CONNECTIVITY, True),
-        ("xi3.v.e.obdisalive", "no", BinarySensorDeviceClass.POWER, False),
+        "xi3.v.c.dc.contactorstatus": (
+            "open",
+            "closed",
+            "contacts welded",
+            "diagnostics running",
+            "invalid",
+        ),
+    }
+    for metric_path, payload, state in (
+        *((path, text, text) for path, values in texts.items() for text in values),
+        ("xi3.s.age", "125", "2h 5m"),
+        ("xi3.v.c.error", "64", 64),
+        ("xi3.v.c.dc.inprogress", "yes", True),
+        ("xi3.v.c.readytocharge", "yes", True),
+        ("xi3.v.e.obdisalive", "no", False),
     ):
-        parsed = parser.parse_topic(_topic(metric_path), payload)
-        sensor = OVMSBinarySensor(
-            "uid", parsed["name"], _topic(metric_path), payload, {}, {}
-        )
-        _check(
-            f"{metric_path} {payload!r} is a {device_class} binary sensor reading {is_on}",
-            parsed["entity_type"] == "binary_sensor"
-            and sensor.device_class == device_class
-            and sensor.is_on is is_on,
-            results,
-        )
-
-    i3_count = sum(1 for path in METRIC_DEFINITIONS if path.startswith("xi3."))
-    _check(
-        "other vehicles' expected metric count is unchanged",
-        get_expected_metric_count("generic") == DEFAULT_EXPECTED_METRICS,
-        results,
+        entity = _entity(metric_path, payload)
+        value = entity.is_on if hasattr(entity, "is_on") else entity.native_value
+        checks[f"{metric_path} {payload!r} reads {state!r}"] = value == state
+    checks["ready to charge doesn't read as charging"] = (
+        _entity("xi3.v.c.readytocharge", "yes").device_class
+        != BinarySensorDeviceClass.BATTERY_CHARGING
     )
-    _check(
-        f"BMW i3 expects its {i3_count} definitions on top of common metrics",
-        i3_count > 0
-        and get_expected_metric_count("bmw_i3") == DEFAULT_EXPECTED_METRICS + i3_count,
-        results,
+    checks["the device's battery is the charge level the car shows"] = (
+        _entity("xi3.v.b.soc.actual", "85").device_class is None
+    )
+    checks["the polling mode, a code, has no statistics"] = (
+        _entity("xi3.s.pollermode", "3").state_class is None
     )
 
-    for metric_path, key, expected in (
-        ("xi3.v.p.tripconsumption", "device_class", SensorDeviceClass.ENERGY_DISTANCE),
-        ("xi3.v.p.tripconsumption", "unit", UnitOfEnergyDistance.WATT_HOUR_PER_KM),
-        ("xi3.v.p.tripconsumption", "state_class", SensorStateClass.MEASUREMENT),
-        ("xi3.v.c.pilotsignal", "device_class", SensorDeviceClass.CURRENT),
-        ("xi3.v.c.pilotsignal", "state_class", SensorStateClass.MEASUREMENT),
-        ("xi3.v.c.pilotsignal", "unit", "A"),
-        ("xi3.v.c.pilotsignal", "name", "BMW i3 Charge Pilot Current"),
-        ("xi3.v.b.p.ocv.avg", "suggested_display_precision", 4),
-        ("xi3.v.b.p.ocv.max", "suggested_display_precision", 4),
-        ("xi3.v.b.p.ocv.min", "suggested_display_precision", 4),
-        ("xi3.s.age", "unit", UnitOfTime.MINUTES),
-        ("xi3.v.b.range.ecopro", "unit", "km"),
-        ("xi3.v.p.wheel_speed", "unit", "km/h"),
-    ):
-        actual = METRIC_DEFINITIONS.get(metric_path, {}).get(key)
-        _check(f"{metric_path} {key} is {expected}", actual == expected, results)
+    metrics = {
+        path: metric
+        for path, metric in METRIC_DEFINITIONS.items()
+        if path.startswith("xi3.")
+    }
+    names = {_entity(path, "0").name for path in metrics}
+    checks["every metric has its own name"] = len(names) == len(metrics) > 0 and all(
+        name.endswith(" (BMW i3)") for name in names
+    )
+    checks["no metric is expected of another vehicle"] = all(
+        metric["category"] == "bmw_i3" for metric in metrics.values()
+    )
+    checks["xi3 topics identify the BMW i3"] = detect_vehicle_type(
+        {"ovms/u/veh/metric/xi3/v/b/range/ecopro"}
+    ) == ("bmw_i3", "BMW i3")
 
+    for name, passed in checks.items():
+        print(f"  {'PASS' if passed else 'FAIL'}  {name}")
     print("-" * 55)
-    if all(results):
-        print(f"All {len(results)} checks passed.")
-        return 0
-    print(f"{results.count(False)} of {len(results)} checks FAILED.")
-    return 1
+    print(f"{sum(checks.values())} of {len(checks)} checks passed.")
+    return 0 if all(checks.values()) else 1
 
 
 if __name__ == "__main__":

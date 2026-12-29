@@ -488,7 +488,6 @@ CATEGORY_SMART_ED = "smart_ed"
 CATEGORY_MG_ZS_EV = "mg_zs_ev"
 CATEGORY_NISSAN_LEAF = "nissan_leaf"
 CATEGORY_RENAULT_TWIZY = "renault_twizy"
-CATEGORY_BMW_I3 = "bmw_i3"
 
 # Base dispatcher signals.
 # Multi-entry flows derive config-entry-scoped names from these helpers so
