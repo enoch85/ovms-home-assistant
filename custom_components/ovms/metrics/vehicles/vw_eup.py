@@ -101,7 +101,7 @@ VW_EUP_METRICS = {
     "xvu.b.soc.abs": {
         "name": "VW eUP! Absolute SOC",
         "description": "Absolute state of charge",
-        "device_class": SensorDeviceClass.BATTERY,
+        "icon": "mdi:battery",
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
         "category": "vw_eup",
@@ -393,7 +393,7 @@ VW_EUP_METRICS = {
     "xvu.c.soc.norm": {
         "name": "VW eUP! Normalized SOC",
         "description": "Normalized state of charge",
-        "device_class": SensorDeviceClass.BATTERY,
+        "icon": "mdi:battery",
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
         "category": "vw_eup",
@@ -414,7 +414,8 @@ VW_EUP_METRICS = {
     "xvu.e.lv.autochg": {
         "name": "VW eUP! 12V Auto Charging",
         "description": "12V automatic charging enabled",
-        "device_class": BinarySensorDeviceClass.BATTERY_CHARGING,
+        "icon": "mdi:car-battery",
+        "device_class": BinarySensorDeviceClass.POWER,
         "category": "vw_eup",
     },
     "xvu.e.lv.pwrstate": {
@@ -435,7 +436,7 @@ VW_EUP_METRICS = {
     "xvu.m.soc.abs": {
         "name": "VW eUP! Motor Controller Absolute SOC",
         "description": "Motor controller absolute state of charge",
-        "device_class": SensorDeviceClass.BATTERY,
+        "icon": "mdi:battery",
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
         "category": "vw_eup",
@@ -443,7 +444,7 @@ VW_EUP_METRICS = {
     "xvu.m.soc.norm": {
         "name": "VW eUP! Motor Controller Normalized SOC",
         "description": "Motor controller normalized state of charge",
-        "device_class": SensorDeviceClass.BATTERY,
+        "icon": "mdi:battery",
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
         "category": "vw_eup",

@@ -260,7 +260,7 @@ SMART_FORTWO_METRICS = {
             "percent. The state is the real SOC; the displayed SOC is what "
             "the instrument cluster shows."
         ),
-        "device_class": SensorDeviceClass.BATTERY,
+        "icon": "mdi:battery",
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
         "category": "smart_fortwo",

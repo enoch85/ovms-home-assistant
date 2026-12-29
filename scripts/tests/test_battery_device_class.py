@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Regression test: only battery levels are batteries, and their icons follow the state.
+"""Regression test: only v.b.soc is a battery, and the icons follow the state.
 
-Home Assistant's device page shows the first sensor of device class battery
-as the device's battery, so Battery Health (v.b.soh) showed there as the
-battery level. A health, a limit or the Leaf's Hx is no battery level.
+Home Assistant shows one sensor of device class battery as the device's battery:
+the first by name on the device page, the first created in the devices list. The
+Ioniq showed its 12V battery and the e-Up its absolute level instead of the level
+the car shows (v.b.soc).
 
 A fixed icon also hides the icon Home Assistant derives from the state: the
 battery level (mdi:battery-60 ...) and the charging state (mdi:battery when a
@@ -16,7 +17,6 @@ Exits non-zero on failure.
 import asyncio
 import logging
 import os
-import re
 import sys
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
@@ -74,9 +74,9 @@ async def main():
         )
 
     _check(
-        "no health, limit or Hx is a battery",
-        [k for k in _with("battery") if re.search(r"soh|limit|\.hx$", k)],
-        [],
+        "v.b.soc is the only battery",
+        _with("battery"),
+        ["v.b.soc"],
         results,
     )
     _check(
