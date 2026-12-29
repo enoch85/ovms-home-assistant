@@ -56,6 +56,7 @@ TIRE_METRICS = {
         "name": "Tire Pressure Difference",
         "description": "Difference in tire pressure values",
         "icon": "mdi:car-tire-alert",
+        "device_class": SensorDeviceClass.PRESSURE,
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": UnitOfPressure.KPA,
         "category": "tire",
