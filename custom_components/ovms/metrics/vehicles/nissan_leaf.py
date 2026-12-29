@@ -13,6 +13,7 @@ from homeassistant.const import (
     UnitOfLength,
     UnitOfPower,
     UnitOfTemperature,
+    UnitOfTime,
     EntityCategory,
 )
 
@@ -178,7 +179,7 @@ NISSAN_LEAF_METRICS = {
     "xnl.v.b.soc.instrument": {
         "name": "Nissan Leaf Instrument SOC",
         "description": "State of charge shown on dashboard",
-        "device_class": SensorDeviceClass.BATTERY,
+        "icon": "mdi:battery",
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
         "category": "nissan_leaf",
@@ -186,7 +187,7 @@ NISSAN_LEAF_METRICS = {
     "xnl.v.b.soc.newcar": {
         "name": "Nissan Leaf New Car SOC",
         "description": "State of charge relative to new car capacity",
-        "device_class": SensorDeviceClass.BATTERY,
+        "icon": "mdi:battery",
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
         "category": "nissan_leaf",
@@ -194,7 +195,7 @@ NISSAN_LEAF_METRICS = {
     "xnl.v.b.soc.nominal": {
         "name": "Nissan Leaf Nominal SOC",
         "description": "Nominal state of charge",
-        "device_class": SensorDeviceClass.BATTERY,
+        "icon": "mdi:battery",
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
         "category": "nissan_leaf",
@@ -280,11 +281,20 @@ NISSAN_LEAF_METRICS = {
         "icon": "mdi:speedometer-slow",
         "category": "nissan_leaf",
     },
+    "xnl.v.c.lock.switch": {
+        "name": "Nissan Leaf Charge Connector Lock Switch",
+        "description": "Position of the switch: auto, lock or unlock",
+        "icon": "mdi:ev-plug-type2",
+        "category": "nissan_leaf",
+    },
+    # Minutes, which the module publishes without a unit
     "xnl.v.c.quick": {
-        "name": "Nissan Leaf Quick Charge Status",
-        "description": "Quick charge status",
+        "name": "Nissan Leaf Quick Charge Time",
+        "description": "Estimated time to charge at a quick charger",
         "icon": "mdi:ev-station",
-        "device_class": BinarySensorDeviceClass.BATTERY_CHARGING,
+        "device_class": SensorDeviceClass.DURATION,
+        "state_class": SensorStateClass.MEASUREMENT,
+        "unit": UnitOfTime.MINUTES,
         "category": "nissan_leaf",
     },
     "xnl.v.c.state.previous": {

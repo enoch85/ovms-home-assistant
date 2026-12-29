@@ -145,9 +145,17 @@ def main():
         )
         _check(f"status {payload!r} reads {is_on}", sensor.is_on is is_on, results)
 
-    # A vehicle metric named "status" is not that topic: this one is a code.
-    parsed = tp.parse_topic(_topic("xrt.v.b.status"), "3")
-    _check("xrt.v.b.status is a sensor", parsed["entity_type"] == "sensor", results)
+    # A vehicle metric named "status" is not that topic: this one is a code. So
+    # are an error code, a time and a text with a word of an on/off sensor or a
+    # switch in the topic.
+    for metric_path, payload in (
+        ("xrt.v.b.status", "3"),
+        ("xmg.v.bat.error", "7"),
+        ("xnl.v.c.quick", "83"),
+        ("xnl.v.c.lock.switch", "auto"),
+    ):
+        parsed = tp.parse_topic(_topic(metric_path), payload)
+        _check(f"{metric_path} is a sensor", parsed["entity_type"] == "sensor", results)
 
     print("-" * 55)
     if all(results):

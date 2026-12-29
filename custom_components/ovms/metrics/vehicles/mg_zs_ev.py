@@ -130,7 +130,6 @@ MG_ZS_EV_METRICS = {
         "name": "MG ZS-EV Battery Error",
         "description": "Battery error code",
         "icon": "mdi:battery-alert",
-        "device_class": BinarySensorDeviceClass.PROBLEM,
         "category": "mg_zs_ev",
         "entity_category": EntityCategory.DIAGNOSTIC,
     },
@@ -268,7 +267,7 @@ MG_ZS_EV_METRICS = {
     "xmg.v.soc.raw": {
         "name": "MG ZS-EV Raw SOC",
         "description": "Raw state of charge percentage",
-        "device_class": SensorDeviceClass.BATTERY,
+        "icon": "mdi:battery",
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
         "category": "mg_zs_ev",

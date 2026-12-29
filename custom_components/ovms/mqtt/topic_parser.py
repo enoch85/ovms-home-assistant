@@ -365,6 +365,10 @@ class TopicParser:
         if self._should_be_binary_sensor(parts, metric_path):
             return "binary_sensor"
 
+        # A definition decides the platform by itself
+        if get_metric_by_path(metric_path):
+            return "sensor"
+
         # Check for commands/switches.
         # Match parts exactly rather than as substrings; otherwise topic
         # names like "cabinsetpoint" or "reset" would falsely match "set"
@@ -429,7 +433,6 @@ class TopicParser:
                 "present",  # Added for Nissan Leaf heater present
                 "requested",  # Added for Nissan Leaf heat requested
                 "progress",  # Added for Nissan Leaf request in progress
-                "quick",  # Added for Nissan Leaf quick charge status
                 "auto",  # Added for Nissan Leaf auto HVAC
             ]
 
