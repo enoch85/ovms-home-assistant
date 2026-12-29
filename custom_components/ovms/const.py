@@ -240,6 +240,7 @@ VEHICLE_TOPIC_PREFIXES = {
     "xrt": "Renault Twizy",
     "xiq": "Ioniq 5 / EV6",
     "xvg": "VW e-Golf",
+    "xi3": "BMW i3",
 }
 
 # Maximum stale entities shown in the diagnostic sensor attributes.
