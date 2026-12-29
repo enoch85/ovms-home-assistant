@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Regression test: only v.b.soc is a battery, and the icons follow the state.
 
-Home Assistant's device page shows the first sensor of device class battery, by
-name, as the device's battery. The Ioniq's showed its 12V battery there and the
-e-Up's its absolute level instead of the level the car shows (v.b.soc).
+Home Assistant shows one sensor of device class battery as the device's battery:
+the first by name on the device page, the first created in the devices list. The
+Ioniq showed its 12V battery and the e-Up its absolute level instead of the level
+the car shows (v.b.soc).
 
 A fixed icon also hides the icon Home Assistant derives from the state: the
 battery level (mdi:battery-60 ...) and the charging state (mdi:battery when a
