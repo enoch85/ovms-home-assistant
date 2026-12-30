@@ -180,13 +180,14 @@ System blacklist patterns in `const.py::SYSTEM_TOPIC_BLACKLIST` prevent high-fre
 
 ## Entity Naming Conventions
 
-Entity names must identify the vehicle **at most once**, and stay short (the UI is mostly used on mobile phones).
+Entity names never contain the vehicle, and stay short (the UI is mostly used on mobile phones).
 
-- The Home Assistant **device** is named after the `vehicle_id` (e.g. the user's plate), so with `has_entity_name` it already prefixes every entity in dashboards/lists. Do **not** repeat the vehicle in the entity name to "make sure" it is identified.
-- For vehicle-specific metrics, the make/model belongs in the name **only as a trailing `(Make Model)` suffix**, added automatically by `naming_service.create_friendly_name`. Write the metric `name` with the make/model as a **leading** label (e.g. `"VW eUP! Battery Total Age"`); the naming service strips that prefix and re-appends it once as the suffix → `"Battery Total Age (VW eUP!)"`. Never hard-code the `(Make Model)` suffix in a metric `name`, and never end up with both a prefix and a suffix.
+- The Home Assistant **device** is named after the `vehicle_id` (e.g. the user's plate), so with `has_entity_name` it already prefixes every entity in dashboards/lists. Write a metric's `name` as it should read (`"Battery Total Age"`), without the make/model.
+- No two entities of one vehicle share a name: Home Assistant numbers the entity ID of the second one, and which one is second depends on the topic that arrives first (`scripts/tests/test_vehicle_entity_naming.py` checks this).
+- A vehicle-specific metric that measures the same thing as a shared one says in its name what differs, usually where the value comes from: `"BMS Battery Voltage"` next to the shared `"Battery Voltage"`. Other wording is not enough: nobody can tell "Maximum Cell Voltage" from "Cell Voltage Maximum".
 - The make/model labels live in `const.VEHICLE_TOPIC_PREFIXES` (keyed by topic prefix); a vehicle module's `VEHICLE_NAME` must match its label there.
-- A vehicle-specific topic with **no** metric definition must still get a descriptor derived from the topic (e.g. `"E Dcdc State (VW eUP!)"`), never just the bare make/model label.
-- The same holds when such a topic only matches a **generic pattern** (`metric_defined` is False in the parsed topic): the pattern's name ("Power", "Voltage") is shared by many metrics and must not be used on its own; `create_friendly_name` derives `"V Charge Bcb Power (Smart ForTwo)"` from the topic instead (issue #267).
+- A vehicle-specific topic with **no** metric definition must still get a descriptor derived from the topic (e.g. `"E Dcdc State"`), never just the bare make/model label.
+- The same holds when such a topic only matches a **generic pattern** (`metric_defined` is False in the parsed topic): the pattern's name ("Power", "Voltage") is shared by many metrics and must not be used on its own; `create_friendly_name` derives `"V Charge Bcb Power"` from the topic instead (issue #267).
 
 ## Development Workflows
 

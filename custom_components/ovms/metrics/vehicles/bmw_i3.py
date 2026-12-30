@@ -20,7 +20,7 @@ METRIC_PREFIX = "xi3."
 
 BMW_I3_METRICS = {
     "xi3.s.age": {
-        "name": "BMW i3 Data Age",
+        "name": "Data Age",
         "description": "Time since the car last sent data",
         "icon": "mdi:clock-outline",
         "device_class": SensorDeviceClass.DURATION,
@@ -30,14 +30,14 @@ BMW_I3_METRICS = {
         "category": "bmw_i3",
     },
     "xi3.s.pollermode": {
-        "name": "BMW i3 OBD Polling Mode",
+        "name": "OBD Polling Mode",
         "description": "0 asleep, 1 OBD traffic, 2 ready or driving, 3 charging",
         "icon": "mdi:car-connected",
         "entity_category": EntityCategory.DIAGNOSTIC,
         "category": "bmw_i3",
     },
     "xi3.v.b.p.ocv.avg": {
-        "name": "BMW i3 Average Cell Open Circuit Voltage",
+        "name": "Average Cell Open Circuit Voltage",
         "description": "Average cell open circuit voltage",
         "device_class": SensorDeviceClass.VOLTAGE,
         "state_class": SensorStateClass.MEASUREMENT,
@@ -46,7 +46,7 @@ BMW_I3_METRICS = {
         "category": "bmw_i3",
     },
     "xi3.v.b.p.ocv.max": {
-        "name": "BMW i3 Max Cell Open Circuit Voltage",
+        "name": "Max Cell Open Circuit Voltage",
         "description": "Maximum cell open circuit voltage",
         "device_class": SensorDeviceClass.VOLTAGE,
         "state_class": SensorStateClass.MEASUREMENT,
@@ -55,7 +55,7 @@ BMW_I3_METRICS = {
         "category": "bmw_i3",
     },
     "xi3.v.b.p.ocv.min": {
-        "name": "BMW i3 Min Cell Open Circuit Voltage",
+        "name": "Min Cell Open Circuit Voltage",
         "description": "Minimum cell open circuit voltage",
         "device_class": SensorDeviceClass.VOLTAGE,
         "state_class": SensorStateClass.MEASUREMENT,
@@ -64,7 +64,7 @@ BMW_I3_METRICS = {
         "category": "bmw_i3",
     },
     "xi3.v.b.range.bc": {
-        "name": "BMW i3 Trip Computer Range",
+        "name": "Trip Computer Range",
         "description": "Range at the current driving mode and style",
         "device_class": SensorDeviceClass.DISTANCE,
         "state_class": SensorStateClass.MEASUREMENT,
@@ -72,7 +72,7 @@ BMW_I3_METRICS = {
         "category": "bmw_i3",
     },
     "xi3.v.b.range.comfort": {
-        "name": "BMW i3 Comfort Range",
+        "name": "Comfort Range",
         "description": "Estimated range in Comfort mode",
         "device_class": SensorDeviceClass.DISTANCE,
         "state_class": SensorStateClass.MEASUREMENT,
@@ -80,7 +80,7 @@ BMW_I3_METRICS = {
         "category": "bmw_i3",
     },
     "xi3.v.b.range.ecopro": {
-        "name": "BMW i3 ECO PRO Range",
+        "name": "ECO PRO Range",
         "description": "Estimated range in ECO PRO mode",
         "device_class": SensorDeviceClass.DISTANCE,
         "state_class": SensorStateClass.MEASUREMENT,
@@ -88,7 +88,7 @@ BMW_I3_METRICS = {
         "category": "bmw_i3",
     },
     "xi3.v.b.range.ecoproplus": {
-        "name": "BMW i3 ECO PRO+ Range",
+        "name": "ECO PRO+ Range",
         "description": "Estimated range in ECO PRO+ mode",
         "device_class": SensorDeviceClass.DISTANCE,
         "state_class": SensorStateClass.MEASUREMENT,
@@ -96,7 +96,7 @@ BMW_I3_METRICS = {
         "category": "bmw_i3",
     },
     "xi3.v.b.soc.actual": {
-        "name": "BMW i3 Actual State of Charge",
+        "name": "Actual State of Charge",
         "description": "Actual battery state of charge",
         "icon": "mdi:battery",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -104,21 +104,21 @@ BMW_I3_METRICS = {
         "category": "bmw_i3",
     },
     "xi3.v.b.soc.actual.highlimit": {
-        "name": "BMW i3 Actual State of Charge Upper Limit",
+        "name": "Actual State of Charge Upper Limit",
         "description": "Upper limit of actual state of charge",
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
         "category": "bmw_i3",
     },
     "xi3.v.b.soc.actual.lowlimit": {
-        "name": "BMW i3 Actual State of Charge Lower Limit",
+        "name": "Actual State of Charge Lower Limit",
         "description": "Lower limit of actual state of charge",
         "state_class": SensorStateClass.MEASUREMENT,
         "unit": PERCENTAGE,
         "category": "bmw_i3",
     },
     "xi3.v.c.chargecablecapacity": {
-        "name": "BMW i3 Charge Cable Capacity",
+        "name": "Charge Cable Capacity",
         "description": "Detected charge cable current capacity",
         "icon": "mdi:current-ac",
         "device_class": SensorDeviceClass.CURRENT,
@@ -127,12 +127,12 @@ BMW_I3_METRICS = {
         "category": "bmw_i3",
     },
     "xi3.v.c.chargeledstate": {
-        "name": "BMW i3 Charge Ring LED State",
+        "name": "Charge Ring LED State",
         "description": "Color state of the charge port ring light",
         "category": "bmw_i3",
     },
     "xi3.v.c.current.dc": {
-        "name": "BMW i3 Charger DC Current",
+        "name": "Charger DC Current",
         "description": "Current on the DC side of the AC charger",
         "device_class": SensorDeviceClass.CURRENT,
         "state_class": SensorStateClass.MEASUREMENT,
@@ -140,7 +140,7 @@ BMW_I3_METRICS = {
         "category": "bmw_i3",
     },
     "xi3.v.c.current.dc.limit": {
-        "name": "BMW i3 Charger DC Current Limit",
+        "name": "Charger DC Current Limit",
         "description": "Current limit on the DC side of the AC charger",
         "device_class": SensorDeviceClass.CURRENT,
         "state_class": SensorStateClass.MEASUREMENT,
@@ -148,7 +148,7 @@ BMW_I3_METRICS = {
         "category": "bmw_i3",
     },
     "xi3.v.c.current.dc.maxlimit": {
-        "name": "BMW i3 Charger DC Current Max Limit",
+        "name": "Charger DC Current Max Limit",
         "description": "Maximum DC side current limit",
         "device_class": SensorDeviceClass.CURRENT,
         "state_class": SensorStateClass.MEASUREMENT,
@@ -157,7 +157,7 @@ BMW_I3_METRICS = {
     },
     **{
         f"xi3.v.c.current.phase{phase}": {
-            "name": f"BMW i3 AC Charger Phase {phase} Current",
+            "name": f"AC Charger Phase {phase} Current",
             "description": f"Current drawn on AC phase {phase}",
             "device_class": SensorDeviceClass.CURRENT,
             "state_class": SensorStateClass.MEASUREMENT,
@@ -167,7 +167,7 @@ BMW_I3_METRICS = {
         for phase in (1, 2, 3)
     },
     "xi3.v.c.dc.chargevoltage": {
-        "name": "BMW i3 DC Charger Input Voltage",
+        "name": "DC Charger Input Voltage",
         "description": "Voltage seen on the DC charger input",
         "device_class": SensorDeviceClass.VOLTAGE,
         "state_class": SensorStateClass.MEASUREMENT,
@@ -177,62 +177,62 @@ BMW_I3_METRICS = {
     # The module's author notes that the control signals, the DC plug and the DC
     # port cover don't work in the car
     "xi3.v.c.dc.controlsignals": {
-        "name": "BMW i3 DC Charger Control Signals",
+        "name": "DC Charger Control Signals",
         "description": "DC charger control signal value",
         "entity_category": EntityCategory.DIAGNOSTIC,
         "category": "bmw_i3",
     },
     "xi3.v.c.dc.plugconnected": {
-        "name": "BMW i3 DC Plug Connected",
+        "name": "DC Plug Connected",
         "description": "DC charger plug connection state",
         "device_class": BinarySensorDeviceClass.PLUG,
         "entity_category": EntityCategory.DIAGNOSTIC,
         "category": "bmw_i3",
     },
     "xi3.v.c.deratingreasons": {
-        "name": "BMW i3 Charge Derating Reasons",
+        "name": "Charge Derating Reasons",
         "description": "Reason code, overwritten by the charger's fault code",
         "entity_category": EntityCategory.DIAGNOSTIC,
         "category": "bmw_i3",
     },
     "xi3.v.c.error": {
-        "name": "BMW i3 Charging Error Code",
+        "name": "Charging Error Code",
         "description": "Charging error code",
         "entity_category": EntityCategory.DIAGNOSTIC,
         "category": "bmw_i3",
     },
     "xi3.v.c.failsafetriggers": {
-        "name": "BMW i3 Charging Failsafe Triggers",
+        "name": "Charging Failsafe Triggers",
         "description": "Charging failsafe trigger reason code",
         "entity_category": EntityCategory.DIAGNOSTIC,
         "category": "bmw_i3",
     },
     "xi3.v.c.interruptionreasons": {
-        "name": "BMW i3 Charge Interruption Reasons",
+        "name": "Charge Interruption Reasons",
         "description": "Charging interruption reason code",
         "entity_category": EntityCategory.DIAGNOSTIC,
         "category": "bmw_i3",
     },
     "xi3.v.c.chargeplugstatus": {
-        "name": "BMW i3 Charge Plug Status",
+        "name": "Charge Plug Status",
         "description": "Not connected, Connected or Connected, unlocked",
         "icon": "mdi:ev-plug-ccs2",
         "category": "bmw_i3",
     },
     "xi3.v.c.dc.contactorstatus": {
-        "name": "BMW i3 DC Contactor Status",
+        "name": "DC Contactor Status",
         "description": "open, closed, contacts welded or diagnostics running",
         "icon": "mdi:electric-switch",
         "category": "bmw_i3",
     },
     "xi3.v.c.dc.inprogress": {
-        "name": "BMW i3 DC Charging In Progress",
+        "name": "DC Charging In Progress",
         "description": "DC charging session is in progress",
         "device_class": BinarySensorDeviceClass.BATTERY_CHARGING,
         "category": "bmw_i3",
     },
     "xi3.v.c.pilotsignal": {
-        "name": "BMW i3 Charge Pilot Current",
+        "name": "Charge Pilot Current",
         "description": "Charge rate pilot current received from the EVSE",
         "device_class": SensorDeviceClass.CURRENT,
         "state_class": SensorStateClass.MEASUREMENT,
@@ -240,14 +240,14 @@ BMW_I3_METRICS = {
         "category": "bmw_i3",
     },
     "xi3.v.c.readytocharge": {
-        "name": "BMW i3 Ready to Charge",
+        "name": "Ready to Charge",
         "description": "Vehicle is ready to charge",
         "icon": "mdi:ev-station",
         "device_class": BinarySensorDeviceClass.POWER,
         "category": "bmw_i3",
     },
     "xi3.v.c.temp.gatedriver": {
-        "name": "BMW i3 Charger MOSFET Temperature",
+        "name": "Charger MOSFET Temperature",
         "description": "Temperature of the charger gate-drive MOSFET",
         "device_class": SensorDeviceClass.TEMPERATURE,
         "state_class": SensorStateClass.MEASUREMENT,
@@ -255,7 +255,7 @@ BMW_I3_METRICS = {
         "category": "bmw_i3",
     },
     "xi3.v.c.voltage.dc": {
-        "name": "BMW i3 Charger DC Voltage",
+        "name": "Charger DC Voltage",
         "description": "Charger output voltage during AC charging",
         "device_class": SensorDeviceClass.VOLTAGE,
         "state_class": SensorStateClass.MEASUREMENT,
@@ -263,7 +263,7 @@ BMW_I3_METRICS = {
         "category": "bmw_i3",
     },
     "xi3.v.c.voltage.dc.limit": {
-        "name": "BMW i3 Charger DC Voltage Limit",
+        "name": "Charger DC Voltage Limit",
         "description": "Maximum permitted DC charger voltage",
         "device_class": SensorDeviceClass.VOLTAGE,
         "state_class": SensorStateClass.MEASUREMENT,
@@ -272,7 +272,7 @@ BMW_I3_METRICS = {
     },
     **{
         f"xi3.v.c.voltage.phase{phase}": {
-            "name": f"BMW i3 AC Charger Phase {phase} Voltage",
+            "name": f"AC Charger Phase {phase} Voltage",
             "description": f"Voltage on AC input phase {phase}",
             "device_class": SensorDeviceClass.VOLTAGE,
             "state_class": SensorStateClass.MEASUREMENT,
@@ -282,20 +282,20 @@ BMW_I3_METRICS = {
         for phase in (1, 2, 3)
     },
     "xi3.v.d.chargeport.dc": {
-        "name": "BMW i3 DC Charge Port Cover",
+        "name": "DC Charge Port Cover",
         "description": "Whether the DC charge port cover is open",
         "device_class": BinarySensorDeviceClass.DOOR,
         "entity_category": EntityCategory.DIAGNOSTIC,
         "category": "bmw_i3",
     },
     "xi3.v.e.autorecirc": {
-        "name": "BMW i3 Automatic Air Recirculation",
+        "name": "Automatic Air Recirculation",
         "description": "Ventilation is in automatic recirculation mode",
         "device_class": BinarySensorDeviceClass.RUNNING,
         "category": "bmw_i3",
     },
     "xi3.v.e.obdisalive": {
-        "name": "BMW i3 OBD Bus Alive",
+        "name": "OBD Bus Alive",
         "description": "The vehicle's OBD bus is responding to the i3 module",
         "icon": "mdi:car-connected",
         "device_class": BinarySensorDeviceClass.POWER,
@@ -303,7 +303,7 @@ BMW_I3_METRICS = {
         "category": "bmw_i3",
     },
     "xi3.v.p.tripconsumption": {
-        "name": "BMW i3 Trip Consumption",
+        "name": "Trip Consumption",
         "description": "Trip energy consumption reported by the i3 module",
         "icon": "mdi:battery-minus",
         "device_class": SensorDeviceClass.ENERGY_DISTANCE,
@@ -313,7 +313,7 @@ BMW_I3_METRICS = {
     },
     **{
         f"xi3.v.p.wheel{wheel}_speed": {
-            "name": f"BMW i3 Wheel {wheel} Speed",
+            "name": f"Wheel {wheel} Speed",
             "description": f"Speed reported for wheel {wheel}",
             "device_class": SensorDeviceClass.SPEED,
             "state_class": SensorStateClass.MEASUREMENT,
@@ -323,7 +323,7 @@ BMW_I3_METRICS = {
         for wheel in (1, 2, 3, 4)
     },
     "xi3.v.p.wheel_speed": {
-        "name": "BMW i3 Average Wheel Speed",
+        "name": "Average Wheel Speed",
         "description": "Average of the four wheels",
         "device_class": SensorDeviceClass.SPEED,
         "state_class": SensorStateClass.MEASUREMENT,

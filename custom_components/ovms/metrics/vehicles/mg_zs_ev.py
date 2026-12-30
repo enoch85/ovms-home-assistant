@@ -27,7 +27,7 @@ METRIC_PREFIX = "xmg."
 MG_ZS_EV_METRICS = {
     # Battery system metrics
     "xmg.b.capacity": {
-        "name": "MG ZS-EV Battery Capacity",
+        "name": "Battery Capacity",
         "description": "Battery capacity in kWh",
         "icon": "mdi:battery",
         "device_class": SensorDeviceClass.ENERGY_STORAGE,
@@ -36,21 +36,21 @@ MG_ZS_EV_METRICS = {
         "category": "mg_zs_ev",
     },
     "xmg.b.dod.lower": {
-        "name": "MG ZS-EV Battery DOD Lower",
+        "name": "Battery DOD Lower",
         "description": "Battery depth of discharge lower limit",
         "icon": "mdi:battery-low",
         "state_class": SensorStateClass.MEASUREMENT,
         "category": "mg_zs_ev",
     },
     "xmg.b.dod.upper": {
-        "name": "MG ZS-EV Battery DOD Upper",
+        "name": "Battery DOD Upper",
         "description": "Battery depth of discharge upper limit",
         "icon": "mdi:battery-high",
         "state_class": SensorStateClass.MEASUREMENT,
         "category": "mg_zs_ev",
     },
     "xmg.c.max.dc.charge": {
-        "name": "MG ZS-EV Max DC Charge Power",
+        "name": "Max DC Charge Power",
         "description": "Maximum DC charging power",
         "icon": "mdi:ev-station",
         "device_class": SensorDeviceClass.POWER,
@@ -59,7 +59,7 @@ MG_ZS_EV_METRICS = {
         "category": "mg_zs_ev",
     },
     "xmg.p.avg.consumption": {
-        "name": "MG ZS-EV Average Consumption",
+        "name": "Average Consumption",
         "description": "Average energy consumption",
         "icon": "mdi:gauge",
         # The firmware registers this metric in Wh/km (WattHoursPK), the
@@ -70,7 +70,7 @@ MG_ZS_EV_METRICS = {
         "category": "mg_zs_ev",
     },
     "xmg.p.trip.consumption": {
-        "name": "MG ZS-EV Trip Consumption",
+        "name": "Trip Consumption",
         "description": "Trip energy consumption",
         "icon": "mdi:gauge",
         # The firmware registers this metric in Wh/km (WattHoursPK), the
@@ -82,35 +82,35 @@ MG_ZS_EV_METRICS = {
     },
     # System status metrics
     "xmg.enable.polling": {
-        "name": "MG ZS-EV Polling Enabled",
+        "name": "Polling Enabled",
         "description": "Polling enabled status",
         "icon": "mdi:sync",
         "device_class": BinarySensorDeviceClass.RUNNING,
         "category": "mg_zs_ev",
     },
     "xmg.state.gwm": {
-        "name": "MG ZS-EV GWM State",
+        "name": "GWM State",
         "description": "Gateway module state",
         "icon": "mdi:chip",
         "category": "mg_zs_ev",
         "entity_category": EntityCategory.DIAGNOSTIC,
     },
     "xmg.state.poll": {
-        "name": "MG ZS-EV Poll State",
+        "name": "Poll State",
         "description": "Polling state",
         "icon": "mdi:sync",
         "category": "mg_zs_ev",
         "entity_category": EntityCategory.DIAGNOSTIC,
     },
     "xmg.task.bcm": {
-        "name": "MG ZS-EV BCM Task",
+        "name": "BCM Task",
         "description": "Body control module task state",
         "icon": "mdi:chip",
         "category": "mg_zs_ev",
         "entity_category": EntityCategory.DIAGNOSTIC,
     },
     "xmg.task.gwm": {
-        "name": "MG ZS-EV GWM Task",
+        "name": "GWM Task",
         "description": "Gateway module task state",
         "icon": "mdi:chip",
         "category": "mg_zs_ev",
@@ -118,7 +118,7 @@ MG_ZS_EV_METRICS = {
     },
     # Battery technical metrics
     "xmg.v.bat.coolant.temp": {
-        "name": "MG ZS-EV Battery Coolant Temperature",
+        "name": "Battery Coolant Temperature",
         "description": "Battery coolant temperature",
         "icon": "mdi:thermometer",
         "device_class": SensorDeviceClass.TEMPERATURE,
@@ -127,21 +127,21 @@ MG_ZS_EV_METRICS = {
         "category": "mg_zs_ev",
     },
     "xmg.v.bat.error": {
-        "name": "MG ZS-EV Battery Error",
+        "name": "Battery Error",
         "description": "Battery error code",
         "icon": "mdi:battery-alert",
         "category": "mg_zs_ev",
         "entity_category": EntityCategory.DIAGNOSTIC,
     },
     "xmg.v.bat.resistance": {
-        "name": "MG ZS-EV Battery Resistance",
+        "name": "Battery Resistance",
         "description": "Battery internal resistance",
         "icon": "mdi:resistor",
         "state_class": SensorStateClass.MEASUREMENT,
         "category": "mg_zs_ev",
     },
     "xmg.v.bat.voltage.bms": {
-        "name": "MG ZS-EV BMS Battery Voltage",
+        "name": "BMS Battery Voltage",
         "description": "Battery voltage reported by BMS",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.VOLTAGE,
@@ -151,7 +151,7 @@ MG_ZS_EV_METRICS = {
         "category": "mg_zs_ev",
     },
     "xmg.v.bat.voltage.vcu": {
-        "name": "MG ZS-EV VCU Battery Voltage",
+        "name": "VCU Battery Voltage",
         "description": "Battery voltage reported by VCU",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.VOLTAGE,
@@ -162,7 +162,7 @@ MG_ZS_EV_METRICS = {
     },
     # BMS cell data metrics
     "xmg.v.bms.cell.voltage.max": {
-        "name": "MG ZS-EV Max Cell Voltage",
+        "name": "Max Cell Voltage",
         "description": "Maximum cell voltage",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.VOLTAGE,
@@ -172,7 +172,7 @@ MG_ZS_EV_METRICS = {
         "category": "mg_zs_ev",
     },
     "xmg.v.bms.cell.voltage.min": {
-        "name": "MG ZS-EV Min Cell Voltage",
+        "name": "Min Cell Voltage",
         "description": "Minimum cell voltage",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.VOLTAGE,
@@ -182,21 +182,21 @@ MG_ZS_EV_METRICS = {
         "category": "mg_zs_ev",
     },
     "xmg.v.bms.mainrelay.b": {
-        "name": "MG ZS-EV BMS Main Relay B",
+        "name": "BMS Main Relay B",
         "description": "BMS main relay B status",
         "icon": "mdi:electric-switch",
         "device_class": BinarySensorDeviceClass.POWER,
         "category": "mg_zs_ev",
     },
     "xmg.v.bms.mainrelay.g": {
-        "name": "MG ZS-EV BMS Main Relay G",
+        "name": "BMS Main Relay G",
         "description": "BMS main relay G status",
         "icon": "mdi:electric-switch",
         "device_class": BinarySensorDeviceClass.POWER,
         "category": "mg_zs_ev",
     },
     "xmg.v.bms.mainrelay.p": {
-        "name": "MG ZS-EV BMS Main Relay P",
+        "name": "BMS Main Relay P",
         "description": "BMS main relay P status",
         "icon": "mdi:electric-switch",
         "device_class": BinarySensorDeviceClass.POWER,
@@ -205,14 +205,14 @@ MG_ZS_EV_METRICS = {
     # A plain firmware string ("DD/MM/YY HH:MM:SS", no zone), not a datetime
     # Home Assistant can type, so it stays text.
     "xmg.v.bms.time": {
-        "name": "MG ZS-EV BMS Time",
+        "name": "BMS Time",
         "description": "BMS time",
         "icon": "mdi:clock",
         "category": "mg_zs_ev",
     },
     # DC-DC converter metrics
     "xmg.v.dcdc.load": {
-        "name": "MG ZS-EV DC-DC Converter Load",
+        "name": "DC-DC Converter Load",
         "description": "DC-DC converter load percentage",
         "icon": "mdi:percent",
         "device_class": SensorDeviceClass.POWER_FACTOR,
@@ -222,7 +222,7 @@ MG_ZS_EV_METRICS = {
     },
     # Environmental metrics
     "xmg.v.env.faceoutlet.temp": {
-        "name": "MG ZS-EV Face Outlet Temperature",
+        "name": "Face Outlet Temperature",
         "description": "Face outlet temperature",
         "icon": "mdi:thermometer",
         "device_class": SensorDeviceClass.TEMPERATURE,
@@ -232,14 +232,14 @@ MG_ZS_EV_METRICS = {
     },
     # Ignition and operational state
     "xmg.v.ignition.state": {
-        "name": "MG ZS-EV Ignition State",
+        "name": "Ignition State",
         "description": "Ignition state",
         "icon": "mdi:power",
         "category": "mg_zs_ev",
     },
     # Motor and coolant metrics
     "xmg.v.m.coolant.temp": {
-        "name": "MG ZS-EV Motor Coolant Temperature",
+        "name": "Motor Coolant Temperature",
         "description": "Motor coolant temperature",
         "icon": "mdi:thermometer",
         "device_class": SensorDeviceClass.TEMPERATURE,
@@ -248,7 +248,7 @@ MG_ZS_EV_METRICS = {
         "category": "mg_zs_ev",
     },
     "xmg.v.m.torque": {
-        "name": "MG ZS-EV Motor Torque",
+        "name": "Motor Torque",
         "description": "Motor torque",
         "icon": "mdi:gauge",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -257,7 +257,7 @@ MG_ZS_EV_METRICS = {
     },
     # Radiator and cooling system
     "xmg.v.radiator.fan": {
-        "name": "MG ZS-EV Radiator Fan",
+        "name": "Radiator Fan",
         "description": "Radiator fan status",
         "icon": "mdi:fan",
         "device_class": BinarySensorDeviceClass.RUNNING,
@@ -265,7 +265,7 @@ MG_ZS_EV_METRICS = {
     },
     # SOC and VCU metrics
     "xmg.v.soc.raw": {
-        "name": "MG ZS-EV Raw SOC",
+        "name": "Raw SOC",
         "description": "Raw state of charge percentage",
         "icon": "mdi:battery",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -273,7 +273,7 @@ MG_ZS_EV_METRICS = {
         "category": "mg_zs_ev",
     },
     "xmg.v.vcu.dcdc.input.current": {
-        "name": "MG ZS-EV DCDC Input Current",
+        "name": "DCDC Input Current",
         "description": "DCDC converter input current",
         "icon": "mdi:current-ac",
         "device_class": SensorDeviceClass.CURRENT,
@@ -282,7 +282,7 @@ MG_ZS_EV_METRICS = {
         "category": "mg_zs_ev",
     },
     "xmg.v.vcu.dcdc.input.voltage": {
-        "name": "MG ZS-EV DCDC Input Voltage",
+        "name": "DCDC Input Voltage",
         "description": "DCDC converter input voltage",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.VOLTAGE,
@@ -292,13 +292,13 @@ MG_ZS_EV_METRICS = {
         "category": "mg_zs_ev",
     },
     "xmg.v.vcu.dcdc.mode": {
-        "name": "MG ZS-EV DCDC Mode",
+        "name": "DCDC Mode",
         "description": "DCDC converter mode",
         "icon": "mdi:car-electric",
         "category": "mg_zs_ev",
     },
     "xmg.v.vcu.dcdc.output.current": {
-        "name": "MG ZS-EV DCDC Output Current",
+        "name": "DCDC Output Current",
         "description": "DCDC converter output current",
         "icon": "mdi:current-ac",
         "device_class": SensorDeviceClass.CURRENT,
@@ -307,7 +307,7 @@ MG_ZS_EV_METRICS = {
         "category": "mg_zs_ev",
     },
     "xmg.v.vcu.dcdc.output.voltage": {
-        "name": "MG ZS-EV DCDC Output Voltage",
+        "name": "DCDC Output Voltage",
         "description": "DCDC converter output voltage",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.VOLTAGE,
@@ -317,7 +317,7 @@ MG_ZS_EV_METRICS = {
         "category": "mg_zs_ev",
     },
     "xmg.v.vcu.dcdc.temp": {
-        "name": "MG ZS-EV DCDC Temperature",
+        "name": "DCDC Temperature",
         "description": "DCDC converter temperature",
         "icon": "mdi:thermometer",
         "device_class": SensorDeviceClass.TEMPERATURE,
@@ -327,7 +327,7 @@ MG_ZS_EV_METRICS = {
     },
     # Auth
     "xmg.auth.bcm": {
-        "name": "MG ZS-EV BCM Auth",
+        "name": "BCM Auth",
         "description": "BCM Authorization status",
         "icon": "mdi:security",
         "device_class": BinarySensorDeviceClass.CONNECTIVITY,

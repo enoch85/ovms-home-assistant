@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
 """Regression test for vehicle-specific entity naming.
 
-OVMS publishes many vehicle-specific topics (xvu/*, xsq/*, …) that have no
-explicit metric definition. Those fall back to the prefix pattern in
-``metrics/patterns.py`` whose ``name`` is just the bare vehicle label
-("VW eUP!", "Smart ForTwo", …). ``create_friendly_name`` used to return that
-label verbatim, so every undefined vehicle metric showed up as only
-"VW eUP!" with no descriptor (and collided in the UI).
+Entity names do not contain the vehicle: the device carries that (issue #359).
 
-The fix derives a descriptor from the topic segments after the vehicle prefix,
-so an undefined ``xvu/b/soc`` reads "B Soc (VW eUP!)". This test drives the real
-``EntityNamingService.create_friendly_name`` and checks the fix plus the
-existing naming paths (defined vehicle metric, plain metric) still work.
+OVMS publishes many vehicle-specific topics (xvu/*, xsq/*, …) that have no
+explicit metric definition. Those fall back to a pattern in
+``metrics/patterns.py`` whose ``name`` says nothing about the metric: the bare
+vehicle label ("VW eUP!", "Smart ForTwo", …) or a word such as "Power". They are
+named after the topic segments behind the vehicle prefix instead, so an
+undefined ``xvu/b/soc`` reads "B Soc". This test drives the real
+``EntityNamingService.create_friendly_name``.
 
 Run standalone:  python3 scripts/tests/test_vehicle_entity_naming.py
 Exits non-zero on failure.
@@ -50,8 +48,10 @@ def main():
     label_pattern = {"name": "VW eUP!", "category": "vw_eup"}
     _check(
         "undefined xvu metric gets a descriptor",
-        svc.create_friendly_name(_parts(topic), label_pattern, topic, "xvu_b_soc"),
-        "B Soc (VW eUP!)",
+        svc.create_friendly_name(
+            _parts(topic), label_pattern, topic, "xvu_b_soc", metric_defined=False
+        ),
+        "B Soc",
         results,
     )
 
@@ -60,23 +60,23 @@ def main():
     _check(
         "undefined xsq metric gets a descriptor",
         svc.create_friendly_name(
-            _parts(topic2), {"name": "Smart ForTwo"}, topic2, "xsq_bms_amps"
+            _parts(topic2),
+            {"name": "Smart ForTwo"},
+            topic2,
+            "xsq_bms_amps",
+            metric_defined=False,
         ),
-        "Bms Amps (Smart ForTwo)",
+        "Bms Amps",
         results,
     )
 
-    # 3) A DEFINED vehicle metric (name carries the label prefix) is unchanged.
-    topic3 = "ovms/u/eup/metric/xvu/b/soh/total"
+    # 3) A DEFINED vehicle metric keeps the name of its definition, plus the
+    #    number of the module it is about.
+    topic3 = "ovms/u/eup/metric/xvu/b/hist/soh/mod/03"
     _check(
-        "defined vehicle metric keeps its name + single suffix",
-        svc.create_friendly_name(
-            _parts(topic3),
-            {"name": "VW eUP! Battery Total Age"},
-            topic3,
-            "x",
-        ),
-        "Battery Total Age (VW eUP!)",
+        "defined vehicle metric keeps its name + module number",
+        svc.create_friendly_name(_parts(topic3), {"name": "Module SOH"}, topic3, "x"),
+        "Module SOH 03",
         results,
     )
 
@@ -85,13 +85,13 @@ def main():
     _check(
         "a vehicle's status metric keeps its own name",
         svc.create_friendly_name(
-            _parts(topic3b), {"name": "Renault Twizy Battery Status"}, topic3b, "x"
+            _parts(topic3b), {"name": "Battery Status"}, topic3b, "x"
         ),
-        "Battery Status (Renault Twizy)",
+        "Battery Status",
         results,
     )
 
-    # 4) A plain (non-vehicle) metric is untouched (no suffix).
+    # 4) A plain (non-vehicle) metric is untouched.
     topic4 = "ovms/u/eup/metric/v/b/soc"
     _check(
         "plain metric name is returned unchanged",
@@ -120,7 +120,7 @@ def main():
         svc.create_friendly_name(
             _parts(topic6), generic_power, topic6, "x", metric_defined=False
         ),
-        "V Charge Bcb Power (Smart ForTwo)",
+        "V Charge Bcb Power",
         results,
     )
 
@@ -140,12 +140,12 @@ def main():
         "defined vehicle metric is unaffected by the new parameter",
         svc.create_friendly_name(
             _parts(topic6),
-            {"name": "Smart ForTwo BCB Mains Power"},
+            {"name": "BCB Mains Power"},
             topic6,
             "x",
             metric_defined=True,
         ),
-        "BCB Mains Power (Smart ForTwo)",
+        "BCB Mains Power",
         results,
     )
 

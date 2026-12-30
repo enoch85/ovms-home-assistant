@@ -31,7 +31,7 @@ METRIC_PREFIX = "xrt."
 RENAULT_TWIZY_METRICS = {
     # Battery metrics
     "xrt.b.energy.avail": {
-        "name": "Renault Twizy Available Energy",
+        "name": "Available Energy",
         "description": "Available energy in battery",
         "icon": "mdi:battery",
         "device_class": SensorDeviceClass.ENERGY_STORAGE,
@@ -40,7 +40,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.b.energy.full": {
-        "name": "Renault Twizy Total Energy",
+        "name": "Total Energy",
         "description": "Total energy capacity of battery",
         "icon": "mdi:battery",
         "device_class": SensorDeviceClass.ENERGY_STORAGE,
@@ -49,7 +49,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.b.u.soc.max": {
-        "name": "Renault Twizy SOC Maximum",
+        "name": "SOC Maximum",
         "description": "Maximum state of charge",
         "icon": "mdi:battery-high",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -57,7 +57,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.b.u.soc.min": {
-        "name": "Renault Twizy SOC Minimum",
+        "name": "SOC Minimum",
         "description": "Minimum state of charge",
         "icon": "mdi:battery-low",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -65,7 +65,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.b.u.temp.max": {
-        "name": "Renault Twizy Battery Temp Maximum",
+        "name": "Battery Temp Maximum",
         "description": "Maximum battery temperature",
         "icon": "mdi:thermometer-high",
         "device_class": SensorDeviceClass.TEMPERATURE,
@@ -74,7 +74,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.b.u.temp.min": {
-        "name": "Renault Twizy Battery Temp Minimum",
+        "name": "Battery Temp Minimum",
         "description": "Minimum battery temperature",
         "icon": "mdi:thermometer-low",
         "device_class": SensorDeviceClass.TEMPERATURE,
@@ -83,7 +83,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.b.u.volt.max": {
-        "name": "Renault Twizy Battery Voltage Maximum",
+        "name": "Battery Voltage Maximum",
         "description": "Maximum battery voltage",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.VOLTAGE,
@@ -93,7 +93,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.b.u.volt.min": {
-        "name": "Renault Twizy Battery Voltage Minimum",
+        "name": "Battery Voltage Minimum",
         "description": "Minimum battery voltage",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.VOLTAGE,
@@ -104,7 +104,7 @@ RENAULT_TWIZY_METRICS = {
     },
     # BMS metrics
     "xrt.bms.balancetime": {
-        "name": "Renault Twizy BMS Balance Time",
+        "name": "BMS Balance Time",
         "description": "Battery balancing time",
         "icon": "mdi:battery-sync",
         "device_class": SensorDeviceClass.DURATION,
@@ -113,14 +113,14 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.bms.balancing": {
-        "name": "Renault Twizy BMS Balancing",
+        "name": "BMS Balancing",
         "description": "Battery balancing active",
         "icon": "mdi:battery-sync",
         "device_class": BinarySensorDeviceClass.RUNNING,
         "category": "renault_twizy",
     },
     "xrt.bms.error": {
-        "name": "Renault Twizy BMS Error",
+        "name": "BMS Error",
         "description": "BMS error code",
         "icon": "mdi:alert-circle",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -128,7 +128,7 @@ RENAULT_TWIZY_METRICS = {
         "entity_category": EntityCategory.DIAGNOSTIC,
     },
     "xrt.bms.state1": {
-        "name": "Renault Twizy BMS State 1",
+        "name": "BMS State 1",
         "description": "BMS state parameter 1",
         "icon": "mdi:information",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -136,7 +136,7 @@ RENAULT_TWIZY_METRICS = {
         "entity_category": EntityCategory.DIAGNOSTIC,
     },
     "xrt.bms.state2": {
-        "name": "Renault Twizy BMS State 2",
+        "name": "BMS State 2",
         "description": "BMS state parameter 2",
         "icon": "mdi:information",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -144,7 +144,7 @@ RENAULT_TWIZY_METRICS = {
         "entity_category": EntityCategory.DIAGNOSTIC,
     },
     "xrt.bms.temp": {
-        "name": "Renault Twizy BMS Temperature",
+        "name": "BMS Temperature",
         "description": "BMS temperature",
         "icon": "mdi:thermometer",
         "device_class": SensorDeviceClass.TEMPERATURE,
@@ -153,7 +153,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.bms.type": {
-        "name": "Renault Twizy BMS Type",
+        "name": "BMS Type",
         "description": "BMS type identifier",
         "icon": "mdi:identifier",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -162,7 +162,7 @@ RENAULT_TWIZY_METRICS = {
     },
     # Configuration metrics
     "xrt.cfg.applied": {
-        "name": "Renault Twizy Config Applied",
+        "name": "Config Applied",
         "description": "Configuration applied status",
         "icon": "mdi:check-circle",
         "device_class": BinarySensorDeviceClass.POWER,
@@ -170,7 +170,7 @@ RENAULT_TWIZY_METRICS = {
         "entity_category": EntityCategory.DIAGNOSTIC,
     },
     "xrt.cfg.base": {
-        "name": "Renault Twizy Config Base",
+        "name": "Config Base",
         "description": "Configuration base parameter",
         "icon": "mdi:tune",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -178,21 +178,21 @@ RENAULT_TWIZY_METRICS = {
         "entity_category": EntityCategory.DIAGNOSTIC,
     },
     "xrt.cfg.profile": {
-        "name": "Renault Twizy Config Profile",
+        "name": "Config Profile",
         "description": "Configuration profile parameters",
         "icon": "mdi:tune-vertical",
         "category": "renault_twizy",
         "entity_category": EntityCategory.DIAGNOSTIC,
     },
     "xrt.cfg.type": {
-        "name": "Renault Twizy Config Type",
+        "name": "Config Type",
         "description": "Configuration vehicle type",
         "icon": "mdi:car-electric",
         "category": "renault_twizy",
         "entity_category": EntityCategory.DIAGNOSTIC,
     },
     "xrt.cfg.unsaved": {
-        "name": "Renault Twizy Config Unsaved",
+        "name": "Config Unsaved",
         "description": "Unsaved configuration changes",
         "icon": "mdi:content-save-alert",
         "device_class": BinarySensorDeviceClass.PROBLEM,
@@ -200,7 +200,7 @@ RENAULT_TWIZY_METRICS = {
         "entity_category": EntityCategory.DIAGNOSTIC,
     },
     "xrt.cfg.user": {
-        "name": "Renault Twizy Config User",
+        "name": "Config User",
         "description": "User configuration parameter",
         "icon": "mdi:account-cog",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -208,7 +208,7 @@ RENAULT_TWIZY_METRICS = {
         "entity_category": EntityCategory.DIAGNOSTIC,
     },
     "xrt.cfg.ws": {
-        "name": "Renault Twizy Config WS",
+        "name": "Config WS",
         "description": "WS configuration parameter",
         "icon": "mdi:tune",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -217,7 +217,7 @@ RENAULT_TWIZY_METRICS = {
     },
     # Inverter metrics
     "xrt.i.cur.act": {
-        "name": "Renault Twizy Inverter Current",
+        "name": "Inverter Current",
         "description": "Inverter actual current",
         "icon": "mdi:current-ac",
         "device_class": SensorDeviceClass.CURRENT,
@@ -226,21 +226,21 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.i.frq.output": {
-        "name": "Renault Twizy Inverter Frequency",
+        "name": "Inverter Frequency",
         "description": "Inverter output frequency",
         "icon": "mdi:sine-wave",
         "state_class": SensorStateClass.MEASUREMENT,
         "category": "renault_twizy",
     },
     "xrt.i.frq.slip": {
-        "name": "Renault Twizy Inverter Slip",
+        "name": "Inverter Slip",
         "description": "Inverter slip frequency",
         "icon": "mdi:sine-wave",
         "state_class": SensorStateClass.MEASUREMENT,
         "category": "renault_twizy",
     },
     "xrt.i.pwr.act": {
-        "name": "Renault Twizy Inverter Power",
+        "name": "Inverter Power",
         "description": "Inverter actual power",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.POWER,
@@ -249,28 +249,28 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.i.trq.act": {
-        "name": "Renault Twizy Actual Torque",
+        "name": "Actual Torque",
         "description": "Actual motor torque",
         "icon": "mdi:gauge",
         "state_class": SensorStateClass.MEASUREMENT,
         "category": "renault_twizy",
     },
     "xrt.i.trq.demand": {
-        "name": "Renault Twizy Torque Demand",
+        "name": "Torque Demand",
         "description": "Demanded motor torque",
         "icon": "mdi:gauge",
         "state_class": SensorStateClass.MEASUREMENT,
         "category": "renault_twizy",
     },
     "xrt.i.trq.limit": {
-        "name": "Renault Twizy Torque Limit",
+        "name": "Torque Limit",
         "description": "Motor torque limit",
         "icon": "mdi:gauge",
         "state_class": SensorStateClass.MEASUREMENT,
         "category": "renault_twizy",
     },
     "xrt.i.vlt.act": {
-        "name": "Renault Twizy Inverter Voltage",
+        "name": "Inverter Voltage",
         "description": "Inverter actual voltage",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.VOLTAGE,
@@ -280,7 +280,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.i.vlt.bat": {
-        "name": "Renault Twizy Inverter Battery Voltage",
+        "name": "Inverter Battery Voltage",
         "description": "Inverter battery voltage",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.VOLTAGE,
@@ -290,7 +290,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.i.vlt.cap": {
-        "name": "Renault Twizy Inverter Cap",
+        "name": "Inverter Cap",
         "description": "Inverter capacitor current",
         "icon": "mdi:current-ac",
         "device_class": SensorDeviceClass.CURRENT,
@@ -299,7 +299,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.i.vlt.mod": {
-        "name": "Renault Twizy Voltage Modulation",
+        "name": "Voltage Modulation",
         "description": "Inverter voltage modulation",
         "icon": "mdi:sine-wave",
         "device_class": SensorDeviceClass.POWER_FACTOR,
@@ -309,7 +309,7 @@ RENAULT_TWIZY_METRICS = {
     },
     # Module version
     "xrt.m.version": {
-        "name": "Renault Twizy Module Version",
+        "name": "Module Version",
         "description": "Twizy module software version",
         "icon": "mdi:tag-text",
         "category": "renault_twizy",
@@ -317,7 +317,7 @@ RENAULT_TWIZY_METRICS = {
     },
     # Vehicle statistics
     "xrt.p.stats.acc.dist": {
-        "name": "Renault Twizy Acceleration Distance",
+        "name": "Acceleration Distance",
         "description": "Distance covered during acceleration",
         "icon": "mdi:map-marker-distance",
         "device_class": SensorDeviceClass.DISTANCE,
@@ -327,7 +327,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.p.stats.acc.recd": {
-        "name": "Renault Twizy Acceleration Energy Recovered",
+        "name": "Acceleration Energy Recovered",
         "description": "Energy recovered during acceleration",
         "icon": "mdi:battery-plus",
         "device_class": SensorDeviceClass.ENERGY,
@@ -336,7 +336,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.p.stats.acc.spdavg": {
-        "name": "Renault Twizy Average Acceleration",
+        "name": "Average Acceleration",
         "description": "Average acceleration speed",
         "icon": "mdi:speedometer",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -344,7 +344,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.p.stats.acc.used": {
-        "name": "Renault Twizy Acceleration Energy Used",
+        "name": "Acceleration Energy Used",
         "description": "Energy used during acceleration",
         "icon": "mdi:battery-minus",
         "device_class": SensorDeviceClass.ENERGY,
@@ -353,7 +353,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.p.stats.cst.dist": {
-        "name": "Renault Twizy Constant Speed Distance",
+        "name": "Constant Speed Distance",
         "description": "Distance covered at constant speed",
         "icon": "mdi:map-marker-distance",
         "device_class": SensorDeviceClass.DISTANCE,
@@ -363,7 +363,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.p.stats.cst.recd": {
-        "name": "Renault Twizy Constant Speed Energy Recovered",
+        "name": "Constant Speed Energy Recovered",
         "description": "Energy recovered at constant speed",
         "icon": "mdi:battery-plus",
         "device_class": SensorDeviceClass.ENERGY,
@@ -372,7 +372,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.p.stats.cst.spdavg": {
-        "name": "Renault Twizy Average Speed",
+        "name": "Average Speed",
         "description": "Average constant speed",
         "icon": "mdi:speedometer",
         "device_class": SensorDeviceClass.SPEED,
@@ -381,7 +381,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.p.stats.cst.used": {
-        "name": "Renault Twizy Constant Speed Energy Used",
+        "name": "Constant Speed Energy Used",
         "description": "Energy used at constant speed",
         "icon": "mdi:battery-minus",
         "device_class": SensorDeviceClass.ENERGY,
@@ -390,7 +390,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.p.stats.dec.dist": {
-        "name": "Renault Twizy Deceleration Distance",
+        "name": "Deceleration Distance",
         "description": "Distance covered during deceleration",
         "icon": "mdi:map-marker-distance",
         "device_class": SensorDeviceClass.DISTANCE,
@@ -400,7 +400,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.p.stats.dec.recd": {
-        "name": "Renault Twizy Deceleration Energy Recovered",
+        "name": "Deceleration Energy Recovered",
         "description": "Energy recovered during deceleration",
         "icon": "mdi:battery-plus",
         "device_class": SensorDeviceClass.ENERGY,
@@ -409,7 +409,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.p.stats.dec.spdavg": {
-        "name": "Renault Twizy Average Deceleration",
+        "name": "Average Deceleration",
         "description": "Average deceleration speed",
         "icon": "mdi:speedometer",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -417,7 +417,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.p.stats.dec.used": {
-        "name": "Renault Twizy Deceleration Energy Used",
+        "name": "Deceleration Energy Used",
         "description": "Energy used during deceleration",
         "icon": "mdi:battery-minus",
         "device_class": SensorDeviceClass.ENERGY,
@@ -426,7 +426,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.p.stats.ldn.dist": {
-        "name": "Renault Twizy Downhill Distance",
+        "name": "Downhill Distance",
         "description": "Distance covered going downhill",
         "icon": "mdi:map-marker-distance",
         "device_class": SensorDeviceClass.DISTANCE,
@@ -436,7 +436,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.p.stats.ldn.hsum": {
-        "name": "Renault Twizy Downhill Elevation",
+        "name": "Downhill Elevation",
         "description": "Total downhill elevation",
         "icon": "mdi:elevation-decline",
         "device_class": SensorDeviceClass.DISTANCE,
@@ -445,7 +445,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.p.stats.ldn.recd": {
-        "name": "Renault Twizy Downhill Energy Recovered",
+        "name": "Downhill Energy Recovered",
         "description": "Energy recovered going downhill",
         "icon": "mdi:battery-plus",
         "device_class": SensorDeviceClass.ENERGY,
@@ -454,7 +454,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.p.stats.ldn.used": {
-        "name": "Renault Twizy Downhill Energy Used",
+        "name": "Downhill Energy Used",
         "description": "Energy used going downhill",
         "icon": "mdi:battery-minus",
         "device_class": SensorDeviceClass.ENERGY,
@@ -463,7 +463,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.p.stats.lup.dist": {
-        "name": "Renault Twizy Uphill Distance",
+        "name": "Uphill Distance",
         "description": "Distance covered going uphill",
         "icon": "mdi:map-marker-distance",
         "device_class": SensorDeviceClass.DISTANCE,
@@ -473,7 +473,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.p.stats.lup.hsum": {
-        "name": "Renault Twizy Uphill Elevation",
+        "name": "Uphill Elevation",
         "description": "Total uphill elevation",
         "icon": "mdi:elevation-rise",
         "device_class": SensorDeviceClass.DISTANCE,
@@ -482,7 +482,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.p.stats.lup.recd": {
-        "name": "Renault Twizy Uphill Energy Recovered",
+        "name": "Uphill Energy Recovered",
         "description": "Energy recovered going uphill",
         "icon": "mdi:battery-plus",
         "device_class": SensorDeviceClass.ENERGY,
@@ -491,7 +491,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.p.stats.lup.used": {
-        "name": "Renault Twizy Uphill Energy Used",
+        "name": "Uphill Energy Used",
         "description": "Energy used going uphill",
         "icon": "mdi:battery-minus",
         "device_class": SensorDeviceClass.ENERGY,
@@ -502,7 +502,7 @@ RENAULT_TWIZY_METRICS = {
     # SEVCON monitor series; the firmware registers them in kW and Nm
     # (rt_sevcon_mon.cpp)
     "xrt.s.b.pwr.drv": {
-        "name": "Renault Twizy Battery Power Drive Scale",
+        "name": "Battery Power Drive Scale",
         "description": "Battery drive power scale factor",
         "icon": "mdi:scale-balance",
         "device_class": SensorDeviceClass.POWER,
@@ -511,7 +511,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.s.b.pwr.rec": {
-        "name": "Renault Twizy Battery Power Recovery Scale",
+        "name": "Battery Power Recovery Scale",
         "description": "Battery recovery power scale factor",
         "icon": "mdi:scale-balance",
         "device_class": SensorDeviceClass.POWER,
@@ -520,7 +520,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.s.m.trq.drv": {
-        "name": "Renault Twizy Motor Torque Drive Scale",
+        "name": "Motor Torque Drive Scale",
         "description": "Motor drive torque scale factor",
         "icon": "mdi:scale-balance",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -528,7 +528,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.s.m.trq.rec": {
-        "name": "Renault Twizy Motor Torque Recovery Scale",
+        "name": "Motor Torque Recovery Scale",
         "description": "Motor recovery torque scale factor",
         "icon": "mdi:scale-balance",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -537,28 +537,28 @@ RENAULT_TWIZY_METRICS = {
     },
     # Vehicle alerts and status
     "xrt.v.b.alert.12v": {
-        "name": "Renault Twizy 12V Alert",
+        "name": "12V Alert",
         "description": "12V battery alert",
         "icon": "mdi:car-battery",
         "device_class": BinarySensorDeviceClass.PROBLEM,
         "category": "renault_twizy",
     },
     "xrt.v.b.alert.batt": {
-        "name": "Renault Twizy Battery Alert",
+        "name": "Battery Alert",
         "description": "Main battery alert",
         "icon": "mdi:battery-alert",
         "device_class": BinarySensorDeviceClass.PROBLEM,
         "category": "renault_twizy",
     },
     "xrt.v.b.alert.temp": {
-        "name": "Renault Twizy Temperature Alert",
+        "name": "Temperature Alert",
         "description": "Battery temperature alert",
         "icon": "mdi:thermometer-alert",
         "device_class": BinarySensorDeviceClass.PROBLEM,
         "category": "renault_twizy",
     },
     "xrt.v.b.status": {
-        "name": "Renault Twizy Battery Status",
+        "name": "Battery Status",
         "description": "Battery status code",
         "icon": "mdi:information",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -566,7 +566,7 @@ RENAULT_TWIZY_METRICS = {
         "entity_category": EntityCategory.DIAGNOSTIC,
     },
     "xrt.v.c.status": {
-        "name": "Renault Twizy Charger Status",
+        "name": "Charger Status",
         "description": "Charger status code",
         "icon": "mdi:information",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -574,7 +574,7 @@ RENAULT_TWIZY_METRICS = {
         "entity_category": EntityCategory.DIAGNOSTIC,
     },
     "xrt.v.e.locked.speed": {
-        "name": "Renault Twizy Locked Speed",
+        "name": "Locked Speed",
         "description": "Speed when the vehicle was locked",
         "icon": "mdi:speedometer",
         "device_class": SensorDeviceClass.SPEED,
@@ -583,7 +583,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.v.e.valet.odo": {
-        "name": "Renault Twizy Valet Odometer",
+        "name": "Valet Odometer",
         "description": "Odometer reading when valet mode was activated",
         "icon": "mdi:car-key",
         "device_class": SensorDeviceClass.DISTANCE,
@@ -593,7 +593,7 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.v.i.status": {
-        "name": "Renault Twizy Inverter Status",
+        "name": "Inverter Status",
         "description": "Inverter status code",
         "icon": "mdi:information",
         "state_class": SensorStateClass.MEASUREMENT,

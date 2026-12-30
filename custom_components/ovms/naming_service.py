@@ -16,28 +16,21 @@ class EntityNamingService:
         self.config = config
         self.vehicle_id = config.get("vehicle_id", "")
 
-    def _vehicle_topic_descriptor(self, parts: Optional[List[str]]) -> Optional[str]:
+    def _vehicle_topic_descriptor(self, parts: List[str]) -> str:
         """Name a vehicle-specific topic from its segments after the prefix.
 
         Args:
             parts: Topic segments after the vehicle id
 
         Returns:
-            e.g. "V Charge Bcb Power (Smart ForTwo)" for
-            ["metric", "xsq", "v", "charge", "bcb", "power"], or None when the
+            e.g. "V Charge Bcb Power" for
+            ["metric", "xsq", "v", "charge", "bcb", "power"], or "" when the
             topic carries no vehicle prefix or nothing follows it.
         """
-        tail: List[str] = []
-        vehicle_label = None
-        for part in parts or []:
-            if vehicle_label is not None:
-                tail.append(part)
-            else:
-                vehicle_label = VEHICLE_TOPIC_PREFIXES.get(part)
-        if not tail:
-            return None
-        descriptor = " ".join(tail).replace("_", " ").title()
-        return f"{descriptor} ({vehicle_label})"
+        for index, part in enumerate(parts):
+            if part in VEHICLE_TOPIC_PREFIXES:
+                return " ".join(parts[index + 1 :]).replace("_", " ").title()
+        return ""
 
     def create_friendly_name(
         self,
@@ -59,7 +52,7 @@ class EntityNamingService:
                 this metric
 
         Returns:
-            The entity name; vehicle-specific metrics end in "(Make Model)".
+            The entity name, without the vehicle: the device carries that.
         """
         # A generic pattern names every topic it matches identically and knows
         # nothing about the vehicle, so an undefined vehicle-specific metric
@@ -70,29 +63,8 @@ class EntityNamingService:
             if descriptor:
                 return descriptor
 
-        # For vehicle-specific metrics, prioritize the metric name from definitions
         if metric_info and "name" in metric_info:
             base_name = metric_info["name"]
-
-            # Strip any leading vehicle prefix and move it to the end
-            for vehicle_label in VEHICLE_TOPIC_PREFIXES.values():
-                if base_name.startswith(vehicle_label + " "):
-                    base_name = base_name[len(vehicle_label) + 1 :]
-                    # If topic ends with a number (like /03), append it
-                    if topic and topic.split("/")[-1].isdigit():
-                        module_number = topic.split("/")[-1]
-                        return f"{base_name} {module_number} ({vehicle_label})"
-                    return f"{base_name} ({vehicle_label})"
-
-            # A prefix-pattern match (a vehicle-specific topic with no specific
-            # metric definition) leaves base_name as just the bare vehicle label,
-            # e.g. "VW eUP!". Derive a descriptor from the topic segments after
-            # the vehicle prefix so the entity reads "B Soc (VW eUP!)" instead of
-            # only "VW eUP!" repeated across every undefined metric.
-            if base_name in VEHICLE_TOPIC_PREFIXES.values():
-                descriptor = self._vehicle_topic_descriptor(parts)
-                if descriptor:
-                    return descriptor
 
             # If topic ends with a number (like /03), append it to the name
             if topic and topic.split("/")[-1].isdigit():
@@ -100,20 +72,6 @@ class EntityNamingService:
                 return f"{base_name} {module_number}"
 
             return base_name
-
-        for prefix_key, vehicle_label in VEHICLE_TOPIC_PREFIXES.items():
-            has_prefix = (
-                any(p == prefix_key for p in parts) if parts else (prefix_key in topic)
-            )
-            if has_prefix:
-                if parts and len(parts) > 0:
-                    last_part = parts[-1].replace("_", " ").title()
-                    return f"{last_part} ({vehicle_label})"
-                return (
-                    f"{raw_name.replace('_', ' ').title()} ({vehicle_label})"
-                    if raw_name
-                    else f"Sensor ({vehicle_label})"
-                )
 
         # Standard handling for other metrics - extract meaningful names from parts
         if parts and len(parts) > 0:

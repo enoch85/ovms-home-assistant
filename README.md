@@ -299,7 +299,7 @@ After setup, entities will be created for your vehicle metrics. These include:
 - **Status**: Connection state, operational parameters
 - **Vehicle-specific**: Other metrics specific to your vehicle model
 
-Metrics the integration has no definition for (new firmware metrics, vehicles without dedicated support) still become entities: the name is derived from the topic, with the make/model as a suffix where the vehicle is known (e.g. `V Charge Bcb Power (Smart ForTwo)`), and the unit comes from the module.
+Metrics the integration has no definition for (new firmware metrics, vehicles without dedicated support) still become entities: the name is derived from the topic (e.g. `V Charge Bcb Power`), and the unit comes from the module.
 
 Entities are grouped under a device representing your vehicle, identified by the vehicle ID.
 

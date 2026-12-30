@@ -31,14 +31,14 @@ METRIC_PREFIX = "xiq."
 # Ioniq 5 / EV6 specific metrics.
 HYUNDAI_IONIQ5_METRICS = {
     "xiq.m.version": {
-        "name": "Ioniq 5 / EV6 Module Version",
+        "name": "Module Version",
         "description": "Vehicle module firmware version and build time",
         "icon": "mdi:information-outline",
         "entity_category": EntityCategory.DIAGNOSTIC,
         "category": "hyundai_ioniq5",
     },
     "xiq.v.b.c.voltage.max": {
-        "name": "Ioniq 5 / EV6 Maximum Cell Voltage",
+        "name": "Maximum Cell Voltage",
         "description": "Highest battery cell voltage",
         "icon": "mdi:battery-high",
         "device_class": SensorDeviceClass.VOLTAGE,
@@ -48,7 +48,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.v.b.c.voltage.min": {
-        "name": "Ioniq 5 / EV6 Minimum Cell Voltage",
+        "name": "Minimum Cell Voltage",
         "description": "Lowest battery cell voltage",
         "icon": "mdi:battery-low",
         "device_class": SensorDeviceClass.VOLTAGE,
@@ -58,21 +58,21 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.v.b.c.voltage.max.no": {
-        "name": "Ioniq 5 / EV6 Maximum Cell Voltage Number",
+        "name": "Maximum Cell Voltage Number",
         "description": "Number of the cell with the highest voltage",
         "icon": "mdi:counter",
         "state_class": SensorStateClass.MEASUREMENT,
         "category": "hyundai_ioniq5",
     },
     "xiq.v.b.c.voltage.min.no": {
-        "name": "Ioniq 5 / EV6 Minimum Cell Voltage Number",
+        "name": "Minimum Cell Voltage Number",
         "description": "Number of the cell with the lowest voltage",
         "icon": "mdi:counter",
         "state_class": SensorStateClass.MEASUREMENT,
         "category": "hyundai_ioniq5",
     },
     "xiq.v.b.c.det.min": {
-        "name": "Ioniq 5 / EV6 Minimum Cell Deterioration",
+        "name": "Minimum Cell Deterioration",
         "description": "Lowest battery cell deterioration",
         "icon": "mdi:alert-circle-outline",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -80,21 +80,21 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.v.b.c.det.max.no": {
-        "name": "Ioniq 5 / EV6 Cell Deterioration Maximum Number",
+        "name": "Cell Deterioration Maximum Number",
         "description": "Number of the cell with the highest deterioration value",
         "icon": "mdi:counter",
         "state_class": SensorStateClass.MEASUREMENT,
         "category": "hyundai_ioniq5",
     },
     "xiq.v.b.c.det.min.no": {
-        "name": "Ioniq 5 / EV6 Cell Deterioration Minimum Number",
+        "name": "Cell Deterioration Minimum Number",
         "description": "Number of the cell with the lowest deterioration value",
         "icon": "mdi:counter",
         "state_class": SensorStateClass.MEASUREMENT,
         "category": "hyundai_ioniq5",
     },
     "xiq.b.min.temp": {
-        "name": "Ioniq 5 / EV6 Minimum Battery Temperature",
+        "name": "Minimum Battery Temperature",
         "description": "Lowest battery temperature",
         "icon": "mdi:thermometer-low",
         "device_class": SensorDeviceClass.TEMPERATURE,
@@ -103,7 +103,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.b.max.temp": {
-        "name": "Ioniq 5 / EV6 Maximum Battery Temperature",
+        "name": "Maximum Battery Temperature",
         "description": "Highest battery temperature",
         "icon": "mdi:thermometer-high",
         "device_class": SensorDeviceClass.TEMPERATURE,
@@ -112,7 +112,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.b.inlet.temp": {
-        "name": "Ioniq 5 / EV6 Battery Inlet Temperature",
+        "name": "Battery Inlet Temperature",
         "description": "Battery coolant inlet temperature",
         "icon": "mdi:thermometer",
         "device_class": SensorDeviceClass.TEMPERATURE,
@@ -121,7 +121,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.b.heat1.temp": {
-        "name": "Ioniq 5 / EV6 Battery Heater Temperature",
+        "name": "Battery Heater Temperature",
         "description": "Battery heater temperature",
         "icon": "mdi:thermometer",
         "device_class": SensorDeviceClass.TEMPERATURE,
@@ -130,7 +130,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.b.bms.soc": {
-        "name": "Ioniq 5 / EV6 BMS State of Charge",
+        "name": "BMS State of Charge",
         "description": "Battery state of charge reported by the BMS",
         "icon": "mdi:battery",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -138,7 +138,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.b.aux.soc": {
-        "name": "Ioniq 5 / EV6 Auxiliary Battery State of Charge",
+        "name": "Auxiliary Battery State of Charge",
         "description": "Auxiliary battery state of charge",
         "icon": "mdi:car-battery",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -146,21 +146,21 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.b.bms.relay": {
-        "name": "Ioniq 5 / EV6 BMS Relay",
+        "name": "BMS Relay",
         "description": "High-voltage battery relay engaged",
         "icon": "mdi:electric-switch",
         "device_class": BinarySensorDeviceClass.POWER,
         "category": "hyundai_ioniq5",
     },
     "xiq.b.bms.ignition": {
-        "name": "Ioniq 5 / EV6 BMS Ignition",
+        "name": "BMS Ignition",
         "description": "Battery management ignition signal",
         "icon": "mdi:power",
         "device_class": BinarySensorDeviceClass.POWER,
         "category": "hyundai_ioniq5",
     },
     "xiq.b.bms.power.avail": {
-        "name": "Ioniq 5 / EV6 BMS Available Charging Power",
+        "name": "BMS Available Charging Power",
         "description": "Power the BMS makes available for charging",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.POWER,
@@ -169,7 +169,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.v.b.ccap": {
-        "name": "Ioniq 5 / EV6 Calculated Battery Capacity",
+        "name": "Calculated Battery Capacity",
         "description": "Calculated battery capacity",
         "icon": "mdi:battery",
         "device_class": SensorDeviceClass.ENERGY_STORAGE,
@@ -179,7 +179,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.c.power": {
-        "name": "Ioniq 5 / EV6 Charge Power",
+        "name": "Charge Power",
         "description": "Battery charge or discharge power",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.POWER,
@@ -188,7 +188,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.c.speed": {
-        "name": "Ioniq 5 / EV6 Charge Speed Estimate",
+        "name": "Charge Speed Estimate",
         "description": (
             "Estimated range gained per hour while charging, derived from "
             "charge power and consumption. This is not road speed; use the "
@@ -201,7 +201,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.v.c.current.req": {
-        "name": "Ioniq 5 / EV6 Requested Charging Current",
+        "name": "Requested Charging Current",
         "description": "Charging current requested by the vehicle",
         "icon": "mdi:current-ac",
         "device_class": SensorDeviceClass.CURRENT,
@@ -210,7 +210,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.obc.pilot.duty": {
-        "name": "Ioniq 5 / EV6 OBC Pilot Duty",
+        "name": "OBC Pilot Duty",
         "description": "On-board charger pilot signal duty cycle",
         "icon": "mdi:sine-wave",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -218,14 +218,14 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.obc.timer.enabled": {
-        "name": "Ioniq 5 / EV6 OBC Timer Enabled",
+        "name": "OBC Timer Enabled",
         "description": "On-board charger timer enabled",
         "icon": "mdi:timer",
         "device_class": BinarySensorDeviceClass.RUNNING,
         "category": "hyundai_ioniq5",
     },
     "xiq.ldc.out.volt": {
-        "name": "Ioniq 5 / EV6 DC-DC Output Voltage",
+        "name": "DC-DC Output Voltage",
         "description": "Low-voltage DC-DC converter output voltage",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.VOLTAGE,
@@ -235,7 +235,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.ldc.in.volt": {
-        "name": "Ioniq 5 / EV6 DC-DC Input Voltage",
+        "name": "DC-DC Input Voltage",
         "description": "Low-voltage DC-DC converter input voltage",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.VOLTAGE,
@@ -245,7 +245,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.ldc.out.amps": {
-        "name": "Ioniq 5 / EV6 DC-DC Output Current",
+        "name": "DC-DC Output Current",
         "description": "Low-voltage DC-DC converter output current",
         "icon": "mdi:current-dc",
         "device_class": SensorDeviceClass.CURRENT,
@@ -254,7 +254,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.ldc.temp": {
-        "name": "Ioniq 5 / EV6 DC-DC Temperature",
+        "name": "DC-DC Temperature",
         "description": "Low-voltage DC-DC converter temperature",
         "icon": "mdi:thermometer",
         "device_class": SensorDeviceClass.TEMPERATURE,
@@ -263,7 +263,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.e.lowbeam": {
-        "name": "Ioniq 5 / EV6 Low Beam",
+        "name": "Low Beam",
         "description": "Low beam headlights on",
         "icon": "mdi:car-light-dimmed",
         "device_class": BinarySensorDeviceClass.LIGHT,
@@ -271,7 +271,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.e.highbeam": {
-        "name": "Ioniq 5 / EV6 High Beam",
+        "name": "High Beam",
         "description": "High beam headlights on",
         "icon": "mdi:car-light-high",
         "device_class": BinarySensorDeviceClass.LIGHT,
@@ -279,7 +279,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.e.parklights": {
-        "name": "Ioniq 5 / EV6 Parking Lights",
+        "name": "Parking Lights",
         "description": "Parking lights on",
         "icon": "mdi:car-parking-lights",
         "device_class": BinarySensorDeviceClass.LIGHT,
@@ -287,7 +287,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.e.indicator.l": {
-        "name": "Ioniq 5 / EV6 Left Indicator",
+        "name": "Left Indicator",
         "description": "Left turn indicator on",
         "icon": "mdi:arrow-left",
         "device_class": BinarySensorDeviceClass.LIGHT,
@@ -295,7 +295,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.e.indicator.r": {
-        "name": "Ioniq 5 / EV6 Right Indicator",
+        "name": "Right Indicator",
         "description": "Right turn indicator on",
         "icon": "mdi:arrow-right",
         "device_class": BinarySensorDeviceClass.LIGHT,
@@ -303,7 +303,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.e.indicator.e": {
-        "name": "Ioniq 5 / EV6 Hazard Lights",
+        "name": "Hazard Lights",
         "description": "Emergency hazard lights on",
         "icon": "mdi:hazard-lights",
         "device_class": BinarySensorDeviceClass.LIGHT,
@@ -311,42 +311,42 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.e.preheat.timer1.enabled": {
-        "name": "Ioniq 5 / EV6 Preheat Timer 1",
+        "name": "Preheat Timer 1",
         "description": "Preheat timer 1 enabled",
         "icon": "mdi:timer",
         "device_class": BinarySensorDeviceClass.RUNNING,
         "category": "hyundai_ioniq5",
     },
     "xiq.e.preheat.timer2.enabled": {
-        "name": "Ioniq 5 / EV6 Preheat Timer 2",
+        "name": "Preheat Timer 2",
         "description": "Preheat timer 2 enabled",
         "icon": "mdi:timer",
         "device_class": BinarySensorDeviceClass.RUNNING,
         "category": "hyundai_ioniq5",
     },
     "xiq.e.preheating": {
-        "name": "Ioniq 5 / EV6 Preheating",
+        "name": "Preheating",
         "description": "Vehicle preheating active",
         "icon": "mdi:heat-wave",
         "device_class": BinarySensorDeviceClass.POWER,
         "category": "hyundai_ioniq5",
     },
     "xiq.e.heated.steering": {
-        "name": "Ioniq 5 / EV6 Heated Steering Wheel",
+        "name": "Heated Steering Wheel",
         "description": "Heated steering wheel active",
         "icon": "mdi:steering",
         "device_class": BinarySensorDeviceClass.POWER,
         "category": "hyundai_ioniq5",
     },
     "xiq.e.rear.defogger": {
-        "name": "Ioniq 5 / EV6 Rear Defogger",
+        "name": "Rear Defogger",
         "description": "Rear window defogger active",
         "icon": "mdi:car-defrost-rear",
         "device_class": BinarySensorDeviceClass.POWER,
         "category": "hyundai_ioniq5",
     },
     "xiq.v.traction.control": {
-        "name": "Ioniq 5 / EV6 Traction Control",
+        "name": "Traction Control",
         "description": "Traction control active",
         "icon": "mdi:car-traction-control",
         "device_class": BinarySensorDeviceClass.RUNNING,
@@ -354,7 +354,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.e.trip": {
-        "name": "Ioniq 5 / EV6 Trip Distance",
+        "name": "Trip Distance",
         "description": "Distance travelled since the last charge",
         "icon": "mdi:map-marker-distance",
         "device_class": SensorDeviceClass.DISTANCE,
@@ -364,7 +364,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.e.trip.energy.used": {
-        "name": "Ioniq 5 / EV6 Trip Energy Used",
+        "name": "Trip Energy Used",
         "description": "Energy used since the last charge",
         "icon": "mdi:battery-minus",
         "device_class": SensorDeviceClass.ENERGY,
@@ -373,7 +373,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.e.trip.energy.recuperated": {
-        "name": "Ioniq 5 / EV6 Trip Energy Recuperated",
+        "name": "Trip Energy Recuperated",
         "description": "Energy recuperated since the last charge",
         "icon": "mdi:battery-plus",
         "device_class": SensorDeviceClass.ENERGY,
@@ -382,7 +382,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.v.trip.consumption": {
-        "name": "Ioniq 5 / EV6 Trip Consumption",
+        "name": "Trip Consumption",
         "description": "Energy consumption for the current trip",
         "icon": "mdi:battery-minus",
         "device_class": SensorDeviceClass.ENERGY_DISTANCE,
@@ -391,7 +391,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.v.p.odometer.ext": {
-        "name": "Ioniq 5 / EV6 Extended Odometer",
+        "name": "Extended Odometer",
         "description": "Extended odometer used for trip and charge tracking",
         "icon": "mdi:counter",
         "device_class": SensorDeviceClass.DISTANCE,
@@ -400,7 +400,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.v.accum.op.time": {
-        "name": "Ioniq 5 / EV6 Accumulated Operation Time",
+        "name": "Accumulated Operation Time",
         "description": "Total vehicle operation time",
         "icon": "mdi:timer",
         "device_class": SensorDeviceClass.DURATION,
@@ -410,7 +410,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.v.sb.driver": {
-        "name": "Ioniq 5 / EV6 Driver Seat Belt",
+        "name": "Driver Seat Belt",
         "description": "On when the driver seat belt is not fastened",
         "icon": "mdi:seatbelt",
         "device_class": BinarySensorDeviceClass.SAFETY,
@@ -419,7 +419,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.v.sb.passenger": {
-        "name": "Ioniq 5 / EV6 Passenger Seat Belt",
+        "name": "Passenger Seat Belt",
         "description": "On when the passenger seat belt is not fastened",
         "icon": "mdi:seatbelt",
         "device_class": BinarySensorDeviceClass.SAFETY,
@@ -428,7 +428,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.v.sb.back.right": {
-        "name": "Ioniq 5 / EV6 Rear Right Seat Belt",
+        "name": "Rear Right Seat Belt",
         "description": "On when the rear right seat belt is not fastened",
         "icon": "mdi:seatbelt",
         "device_class": BinarySensorDeviceClass.SAFETY,
@@ -437,7 +437,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.v.sb.back.middle": {
-        "name": "Ioniq 5 / EV6 Rear Middle Seat Belt",
+        "name": "Rear Middle Seat Belt",
         "description": "On when the rear middle seat belt is not fastened",
         "icon": "mdi:seatbelt",
         "device_class": BinarySensorDeviceClass.SAFETY,
@@ -446,7 +446,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.v.sb.back.left": {
-        "name": "Ioniq 5 / EV6 Rear Left Seat Belt",
+        "name": "Rear Left Seat Belt",
         "description": "On when the rear left seat belt is not fastened",
         "icon": "mdi:seatbelt",
         "device_class": BinarySensorDeviceClass.SAFETY,
@@ -455,7 +455,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.v.d.l.fl": {
-        "name": "Ioniq 5 / EV6 Front Left Door Lock",
+        "name": "Front Left Door Lock",
         "description": "Front left door locked",
         "icon": "mdi:car-door-lock",
         "device_class": BinarySensorDeviceClass.LOCK,
@@ -463,7 +463,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.v.d.l.fr": {
-        "name": "Ioniq 5 / EV6 Front Right Door Lock",
+        "name": "Front Right Door Lock",
         "description": "Front right door locked",
         "icon": "mdi:car-door-lock",
         "device_class": BinarySensorDeviceClass.LOCK,
@@ -471,7 +471,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.v.d.l.rl": {
-        "name": "Ioniq 5 / EV6 Rear Left Door Lock",
+        "name": "Rear Left Door Lock",
         "description": "Rear left door locked",
         "icon": "mdi:car-door-lock",
         "device_class": BinarySensorDeviceClass.LOCK,
@@ -479,7 +479,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.v.d.l.rr": {
-        "name": "Ioniq 5 / EV6 Rear Right Door Lock",
+        "name": "Rear Right Door Lock",
         "description": "Rear right door locked",
         "icon": "mdi:car-door-lock",
         "device_class": BinarySensorDeviceClass.LOCK,

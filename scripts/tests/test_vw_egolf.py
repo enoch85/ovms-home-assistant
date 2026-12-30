@@ -66,7 +66,7 @@ def main() -> int:
         entity = _entity(metric_path, payload)
         value = entity.is_on if hasattr(entity, "is_on") else entity.native_value
         checks[f"{metric_path} {payload!r}: {name} reads {state!r}"] = (
-            entity.name == f"{name} (VW e-Golf)" and value == state
+            entity.name == name and value == state
         )
     checks["the Leaf's heater present stays on/off"] = isinstance(
         _entity("xnl.v.b.heaterpresent", "yes"), OVMSBinarySensor
