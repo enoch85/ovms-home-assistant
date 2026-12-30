@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """Regression test: each vehicle's VEHICLE_NAME matches its canonical label.
 
-The make/model label a user sees on entities comes from
-``const.VEHICLE_TOPIC_PREFIXES`` (and ``metrics/patterns.py``). A vehicle
-module's ``VEHICLE_NAME`` feeds the config-flow discovery display via
-``metrics.vehicles.VEHICLE_TYPE_NAMES`` -> ``config_flow.detect_vehicle_type``,
-so the two must agree or the setup dialog labels a car differently than its
-entities.
+The make/model label of a topic prefix lives in ``const.VEHICLE_TOPIC_PREFIXES``
+(and ``metrics/patterns.py``). A vehicle module's ``VEHICLE_NAME`` feeds the
+config-flow discovery display via ``metrics.vehicles.VEHICLE_TYPE_NAMES`` ->
+``config_flow.detect_vehicle_type``, so the two must agree or a car has two
+names.
 
 Two modules were out of sync with their label:
   - VW e-Up:  ``"VW e-UP!"`` vs label ``"VW eUP!"``

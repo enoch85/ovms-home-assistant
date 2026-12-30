@@ -3,8 +3,8 @@
 
 - ``UNIT_AMPERE_HOUR`` is now a single source of truth in const.py (it was
   duplicated in six metric modules; five copies were unused).
-- The Smart ForTwo ``VEHICLE_NAME`` matches the canonical label used for its
-  entity names (``VEHICLE_TOPIC_PREFIXES["xsq"]``).
+- The Smart ForTwo ``VEHICLE_NAME`` matches the canonical label
+  (``VEHICLE_TOPIC_PREFIXES["xsq"]``).
 - Definitions follow the firmware's metric types: a temperature deviation
   (unit ``CelciusDiff``) is a temperature difference, which Home Assistant must
   not convert like a temperature (2 °C is 3.6 °F, not 35.6 °F); integer counts

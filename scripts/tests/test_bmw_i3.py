@@ -94,9 +94,7 @@ def main() -> int:
         if path.startswith("xi3.")
     }
     names = {_entity(path, "0").name for path in metrics}
-    checks["every metric has its own name"] = len(names) == len(metrics) > 0 and all(
-        name.endswith(" (BMW i3)") for name in names
-    )
+    checks["every metric has its own name"] = len(names) == len(metrics) > 0
     checks["no metric is expected of another vehicle"] = all(
         metric["category"] == "bmw_i3" for metric in metrics.values()
     )

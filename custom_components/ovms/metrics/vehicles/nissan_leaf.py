@@ -26,13 +26,13 @@ METRIC_PREFIX = "xnl."
 NISSAN_LEAF_METRICS = {
     # BMS metrics
     "xnl.bms.balancing": {
-        "name": "Nissan Leaf BMS Balancing",
+        "name": "BMS Balancing",
         "description": "Battery cells currently being balanced",
         "icon": "mdi:battery-sync",
         "category": "nissan_leaf",
     },
     "xnl.bms.temp.int": {
-        "name": "Nissan Leaf BMS Internal Temperature",
+        "name": "BMS Internal Temperature",
         "description": "BMS internal temperature sensors",
         "icon": "mdi:thermometer",
         "device_class": SensorDeviceClass.TEMPERATURE,
@@ -42,7 +42,7 @@ NISSAN_LEAF_METRICS = {
         "has_cell_data": True,
     },
     "xnl.bms.thermistor": {
-        "name": "Nissan Leaf BMS Thermistor",
+        "name": "BMS Thermistor",
         "description": "BMS thermistor readings",
         "icon": "mdi:thermometer",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -51,28 +51,28 @@ NISSAN_LEAF_METRICS = {
     },
     # Climate control metrics
     "xnl.cc.fan.only": {
-        "name": "Nissan Leaf Fan Only Mode",
+        "name": "Fan Only Mode",
         "description": "Climate control fan only mode",
         "icon": "mdi:fan",
         "device_class": BinarySensorDeviceClass.RUNNING,
         "category": "nissan_leaf",
     },
     "xnl.cc.remotecool": {
-        "name": "Nissan Leaf Remote Cooling",
+        "name": "Remote Cooling",
         "description": "Remote cooling active state",
         "icon": "mdi:snowflake",
         "device_class": BinarySensorDeviceClass.COLD,
         "category": "nissan_leaf",
     },
     "xnl.cc.remoteheat": {
-        "name": "Nissan Leaf Remote Heating",
+        "name": "Remote Heating",
         "description": "Remote heating active state",
         "icon": "mdi:fire",
         "device_class": BinarySensorDeviceClass.HEAT,
         "category": "nissan_leaf",
     },
     "xnl.cc.rqinprogress": {
-        "name": "Nissan Leaf Climate Request In Progress",
+        "name": "Climate Request In Progress",
         "description": "Climate control request in progress",
         "icon": "mdi:progress-clock",
         "device_class": BinarySensorDeviceClass.RUNNING,
@@ -80,7 +80,7 @@ NISSAN_LEAF_METRICS = {
     },
     # Battery metrics
     "xnl.v.b.charge.limit": {
-        "name": "Nissan Leaf Charge Limit",
+        "name": "Charge Limit",
         "description": "Maximum charging power",
         "icon": "mdi:battery-charging",
         "device_class": SensorDeviceClass.POWER,
@@ -89,7 +89,7 @@ NISSAN_LEAF_METRICS = {
         "category": "nissan_leaf",
     },
     "xnl.v.b.e.available": {
-        "name": "Nissan Leaf Available Energy",
+        "name": "Available Energy",
         "description": "Available energy in battery",
         "icon": "mdi:battery",
         "device_class": SensorDeviceClass.ENERGY_STORAGE,
@@ -98,7 +98,7 @@ NISSAN_LEAF_METRICS = {
         "category": "nissan_leaf",
     },
     "xnl.v.b.e.capacity": {
-        "name": "Nissan Leaf Energy Capacity",
+        "name": "Energy Capacity",
         "description": "Total energy capacity of battery",
         "icon": "mdi:battery",
         "device_class": SensorDeviceClass.ENERGY_STORAGE,
@@ -107,35 +107,35 @@ NISSAN_LEAF_METRICS = {
         "category": "nissan_leaf",
     },
     "xnl.v.b.gids": {
-        "name": "Nissan Leaf GIDs",
+        "name": "GIDs",
         "description": "Battery capacity measurement in GIDs",
         "icon": "mdi:battery-medium",
         "state_class": SensorStateClass.MEASUREMENT,
         "category": "nissan_leaf",
     },
     "xnl.v.b.heatergranted": {
-        "name": "Nissan Leaf Heater Granted",
+        "name": "Heater Granted",
         "description": "Battery heater operation granted",
         "icon": "mdi:car-battery",
         "device_class": BinarySensorDeviceClass.HEAT,
         "category": "nissan_leaf",
     },
     "xnl.v.b.heaterpresent": {
-        "name": "Nissan Leaf Heater Present",
+        "name": "Heater Present",
         "description": "Battery heater present in vehicle",
         "icon": "mdi:heat-wave",
         "category": "nissan_leaf",
         "entity_category": EntityCategory.DIAGNOSTIC,
     },
     "xnl.v.b.heatrequested": {
-        "name": "Nissan Leaf Heat Requested",
+        "name": "Heat Requested",
         "description": "Battery heating requested",
         "icon": "mdi:heat-wave",
         "device_class": BinarySensorDeviceClass.HEAT,
         "category": "nissan_leaf",
     },
     "xnl.v.b.hx": {
-        "name": "Nissan Leaf Battery Hx",
+        "name": "Battery Hx",
         "description": "Battery conductance relative to new",
         "icon": "mdi:resistor",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -143,14 +143,14 @@ NISSAN_LEAF_METRICS = {
         "category": "nissan_leaf",
     },
     "xnl.v.b.max.gids": {
-        "name": "Nissan Leaf Maximum GIDs",
+        "name": "Maximum GIDs",
         "description": "Maximum GIDs for the battery when new",
         "icon": "mdi:battery-high",
         "state_class": SensorStateClass.MEASUREMENT,
         "category": "nissan_leaf",
     },
     "xnl.v.b.output.limit": {
-        "name": "Nissan Leaf Power Output Limit",
+        "name": "Power Output Limit",
         "description": "Maximum power output from battery",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.POWER,
@@ -159,7 +159,7 @@ NISSAN_LEAF_METRICS = {
         "category": "nissan_leaf",
     },
     "xnl.v.b.range.instrument": {
-        "name": "Nissan Leaf Instrument Range",
+        "name": "Instrument Range",
         "description": "Range shown on the dashboard instrument",
         "icon": "mdi:map-marker-distance",
         "device_class": SensorDeviceClass.DISTANCE,
@@ -168,7 +168,7 @@ NISSAN_LEAF_METRICS = {
         "category": "nissan_leaf",
     },
     "xnl.v.b.regen.limit": {
-        "name": "Nissan Leaf Regeneration Limit",
+        "name": "Regeneration Limit",
         "description": "Maximum regenerative braking power",
         "icon": "mdi:battery-charging",
         "device_class": SensorDeviceClass.POWER,
@@ -177,7 +177,7 @@ NISSAN_LEAF_METRICS = {
         "category": "nissan_leaf",
     },
     "xnl.v.b.soc.instrument": {
-        "name": "Nissan Leaf Instrument SOC",
+        "name": "Instrument SOC",
         "description": "State of charge shown on dashboard",
         "icon": "mdi:battery",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -185,7 +185,7 @@ NISSAN_LEAF_METRICS = {
         "category": "nissan_leaf",
     },
     "xnl.v.b.soc.newcar": {
-        "name": "Nissan Leaf New Car SOC",
+        "name": "New Car SOC",
         "description": "State of charge relative to new car capacity",
         "icon": "mdi:battery",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -193,7 +193,7 @@ NISSAN_LEAF_METRICS = {
         "category": "nissan_leaf",
     },
     "xnl.v.b.soc.nominal": {
-        "name": "Nissan Leaf Nominal SOC",
+        "name": "Nominal SOC",
         "description": "Nominal state of charge",
         "icon": "mdi:battery",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -201,7 +201,7 @@ NISSAN_LEAF_METRICS = {
         "category": "nissan_leaf",
     },
     "xnl.v.b.soh.instrument": {
-        "name": "Nissan Leaf Instrument SOH",
+        "name": "Instrument SOH",
         "description": "State of health shown on dashboard",
         "icon": "mdi:battery-heart",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -209,7 +209,7 @@ NISSAN_LEAF_METRICS = {
         "category": "nissan_leaf",
     },
     "xnl.v.b.soh.newcar": {
-        "name": "Nissan Leaf New Car SOH",
+        "name": "New Car SOH",
         "description": "State of health compared to new car",
         "icon": "mdi:battery-heart",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -217,7 +217,7 @@ NISSAN_LEAF_METRICS = {
         "category": "nissan_leaf",
     },
     "xnl.v.b.type": {
-        "name": "Nissan Leaf Battery Type",
+        "name": "Battery Type",
         "description": "Battery type identifier",
         "icon": "mdi:car-battery",
         "category": "nissan_leaf",
@@ -225,14 +225,14 @@ NISSAN_LEAF_METRICS = {
     },
     # Charging metrics
     "xnl.v.c.chargebars": {
-        "name": "Nissan Leaf Charge Bars",
+        "name": "Charge Bars",
         "description": "Number of charge bars on display",
         "icon": "mdi:battery-charging",
         "state_class": SensorStateClass.MEASUREMENT,
         "category": "nissan_leaf",
     },
     "xnl.v.c.chargeminutes3kW": {
-        "name": "Nissan Leaf Charge Time 3kW",
+        "name": "Charge Time 3kW",
         "description": "Estimated minutes to full at 3kW",
         "icon": "mdi:timer",
         "device_class": SensorDeviceClass.DURATION,
@@ -241,22 +241,22 @@ NISSAN_LEAF_METRICS = {
         "category": "nissan_leaf",
     },
     "xnl.v.c.count.l0l1l2": {
-        "name": "Nissan Leaf L0/L1/L2 Charge Count",
+        "name": "L0/L1/L2 Charge Count",
         "description": "Number of Level 0/1/2 charges",
         "icon": "mdi:counter",
         "state_class": SensorStateClass.TOTAL_INCREASING,
         "category": "nissan_leaf",
     },
     "xnl.v.c.count.qc": {
-        "name": "Nissan Leaf Quick Charge Count",
+        "name": "Quick Charge Count",
         "description": "Number of quick charges",
         "icon": "mdi:counter",
         "state_class": SensorStateClass.TOTAL_INCREASING,
         "category": "nissan_leaf",
     },
     "xnl.v.c.duration": {
-        "name": "Nissan Leaf Charge Duration",
-        "description": "Various charge duration metrics",
+        "name": "Predicted Charge Duration",
+        "description": "Predicted charge durations",
         "icon": "mdi:timer",
         "device_class": SensorDeviceClass.DURATION,
         "state_class": SensorStateClass.MEASUREMENT,
@@ -264,32 +264,32 @@ NISSAN_LEAF_METRICS = {
         "category": "nissan_leaf",
     },
     "xnl.v.c.event.notification": {
-        "name": "Nissan Leaf Charge Event Notification",
+        "name": "Charge Event Notification",
         "description": "Charging event notification",
         "icon": "mdi:bell",
         "category": "nissan_leaf",
     },
     "xnl.v.c.event.reason": {
-        "name": "Nissan Leaf Charge Event Reason",
+        "name": "Charge Event Reason",
         "description": "Reason for charge event",
         "icon": "mdi:help-circle",
         "category": "nissan_leaf",
     },
     "xnl.v.c.limit.reason": {
-        "name": "Nissan Leaf Charge Limit Reason",
+        "name": "Charge Limit Reason",
         "description": "Reason for charge rate limitation",
         "icon": "mdi:speedometer-slow",
         "category": "nissan_leaf",
     },
     "xnl.v.c.lock.switch": {
-        "name": "Nissan Leaf Charge Connector Lock Switch",
+        "name": "Charge Connector Lock Switch",
         "description": "Position of the switch: auto, lock or unlock",
         "icon": "mdi:ev-plug-type2",
         "category": "nissan_leaf",
     },
     # Minutes, which the module publishes without a unit
     "xnl.v.c.quick": {
-        "name": "Nissan Leaf Quick Charge Time",
+        "name": "Quick Charge Time",
         "description": "Estimated time to charge at a quick charger",
         "icon": "mdi:ev-station",
         "device_class": SensorDeviceClass.DURATION,
@@ -298,14 +298,14 @@ NISSAN_LEAF_METRICS = {
         "category": "nissan_leaf",
     },
     "xnl.v.c.state.previous": {
-        "name": "Nissan Leaf Previous Charge State",
+        "name": "Previous Charge State",
         "description": "Previous charging state",
         "icon": "mdi:battery-charging",
         "category": "nissan_leaf",
     },
     # Climate metrics
     "xnl.v.e.hvac.auto": {
-        "name": "Nissan Leaf Auto HVAC",
+        "name": "Auto HVAC",
         "description": "HVAC in automatic mode",
         "icon": "mdi:air-conditioner",
         "device_class": BinarySensorDeviceClass.RUNNING,

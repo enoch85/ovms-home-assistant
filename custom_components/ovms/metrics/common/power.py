@@ -94,7 +94,7 @@ POWER_METRICS = {
         "category": "power",
     },
     "v.g.duration.range": {
-        "name": "Time to Range Limit",
+        "name": "Generator Time to Range Limit",
         "description": "Estimated time for range limit",
         "icon": "mdi:timer",
         "device_class": SensorDeviceClass.DURATION,
@@ -103,7 +103,7 @@ POWER_METRICS = {
         "category": "power",
     },
     "v.g.duration.soc": {
-        "name": "Time to SOC Limit",
+        "name": "Generator Time to SOC Limit",
         "description": "Estimated time for SOC limit",
         "icon": "mdi:timer",
         "device_class": SensorDeviceClass.DURATION,

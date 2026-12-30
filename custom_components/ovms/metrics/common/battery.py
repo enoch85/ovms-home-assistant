@@ -72,7 +72,7 @@ BATTERY_METRICS = {
         "has_cell_data": True,
     },
     "v.b.c.temp.dev.max": {
-        "name": "Max Cell Temperature Deviation",
+        "name": "Maximum Cell Temperature Deviations",
         "description": "Cell maximum temperature deviation observed",
         "icon": "mdi:thermometer",
         "device_class": SensorDeviceClass.TEMPERATURE_DELTA,
@@ -113,7 +113,7 @@ BATTERY_METRICS = {
         "has_cell_data": True,
     },
     "v.b.c.voltage.dev.max": {
-        "name": "Max Cell Voltage Deviation",
+        "name": "Maximum Cell Voltage Deviations",
         "description": "Cell maximum voltage deviation observed",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.VOLTAGE,

@@ -2,7 +2,7 @@
 """Regression test for the Ioniq 5 / EV6 (xiq) metric definitions.
 
 Drives the real topic parser, naming service and binary sensor:
-- xiq entities carry the make/model once, as a suffix, defined or not;
+- xiq entities are named without the make/model, defined or not;
 - the firmware's bools are binary sensors that read the way Home Assistant
   means them (a locked door reads off, a fastened belt reads safe);
 - the definitions count for this vehicle only, not for every vehicle;
@@ -60,8 +60,8 @@ def main():
     naming = EntityNamingService(_CONFIG)
 
     for metric_path, name in (
-        ("xiq.v.b.c.voltage.max", "Maximum Cell Voltage (Ioniq 5 / EV6)"),
-        ("xiq.obc.mode", "Obc Mode (Ioniq 5 / EV6)"),  # no definition
+        ("xiq.v.b.c.voltage.max", "BMS Maximum Cell Voltage"),
+        ("xiq.obc.mode", "Obc Mode"),  # no definition
     ):
         parsed = parser.parse_topic(_topic(metric_path), "1")
         got = naming.create_friendly_name(

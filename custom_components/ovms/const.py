@@ -227,10 +227,8 @@ LOCATION_ENTITY_NAME = "Location"
 STALENESS_STATUS_ENTITY_NAME = "Staleness Status"
 
 # Vehicle make/model labels keyed by OVMS topic prefix.
-# Used to move the make/model to the end of entity names so the
-# important metric name is visible first on narrow screens.
-# These labels must match the name prefixes in the metric definitions
-# at metrics/vehicles/*.py (e.g. "VW eUP! Absolute Battery Capacity").
+# The prefix marks a vehicle-specific topic. Entity names do not contain the
+# label: the migration strips it from names that date from before v1.6.2.
 VEHICLE_TOPIC_PREFIXES = {
     "xvu": "VW eUP!",
     "xsq": "Smart ForTwo",
