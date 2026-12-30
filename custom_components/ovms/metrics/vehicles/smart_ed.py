@@ -34,7 +34,7 @@ METRIC_PREFIX = "xse."
 SMART_ED_METRICS = {
     # --- myBMS: high-voltage battery management ----------------------------
     "xse.mybms.amps2": {
-        "name": "Battery Current",
+        "name": "BMS Battery Current",
         "description": "Battery current read on CAN/BMS (Smart 451 ED).",
         "icon": "mdi:current-ac",
         "device_class": SensorDeviceClass.CURRENT,
@@ -62,7 +62,7 @@ SMART_ED_METRICS = {
         "category": "smart_ed",
     },
     "xse.mybms.adc.cvolts.min": {
-        "name": "Cell Voltage Min",
+        "name": "BMS Cell Voltage Min",
         "description": "Minimum cell voltage from BMS ADC (Smart 451 ED).",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.VOLTAGE,
@@ -71,7 +71,7 @@ SMART_ED_METRICS = {
         "category": "smart_ed",
     },
     "xse.mybms.adc.cvolts.mean": {
-        "name": "Cell Voltage Mean",
+        "name": "BMS Cell Voltage Mean",
         "description": "Mean cell voltage from BMS ADC (Smart 451 ED).",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.VOLTAGE,
@@ -80,7 +80,7 @@ SMART_ED_METRICS = {
         "category": "smart_ed",
     },
     "xse.mybms.adc.cvolts.max": {
-        "name": "Cell Voltage Max",
+        "name": "BMS Cell Voltage Max",
         "description": "Maximum cell voltage from BMS ADC (Smart 451 ED).",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.VOLTAGE,
@@ -279,8 +279,8 @@ SMART_ED_METRICS = {
     },
     # --- 12V system & HV status -------------------------------------------
     "xse.v.b.12v.voltage": {
-        "name": "12V Battery Voltage",
-        "description": "Auxiliary 12V battery voltage (Smart 451 ED).",
+        "name": "CAN 12V Battery Voltage",
+        "description": "Auxiliary 12V battery voltage as the car reports it (Smart 451 ED).",
         "icon": "mdi:car-battery",
         "device_class": SensorDeviceClass.VOLTAGE,
         "state_class": SensorStateClass.MEASUREMENT,

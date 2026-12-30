@@ -255,8 +255,8 @@ NISSAN_LEAF_METRICS = {
         "category": "nissan_leaf",
     },
     "xnl.v.c.duration": {
-        "name": "Charge Duration",
-        "description": "Various charge duration metrics",
+        "name": "Predicted Charge Duration",
+        "description": "Predicted charge durations",
         "icon": "mdi:timer",
         "device_class": SensorDeviceClass.DURATION,
         "state_class": SensorStateClass.MEASUREMENT,

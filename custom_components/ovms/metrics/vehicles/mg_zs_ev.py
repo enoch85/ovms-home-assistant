@@ -27,8 +27,8 @@ METRIC_PREFIX = "xmg."
 MG_ZS_EV_METRICS = {
     # Battery system metrics
     "xmg.b.capacity": {
-        "name": "Battery Capacity",
-        "description": "Battery capacity in kWh",
+        "name": "Nominal Battery Capacity",
+        "description": "Battery capacity of the car model in kWh",
         "icon": "mdi:battery",
         "device_class": SensorDeviceClass.ENERGY_STORAGE,
         "state_class": SensorStateClass.MEASUREMENT,
@@ -162,7 +162,7 @@ MG_ZS_EV_METRICS = {
     },
     # BMS cell data metrics
     "xmg.v.bms.cell.voltage.max": {
-        "name": "Max Cell Voltage",
+        "name": "BMS Max Cell Voltage",
         "description": "Maximum cell voltage",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.VOLTAGE,
@@ -172,7 +172,7 @@ MG_ZS_EV_METRICS = {
         "category": "mg_zs_ev",
     },
     "xmg.v.bms.cell.voltage.min": {
-        "name": "Min Cell Voltage",
+        "name": "BMS Min Cell Voltage",
         "description": "Minimum cell voltage",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.VOLTAGE,

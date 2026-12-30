@@ -17,15 +17,53 @@ Exits non-zero on failure.
 
 import os
 import sys
+from collections import Counter
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 
+from homeassistant.util import slugify
+
+from custom_components.ovms.const import (
+    LOCATION_ENTITY_NAME,
+    LOCK_TYPES,
+    STALENESS_STATUS_ENTITY_NAME,
+    STATUS_ENTITY_NAME,
+    SWITCH_TYPES,
+    VEHICLE_TOPIC_PREFIXES,
+)
+from custom_components.ovms.metrics import METRIC_DEFINITIONS
 from custom_components.ovms.naming_service import EntityNamingService
 
 
 def _parts(topic):
     """Mimic the topic parser: segments after the vehicle id."""
     return topic.split("/eup/", 1)[-1].split("/")
+
+
+def _object_ids(prefix):
+    """Return the entity IDs of a vehicle that sends every metric it can.
+
+    IDs instead of names: they drop characters such as the "+".
+    """
+    other_vehicles = VEHICLE_TOPIC_PREFIXES.keys() - {prefix}
+    definitions = [
+        *(
+            metric
+            for path, metric in METRIC_DEFINITIONS.items()
+            if path.split(".")[0] not in other_vehicles
+        ),
+        *SWITCH_TYPES.values(),
+        *LOCK_TYPES.values(),
+    ]
+    return [
+        slugify(name)
+        for name in (
+            *(definition["name"] for definition in definitions),
+            STATUS_ENTITY_NAME,
+            LOCATION_ENTITY_NAME,
+            STALENESS_STATUS_ENTITY_NAME,
+        )
+    ]
 
 
 def _check(name, got, want, results):
@@ -148,6 +186,16 @@ def main():
         "BCB Mains Power",
         results,
     )
+
+    # 9) No two entities of one vehicle share a name.
+    for prefix, label in VEHICLE_TOPIC_PREFIXES.items():
+        counts = Counter(_object_ids(prefix))
+        _check(
+            f"names used twice on a {label}",
+            [object_id for object_id, count in counts.items() if count > 1],
+            [],
+            results,
+        )
 
     print("-" * 55)
     if all(results):

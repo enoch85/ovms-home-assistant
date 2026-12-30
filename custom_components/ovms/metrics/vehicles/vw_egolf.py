@@ -142,13 +142,13 @@ VW_EGOLF_METRICS = {
     },
     # Charging
     "xvg.v.c.bcu.mode": {
-        "name": "Charge Mode",
+        "name": "BCU Charge Mode",
         "description": "off, AC, DC, conditioning ...",
         "icon": "mdi:ev-station",
         "category": "vw_egolf",
     },
     "xvg.v.c.bcu.state": {
-        "name": "Charge State",
+        "name": "BCU Charge State",
         "description": "idle, running, completed or aborted: <reason>",
         "icon": "mdi:ev-station",
         "category": "vw_egolf",

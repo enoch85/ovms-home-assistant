@@ -240,8 +240,8 @@ RENAULT_TWIZY_METRICS = {
         "category": "renault_twizy",
     },
     "xrt.i.pwr.act": {
-        "name": "Inverter Power",
-        "description": "Inverter actual power",
+        "name": "Motor Power",
+        "description": "Motor actual power",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.POWER,
         "state_class": SensorStateClass.MEASUREMENT,

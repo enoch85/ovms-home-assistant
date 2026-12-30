@@ -60,7 +60,7 @@ def main():
     naming = EntityNamingService(_CONFIG)
 
     for metric_path, name in (
-        ("xiq.v.b.c.voltage.max", "Maximum Cell Voltage"),
+        ("xiq.v.b.c.voltage.max", "BMS Maximum Cell Voltage"),
         ("xiq.obc.mode", "Obc Mode"),  # no definition
     ):
         parsed = parser.parse_topic(_topic(metric_path), "1")

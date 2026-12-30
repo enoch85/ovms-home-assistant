@@ -6,7 +6,7 @@ This is a sample dashboard card for the Renault Twizy. You can customize it to y
 
 Replace `[car_name]` with your vehicle ID as configured in OVMS (e.g. `mycar123`), and place a Renault Twizy image at `/local/images/renault_twizy.png` in your Home Assistant configuration.
 
-A car you added with v1.13 or older keeps its longer entity IDs, such as `sensor.[car_name]_available_energy_renault_twizy`. Look yours up under Settings → Devices & services → Entities.
+A car you added with v1.13.0 or older keeps its longer entity IDs, such as `sensor.[car_name]_available_energy_renault_twizy`. Look yours up under Settings → Devices & services → Entities.
 
 ```yaml
 type: vertical-stack
@@ -92,8 +92,8 @@ cards:
     entities:
       - entity: sensor.[car_name]_actual_torque
         name: Actual Torque
-      - entity: sensor.[car_name]_inverter_power
-        name: Inverter Power
+      - entity: sensor.[car_name]_motor_power
+        name: Motor Power
       - entity: sensor.[car_name]_inverter_temperature
         name: Inverter Temperature
     title: Motor

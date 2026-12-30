@@ -38,7 +38,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.v.b.c.voltage.max": {
-        "name": "Maximum Cell Voltage",
+        "name": "BMS Maximum Cell Voltage",
         "description": "Highest battery cell voltage",
         "icon": "mdi:battery-high",
         "device_class": SensorDeviceClass.VOLTAGE,
@@ -48,7 +48,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.v.b.c.voltage.min": {
-        "name": "Minimum Cell Voltage",
+        "name": "BMS Minimum Cell Voltage",
         "description": "Lowest battery cell voltage",
         "icon": "mdi:battery-low",
         "device_class": SensorDeviceClass.VOLTAGE,
@@ -179,7 +179,7 @@ HYUNDAI_IONIQ5_METRICS = {
         "category": "hyundai_ioniq5",
     },
     "xiq.c.power": {
-        "name": "Charge Power",
+        "name": "BMS Battery Power",
         "description": "Battery charge or discharge power",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.POWER,

@@ -88,7 +88,7 @@ SMART_FORTWO_METRICS = {
         "category": "smart_fortwo",
     },
     "xsq.bms.cap": {
-        "name": "Battery Capacity",
+        "name": "BMS Battery Capacity",
         "description": (
             "BMS capacity vector [usable_max, init, estimate, loss_pct, usable]; "
             "capacities in Ah, loss in percent. The state is the currently "
@@ -268,7 +268,7 @@ SMART_FORTWO_METRICS = {
         "vector_state": "real",
     },
     "xsq.bms.soh": {
-        "name": "Battery SOH",
+        "name": "BMS Battery SOH",
         "description": "HV battery state of health as reported by the BMS",
         "icon": "mdi:battery-heart",
         "state_class": SensorStateClass.MEASUREMENT,
@@ -282,7 +282,7 @@ SMART_FORTWO_METRICS = {
         "category": "smart_fortwo",
     },
     "xsq.bms.voltages": {
-        "name": "Pack Voltage",
+        "name": "BMS Pack Voltage",
         "description": (
             "BMS voltage vector [cell_min, cell_max, cell_mean, cell_sum, pack, "
             "link, bms_12v, ocv_12v] in volts. The state is the pack voltage."
@@ -371,8 +371,8 @@ SMART_FORTWO_METRICS = {
         "category": "smart_fortwo",
     },
     "xsq.obd.charge.duration": {
-        "name": "Charge Duration",
-        "description": "Charge duration reported by the vehicle",
+        "name": "OBD Time to Full Charge",
+        "description": "Time to full charge reported by the vehicle",
         "icon": "mdi:timer",
         "device_class": SensorDeviceClass.DURATION,
         "state_class": SensorStateClass.MEASUREMENT,
@@ -508,7 +508,7 @@ SMART_FORTWO_METRICS = {
         "category": "smart_fortwo",
     },
     "xsq.odometer.trip": {
-        "name": "Odometer Trip",
+        "name": "CAN Trip Odometer",
         "description": "Current trip distance",
         "icon": "mdi:map-marker-distance",
         "device_class": SensorDeviceClass.DISTANCE,
@@ -725,7 +725,7 @@ SMART_FORTWO_METRICS = {
         "category": "smart_fortwo",
     },
     "xsq.bms.batt.current": {
-        "name": "Battery Current",
+        "name": "BMS Battery Current",
         "description": "Battery current",
         "icon": "mdi:current-ac",
         "device_class": SensorDeviceClass.CURRENT,
@@ -754,7 +754,7 @@ SMART_FORTWO_METRICS = {
         "category": "smart_fortwo",
     },
     "xsq.bms.batt.power": {
-        "name": "Battery Power",
+        "name": "BMS Battery Power",
         "description": "Battery power",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.POWER,
@@ -763,7 +763,7 @@ SMART_FORTWO_METRICS = {
         "category": "smart_fortwo",
     },
     "xsq.bms.batt.voltage": {
-        "name": "Battery Voltage",
+        "name": "BMS Battery Voltage",
         "description": "Battery voltage",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.VOLTAGE,
@@ -773,7 +773,7 @@ SMART_FORTWO_METRICS = {
         "category": "smart_fortwo",
     },
     "xsq.bms.cv.range.max": {
-        "name": "Cell Voltage Max",
+        "name": "BMS Cell Voltage Max",
         "description": "Maximum cell voltage",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.VOLTAGE,
@@ -783,7 +783,7 @@ SMART_FORTWO_METRICS = {
         "category": "smart_fortwo",
     },
     "xsq.bms.cv.range.mean": {
-        "name": "Cell Voltage Mean",
+        "name": "BMS Cell Voltage Mean",
         "description": "Mean cell voltage",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.VOLTAGE,
@@ -793,7 +793,7 @@ SMART_FORTWO_METRICS = {
         "category": "smart_fortwo",
     },
     "xsq.bms.cv.range.min": {
-        "name": "Cell Voltage Min",
+        "name": "BMS Cell Voltage Min",
         "description": "Minimum cell voltage",
         "icon": "mdi:flash",
         "device_class": SensorDeviceClass.VOLTAGE,

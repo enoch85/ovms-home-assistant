@@ -88,7 +88,7 @@ BMW_I3_METRICS = {
         "category": "bmw_i3",
     },
     "xi3.v.b.range.ecoproplus": {
-        "name": "ECO PRO+ Range",
+        "name": "ECO PRO Plus Range",
         "description": "Estimated range in ECO PRO+ mode",
         "device_class": SensorDeviceClass.DISTANCE,
         "state_class": SensorStateClass.MEASUREMENT,
